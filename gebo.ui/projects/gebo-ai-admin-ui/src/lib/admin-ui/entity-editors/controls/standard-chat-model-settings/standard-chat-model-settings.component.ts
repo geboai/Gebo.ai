@@ -12,7 +12,7 @@
 
 import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup } from "@angular/forms";
-import { ChatModelsControllerService, GBaseChatModelConfig, GModelCarriedMediaTypes, ModelMetaInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { ChatModelsControllerService, GBaseChatModelConfig, GModelCarriedMediaTypes, GModelVoiceCheck, ModelMetaInfo } from "@gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService } from "@gebo.ai/reusable-ui";
 import { ChatModelParametersControls, ThinkingOptionItem } from "./chat-model-parameters-controls";
 /**
@@ -73,6 +73,24 @@ export class GeboAIStandardChatModelSettings implements OnInit, OnChanges, OnDes
     @Input() maxGeneratedTokens: boolean = true;
     // Shows what the model accepts as input
     @Input() inputModalities: boolean = true;
+    // What the saved model did with the test recording
+    @Input() voiceCheck?: GModelVoiceCheck;
+
+    /** Whether the model heard the test recording while the form says it accepts no audio. */
+    protected get hearsUndeclared(): boolean {
+        const declared: string[] = this.formGroup?.controls["inputModalities"]?.value ?? [];
+        return this.voiceCheck?.outcome === "PASSED" && !declared.includes("AUDIO");
+    }
+
+    /** Adds audio to what the form says the model accepts, as its test showed. */
+    protected addAudioInput(event: Event): void {
+        event.preventDefault();
+        const control = this.formGroup?.controls["inputModalities"];
+        if (control) {
+            control.setValue([...(control.value?.length ? control.value : ["TEXT"]), "AUDIO"]);
+            control.markAsDirty();
+        }
+    }
 
     /** What a model may accept as input, besides text. */
     protected inputModalityOptions: { id: string, label: string, value: string }[] = [

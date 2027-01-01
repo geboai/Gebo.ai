@@ -105,7 +105,13 @@
                     <small class="text-muted-color block"><span id="DeclaredNotCarriedLabel" gebo-ai-text>Not delivered through this provider's integration:</span>
                       {{ declaredNotCarriedText }}</small>
                   }
+                  @if (hearsUndeclared) {
+                    <small class="text-muted-color block"><span id="HearsUndeclaredLabel" gebo-ai-text>It heard the test recording:</span>
+                      <a href="#" id="AddAudioInput" (click)="addAudioInput($event)" gebo-ai-text>add audio</a></small>
+                  }
                 </gebo-ai-field>
+                <gebo-ai-model-voice-check-component kind="chat" [code]="formGroup.controls['code']?.value"
+                  [voiceCheck]="voiceCheck"></gebo-ai-model-voice-check-component>
               </div>
             }
           </div>

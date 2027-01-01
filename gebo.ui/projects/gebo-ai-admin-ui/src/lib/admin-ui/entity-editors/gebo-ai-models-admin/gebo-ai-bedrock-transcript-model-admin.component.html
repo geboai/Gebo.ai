@@ -80,6 +80,7 @@
               <p-checkbox formControlName="defaultModel" id="defaultModel" [binary]="true" [trueValue]="true"
               [falseValue]="false" gebo-ai-field-element></p-checkbox>
             </gebo-ai-field>
+            <gebo-ai-model-voice-check-component kind="transcript" [code]="formGroup.controls['code'].value" [voiceCheck]="entity?.voiceCheck"></gebo-ai-model-voice-check-component>
           </div>
         </div>
       </div>

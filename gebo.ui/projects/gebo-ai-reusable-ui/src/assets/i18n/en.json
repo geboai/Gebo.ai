@@ -4136,7 +4136,28 @@
     }
   },
   "GeboAIStandardChatModelModule": {
+    "GeboAIModelVoiceCheckComponent": {
+      "ChatHearsLabel": { "label": "Hears recordings" },
+      "ChatDoesNotHearLabel": { "label": "Did not hear the test recording" },
+      "ChatNotCarriedLabel": { "label": "The connection to this provider carries no recordings to this model" },
+      "ChatNotCheckedLabel": { "label": "Whether it hears recordings is not checked" },
+      "SpeaksLabel": { "label": "Speaks" },
+      "DoesNotSpeakLabel": { "label": "Did not speak" },
+      "SpeechNotCheckedLabel": { "label": "Whether it speaks is not checked" },
+      "TranscriptHearsLabel": { "label": "Heard the test recording" },
+      "TranscriptMisheardLabel": { "label": "Did not hear the test recording well" },
+      "TranscriptNotCheckedLabel": { "label": "Whether it hears recordings is not checked" },
+      "ModelAnsweredLabel": { "label": "It answered:" },
+      "ProviderSaidLabel": { "label": "What happened:" },
+      "CheckNotMadeLabel": { "label": "The check could not be made:" },
+      "CheckAgainBtn": {
+        "label": "Check again",
+        "help": "Try now what the model does with a short recording or sentence"
+      }
+    },
     "GeboAIStandardChatModelSettings": {
+      "HearsUndeclaredLabel": { "label": "It heard the test recording:" },
+      "AddAudioInput": { "label": "add audio" },
       "temperature": {
         "label": "Temperature",
         "help": "Temperature the model will respond (if unsure leave empty)"

@@ -40,6 +40,7 @@ import { ExtendedConfirmation, GeboAITranslationService } from "../field-transla
 import { GeboAIChatInputShellComponent, VoicePhase } from "./chat-input-shell.component";
 import { VoiceMode } from "../audio-control/audio-control.component";
 import { AudioElementPlayer, SpokenAnswer } from "../audio-control/spoken-answer";
+import { recordingToWav } from "../audio-control/recording-wav";
 import { GeboAIChatStreamEventsDisplayComponent } from "./chat-stream-events-display.component";
 import { ConversationOpeningChoice, englishLanguageName } from "./conversation-opening.component";
 import { PipelineRoutingOption } from "./pipeline-routing-option";
@@ -2268,7 +2269,10 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                         this.voiceMode = undefined;
                     }
                 };
-                event.data.arrayBuffer().then((value: ArrayBuffer) => {
+                // in the format the transcription model needs, when it takes not every one
+                const recording: Promise<Blob> = this.capabilities.recordingMimeType === "audio/wav"
+                    ? recordingToWav(event.data) : Promise.resolve(event.data);
+                recording.then(data => data.arrayBuffer()).then((value: ArrayBuffer) => {
                     this.httpClient.post(url, value, {
                         responseType: 'json',
                         withCredentials: true

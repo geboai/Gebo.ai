@@ -10,6 +10,7 @@
 
 import { FormControl, FormGroup } from "@angular/forms";
 import { Subject } from "rxjs";
+import { wavOf } from "../audio-control/recording-wav";
 import { GeboAIReusableChatComponent } from "./gebo-ai-reusable-chat.component";
 
 describe("a spoken message", () => {
@@ -107,5 +108,28 @@ describe("a spoken message", () => {
         await record("live");
         transcription.complete();
         expect(component.voicePhase).toBeUndefined();
+    });
+
+    it("goes to the transcription as the browser made it, or as WAV when its model needs that", async () => {
+        const posted: ArrayBuffer[] = [];
+        component.httpClient = { post: (url: string, body: ArrayBuffer) => { posted.push(body); return transcription; } };
+        // a tenth of a second the browser can decode
+        const recorded = wavOf(new Float32Array(4800), 48000);
+        component.onSpeechEvent({ data: new Blob([recorded]), url: "noUrl", mode: "live" });
+        await new Promise(done => setTimeout(done, 50));
+        component.capabilities.recordingMimeType = "audio/wav";
+        component.onSpeechEvent({ data: new Blob([recorded]), url: "noUrl", mode: "live" });
+        await new Promise(done => setTimeout(done, 300));
+        expect(posted[0].byteLength).toBe(recorded.byteLength);
+        expect(new DataView(posted[1]).getUint32(24, true)).toBe(16000);
+    });
+
+    it("leaves the chat free when the recording cannot be converted", async () => {
+        component.capabilities.recordingMimeType = "audio/wav";
+        spyOn(console, "error");
+        await record("live");
+        await new Promise(done => setTimeout(done, 200));
+        expect(component.waitingForTranscript).toBeFalse();
+        expect(component.voiceMode).toBeUndefined();
     });
 });
