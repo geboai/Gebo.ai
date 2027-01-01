@@ -30,6 +30,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.lang.Nullable;
@@ -138,6 +139,14 @@ public class RestTemplateWrapperService {
 		return new RestTemplateWrapperService(
 				RestClient.builder().requestFactory(timingOutFactory(connectTimeout, readTimeout)),
 				observationRegistry);
+	}
+
+	/**
+	 * A wrapper of its own calling as this one does, its timeouts and observations the
+	 * same, each call passing through the interceptor.
+	 */
+	public RestTemplateWrapperService intercepted(ClientHttpRequestInterceptor interceptor) {
+		return new RestTemplateWrapperService(restClient.mutate().requestInterceptor(interceptor), observationRegistry);
 	}
 
 	private static SimpleClientHttpRequestFactory timingOutFactory(Duration connectTimeout, Duration readTimeout) {

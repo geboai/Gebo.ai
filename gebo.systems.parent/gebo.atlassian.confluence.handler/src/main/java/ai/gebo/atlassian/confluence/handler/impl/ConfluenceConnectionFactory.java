@@ -102,10 +102,13 @@ class ConfluenceConnectionFactory {
 
 	}
 
-	/** The shared client, or one of its own timing out as the search parameters say. */
+	/**
+	 * A client of its own, asking again what Confluence refuses for a while: with the
+	 * settings of the shared one, or timing out as the search parameters say.
+	 */
 	private RestTemplateWrapperService client(SearchCallParameters searchParameters) {
-		return searchParameters != null
+		return (searchParameters != null
 				? restWrapperService.timingOut(searchParameters.connectTimeout(), searchParameters.readTimeout())
-				: restWrapperService;
+				: restWrapperService).intercepted(new RefusedCallsRetry());
 	}
 }
