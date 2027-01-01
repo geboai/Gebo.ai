@@ -125,6 +125,11 @@ public class ModelParameterRules {
 	 */
 	private String speechFormat = null;
 	/**
+	 * The voice a speech model is asked for, whatever voices its provider publishes;
+	 * null when the rule says nothing of it.
+	 */
+	private String speechVoice = null;
+	/**
 	 * What the covered models accept as input, for the models whose provider's api does
 	 * not tell it and that have no entry of their own in the library: one rule covers a
 	 * family and its dated variants. Empty when the rule says nothing of it. Read
@@ -227,7 +232,7 @@ public class ModelParameterRules {
 	 */
 	public boolean statesParameters() {
 		return sampling != null || knowsEfforts() || queryInputType != null || documentInputType != null
-				|| speechFormat != null;
+				|| speechFormat != null || speechVoice != null;
 	}
 
 	public boolean acceptsEffort(String effort) {
@@ -294,6 +299,7 @@ public class ModelParameterRules {
 		merged.queryInputType = library.queryInputType;
 		merged.documentInputType = library.documentInputType;
 		merged.speechFormat = library.speechFormat;
+		merged.speechVoice = library.speechVoice;
 		merged.api = library.api;
 		merged.temperatureRange = library.temperatureRange;
 		merged.topPRange = library.topPRange;
@@ -315,6 +321,7 @@ public class ModelParameterRules {
 		return "ModelParameterRules[providerId=" + providerId + ", models=" + models + ", sampling=" + sampling
 				+ ", reasoningEfforts=" + reasoningEfforts + ", queryInputType=" + queryInputType
 				+ ", documentInputType=" + documentInputType + ", speechFormat=" + speechFormat
+				+ ", speechVoice=" + speechVoice
 				+ ", inputModalities=" + inputModalities + ", api=" + api + ", temperatureRange=" + temperatureRange
 				+ ", topPRange=" + topPRange + ", architect=" + architect + "]";
 	}

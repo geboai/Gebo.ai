@@ -83,7 +83,7 @@ Regolo, the generic OpenAI compatible lookup (`context_window` or `max_model_len
 **`parameterRules`** (patterns, `*` = any characters; one provider only; **order matters**):
 
 - The parameter rule of a model is the **first** rule covering it that states
-  `sampling`, `reasoningEfforts`, `queryInputType`, `documentInputType` or `speechFormat`.
+  `sampling`, `reasoningEfforts`, `queryInputType`, `documentInputType`, `speechFormat` or `speechVoice`.
   A specific rule goes before the family rule that would catch the model
   (`gpt-5.5-pro*` before `gpt-5.5*`, `gpt-6.1-terra*` before `gpt-6*`).
 - `sampling`: `ACCEPTED`, `REJECTED` (a request carrying temperature/top_p fails),
