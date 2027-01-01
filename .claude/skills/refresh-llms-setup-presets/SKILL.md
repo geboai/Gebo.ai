@@ -16,7 +16,7 @@ allowed-tools:
 
 # Refresh the LLM setup presets from the providers' docs
 
-The fast setup (module `gebo.llms.parent/gebo.architecture.brain.controllers`) creates a working platform
+The fast setup (module `gebo.architecture.parent/gebo.architecture.brain.controllers`) creates a working platform
 from a vendor key with no choice left to the user: for each vendor of
 `src/main/resources/llms-fast-setup-library/library.yml` it creates the preset models of
 each kind (CHAT, EMBEDDING, RANKING, IMAGESGEN, TTS, TRANSCRIPT, DECISION), the
@@ -133,7 +133,7 @@ quoted with its URL and date; never from memory.**
    retirement date), run the `refresh-models-library` skill for that provider.
 5. **Tests:** update `gebo.architecture.brain.controllers/src/test/java/ai/gebo/llms/setup/config/PresetChoiceDefaultsTest.java`
    where it pins a changed preset (it also checks rules 3 and 4 over every preset), run
-   `mvn -o install -pl gebo.llms.parent/gebo.architecture.brain.controllers`, and the check script again
+   `mvn -o install -pl gebo.architecture.parent/gebo.architecture.brain.controllers`, and the check script again
    (0 warnings).
 6. **Integration fallbacks:** grep the provider modules for hard-coded default codes of
    retired models (e.g. a handler's fallback model when none is chosen) and report them.

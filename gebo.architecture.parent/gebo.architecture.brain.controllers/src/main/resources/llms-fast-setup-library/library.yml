@@ -748,8 +748,9 @@ ai.gebo.llms.vendors.setup.config:
               defaultChoice: true
             - code: minimax/speech-2.8-turbo
               description: MiniMax Speech 2.8 Turbo (multilanguage)
-            - code: microsoft/mai-voice-2
-              description: Microsoft MAI Voice 2 (15 languages)
+            # microsoft/mai-voice-2 is no longer in OpenRouter's speech models list, only 2.1 and
+            # 2.1-flash are (openrouter.ai/api/v1/audio/speech/models, 2027-01-01), whose voices
+            # are named by language ("it-IT-Rosa:MAI-Voice-2.1").
             # Replaces google/gemini-3.1-flash-tts-preview: OpenRouter's speech models list
             # calls it "the successor to [Gemini 3.1 Flash TTS Preview]", with the same 30
             # voices and the same pcm and wav output (openrouter.ai/api/v1/audio/speech/models,
@@ -785,8 +786,11 @@ ai.gebo.llms.vendors.setup.config:
               contextWindow: 262144
               uses: CHAT , INTERNAL_SERVICES
               defaultChoice: true
+            # "That of the model each request goes to: 262K or 1M tokens" (llmax.ai/models,
+            # 2027-01-01): the smaller one, which every request fits
             - code: llmax-smart
               description: llmax smart (Smart plan)
+              contextWindow: 262144
               uses: CHAT
             - code: llmax-best
               description: llmax best (Pro plan)

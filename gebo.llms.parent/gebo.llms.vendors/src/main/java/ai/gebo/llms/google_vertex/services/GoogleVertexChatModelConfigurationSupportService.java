@@ -270,9 +270,16 @@ public class GoogleVertexChatModelConfigurationSupportService
 					"Vertex AI listed no Gemini model: the models Spring AI knows are offered"));
 		} catch (Throwable th) {
 			LOGGER.warn("Cannot list the Vertex AI publisher models: " + th.getMessage());
-			return OperationStatus.of(choices, ai.gebo.model.GUserMessage.warnMessage("Google Vertex models",
-					"Vertex AI could not be asked for its models (" + th.getMessage()
-							+ "): the models Spring AI knows are offered"));
+			final String detail = "Vertex AI could not be asked for its models (" + th.getMessage()
+					+ "): the models Spring AI knows are offered";
+			// an account may use the models without being allowed to list them: any other
+			// failure (a refused key, a service out of reach) is told as an error, as for
+			// every provider, so the setup does not take the key as good
+			final boolean onlyListingDenied = th instanceof com.google.genai.errors.ApiException refused
+					&& refused.code() == 403;
+			return OperationStatus.of(choices,
+					onlyListingDenied ? ai.gebo.model.GUserMessage.warnMessage("Google Vertex models", detail)
+							: ai.gebo.model.GUserMessage.errorMessage("Google Vertex models", detail));
 		} finally {
 			if (client != null) {
 				try {
