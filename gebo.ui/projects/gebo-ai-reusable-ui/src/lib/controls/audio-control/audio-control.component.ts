@@ -18,7 +18,7 @@
  * previously recorded or provided audio. The component implements lifecycle hooks
  * to handle initialization, changes to inputs, and cleanup.
  */
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, EventEmitter, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 
 /** Why recording is currently unavailable, so callers can show a specific message instead of a generic error. */
@@ -52,6 +52,8 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     public errorReason?: GeboAudioErrorReason;
     /** MediaRecorder instance used to capture audio */
     private mediaRecorder?: MediaRecorder;
+    /** The recorder answers outside of it: what follows a recording would not refresh the page */
+    private readonly zone = inject(NgZone);
     /** Microphone stream backing mediaRecorder - kept so its tracks can be stopped explicitly, otherwise the mic stays active (OS/browser indicator stays lit) after recording ends */
     private mediaStream?: MediaStream;
     /** Array to store audio data chunks during recording */
@@ -192,13 +194,13 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         if (this.mediaRecorder) {
             try {
                 this.mediaRecorder.stop();
-                this.mediaRecorder.onstop = () => {
+                this.mediaRecorder.onstop = () => this.zone.run(() => {
                     this.audioChunks = [];
                     this.recording = false;
                     this.errorState = false;
                     this.errorReason = undefined;
                     this.releaseMediaStream();
-                }
+                });
             } catch (e) { }
         }
     }
@@ -273,7 +275,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         if (this.mediaRecorder) {
             this.mediaRecorder.stop();
 
-            this.mediaRecorder.onstop = () => {
+            this.mediaRecorder.onstop = () => this.zone.run(() => {
                 const audioBlob = new Blob(this.audioChunks, { type: this.mediaRecorder?.mimeType || 'audio/webm' });
                 this.audioChunks = [];
                 track.emit(audioBlob);
@@ -283,7 +285,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
                 this.releaseMediaStream();
                 // Do something with 'audioBlob', e.g. upload or play.
 
-            };
+            });
         }
     }
 
