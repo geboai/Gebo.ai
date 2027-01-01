@@ -749,9 +749,8 @@ ai.gebo.llms.vendors.setup.config:
             - code: minimax/speech-2.8-turbo
               description: MiniMax Speech 2.8 Turbo (multilanguage)
             # microsoft/mai-voice-2 is no longer in OpenRouter's speech models list, only 2.1 and
-            # 2.1-flash are (openrouter.ai/api/v1/audio/speech/models, 2027-01-01). Not preset:
-            # their voices are named by language ("it-IT-Rosa:MAI-Voice-2.1") and the handler
-            # asks every model for the voice "alloy".
+            # 2.1-flash are (openrouter.ai/api/v1/audio/speech/models, 2027-01-01), whose voices
+            # are named by language ("it-IT-Rosa:MAI-Voice-2.1").
             # Replaces google/gemini-3.1-flash-tts-preview: OpenRouter's speech models list
             # calls it "the successor to [Gemini 3.1 Flash TTS Preview]", with the same 30
             # voices and the same pcm and wav output (openrouter.ai/api/v1/audio/speech/models,
