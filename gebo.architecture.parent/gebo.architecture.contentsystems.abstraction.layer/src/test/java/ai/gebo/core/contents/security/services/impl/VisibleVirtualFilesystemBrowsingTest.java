@@ -41,6 +41,7 @@ import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
+import ai.gebo.knowledgebase.repositories.access.DocumentsReadAccess;
 import ai.gebo.security.services.IGSecurityService;
 
 /**
@@ -66,7 +67,7 @@ class VisibleVirtualFilesystemBrowsingTest {
 		when(parents.withReadableParents(any(), any())).thenAnswer(call -> call.getArgument(0));
 		service = new GKnowledgebaseVisibilityServiceImpl(mock(KnowledgeBaseRepository.class), security,
 				mock(ProjectRepository.class), mock(IGPersistentObjectManager.class), mock(VirtualFolderRepository.class),
-				documents, mongo, parents);
+				documents, mongo, parents, new DocumentsReadAccess(documents, parents));
 	}
 
 	private void aclBasedUser(List<Integer> aliases) {

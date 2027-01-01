@@ -24,12 +24,16 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.contents.security.aclupdate.ContentsAclUpdateConfig;
 import ai.gebo.core.contents.security.aclupdate.IGContentsAclUpdateService;
 import ai.gebo.core.contents.security.services.impl.KnowledgeContentAclPolicy;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
 import ai.gebo.microservices.cluster.auth.IGeboCallerTokenPropagator;
 import ai.gebo.microservices.cluster.config.GeboClusterClientConfigSupport;
 import ai.gebo.microservices.topology.GeboDataSourceHandlerModules;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 
-/** The update of the contents ACL in the cluster: brain has the hierarchy, the content services the contents. */
+/**
+ * The update of the contents ACL and the access to the documents in the cluster: brain
+ * has the hierarchy, the content services the contents.
+ */
 @Configuration
 public class BrainContentsAclUpdateConfig {
 	static final String WEB_CLIENT_BUILDER_BEAN = "geboContentsAclUpdateLbWebClientBuilder";
@@ -46,6 +50,16 @@ public class BrainContentsAclUpdateConfig {
 			DiscoveryClient discovery, IGeboCallerTokenPropagator tokenPropagator,
 			@Value("${ai.gebo.acl.contents-update.parts-cluster-base-path:api/cluster/ContentsAclUpdatePartController}") String basePath) {
 		return new ContentsAclUpdatePartsClient(builder.build(), urlResolver, discovery, tokenPropagator, basePath);
+	}
+
+	/** Takes the place of the one that looks for the documents in the database of the service itself. */
+	@Bean
+	@Primary
+	public IGDocumentsReadAccess clusterDocumentsReadAccess(
+			@Qualifier(WEB_CLIENT_BUILDER_BEAN) WebClient.Builder builder, GeboMicroserviceUrlResolver urlResolver,
+			ContentsAclUpdatePartsClient contentServices, IGeboCallerTokenPropagator tokenPropagator,
+			@Value("${ai.gebo.acl.documents-read-access.cluster-base-path:api/cluster/DocumentsReadAccessController}") String basePath) {
+		return new ClusterDocumentsReadAccess(builder.build(), urlResolver, contentServices, tokenPropagator, basePath);
 	}
 
 	/** Takes the place of the one that updates the contents kept by the service itself: brain keeps none. */

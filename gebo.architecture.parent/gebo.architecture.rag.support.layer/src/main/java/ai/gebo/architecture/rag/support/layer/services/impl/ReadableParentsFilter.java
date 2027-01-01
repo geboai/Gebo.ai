@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
-import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
 import lombok.AllArgsConstructor;
 
 /**
@@ -29,7 +29,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class ReadableParentsFilter {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReadableParentsFilter.class);
-	private final DocumentParentsAccess parentsAccess;
+	private final IGDocumentsReadAccess documentsAccess;
 
 	/**
 	 * @param found      what a search found, changed in place
@@ -40,7 +40,7 @@ public class ReadableParentsFilter {
 		if (found == null || aclAliases == null || found.getDocumentItems().isEmpty()) {
 			return found;
 		}
-		final Set<String> hidden = parentsAccess.hiddenByParents(
+		final Set<String> hidden = documentsAccess.hiddenFromSearch(
 				found.getDocumentItems().stream().map(AIDocumentReferenceItem::getCode).toList(), aclAliases);
 		if (!hidden.isEmpty()) {
 			found.getDocumentItems().removeIf(item -> hidden.contains(item.getCode()));

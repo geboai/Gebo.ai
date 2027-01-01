@@ -19,7 +19,7 @@ import ai.gebo.architecture.fulltext.model.FullTextSearchMetaDataFilter;
 import ai.gebo.architecture.fulltext.service.IGFullTextSearchService;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
-import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
 
 /**
  * Pins that the full-text search, like the semantic one, searches nothing
@@ -28,9 +28,9 @@ import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
  */
 class FullTextSearchDocumentsCachedDaoImplTest {
 	private final IGFullTextSearchService index = mock(IGFullTextSearchService.class);
-	private final DocumentParentsAccess parents = mock(DocumentParentsAccess.class);
+	private final IGDocumentsReadAccess access = mock(IGDocumentsReadAccess.class);
 	private final FullTextSearchDocumentsCachedDaoImpl dao = new FullTextSearchDocumentsCachedDaoImpl(index,
-			new ReadableParentsFilter(parents));
+			new ReadableParentsFilter(access));
 
 	private static FullTextSearchMetaDataFilter of(List<String> knowledgeBases) {
 		final FullTextSearchMetaDataFilter filter = new FullTextSearchMetaDataFilter();
@@ -61,8 +61,8 @@ class FullTextSearchDocumentsCachedDaoImplTest {
 	/** What a search finds of a document whose parent the user may not read is left out of what it gives. */
 	@Test
 	void theChildsOfADocumentTheUserCannotReadAreNotGiven() {
-		when(parents.hiddenByParents(List.of("ticket", "attachment"), List.of(1))).thenReturn(Set.of("attachment"));
-		final ReadableParentsFilter filter = new ReadableParentsFilter(parents);
+		when(access.hiddenFromSearch(List.of("ticket", "attachment"), List.of(1))).thenReturn(Set.of("attachment"));
+		final ReadableParentsFilter filter = new ReadableParentsFilter(access);
 
 		final AIDocumentsSet kept = filter.filter(found("ticket", "attachment"), List.of(1));
 		assertEquals(List.of("ticket"), kept.getDocumentItems().stream().map(AIDocumentReferenceItem::getCode).toList());

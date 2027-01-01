@@ -47,6 +47,7 @@ import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGSecurityService;
 import jakarta.validation.constraints.NotEmpty;
@@ -78,6 +79,8 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 	final MongoOperations mongoOperations;
 	/** Hides the childs of the documents the user may not read. */
 	final DocumentParentsAccess parentsAccess;
+	/** Which documents may be read by their codes, wherever they are kept. */
+	final IGDocumentsReadAccess documentsReadAccess;
 
 	/**
 	 * Retrieves all knowledge bases that are visible to the current user.
@@ -399,10 +402,7 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 		}
 		final List<Integer> aliases = securityService.getCurrentAclGrantedAccessor(AclGrantType.READ)
 				.getAllOwnedAclAliases();
-		final java.util.Set<String> readable = new java.util.LinkedHashSet<>();
-		documentsRepository.findDocumentReferenceViewByCodeInAndAclAliasesIn(new java.util.ArrayList<>(asked), aliases)
-				.forEach(view -> readable.add(view.getCode()));
-		readable.removeAll(parentsAccess.hiddenByParents(readable, aliases));
+		final java.util.Set<String> readable = documentsReadAccess.readable(asked, aliases);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("readableDocumentCodes: " + readable.size() + " of " + asked.size()
 					+ " documents are readable by the current user");
