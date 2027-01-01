@@ -11,12 +11,14 @@ package ai.gebo.atlassian.jira.handler.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -30,6 +32,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.HttpClientErrorException;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -57,6 +60,8 @@ import ai.gebo.model.virtualfs.VFilesystemReference;
  */
 class JiraContentsReadingTest {
 	private final Map<String, String> answers = new LinkedHashMap<String, String>();
+	/** The times the next calls are refused (429) and the Retry-After given. */
+	private final int[] refusals = new int[2];
 	private final List<String> asked = Collections.synchronizedList(new ArrayList<String>());
 	private final GJiraSystem system = new GJiraSystem();
 	private HttpServer jira;
@@ -71,6 +76,12 @@ class JiraContentsReadingTest {
 		jira.createContext("/", exchange -> {
 			String uri = URLDecoder.decode(exchange.getRequestURI().toString(), StandardCharsets.UTF_8);
 			asked.add(uri);
+			if (refusals[0]-- > 0) {
+				exchange.getResponseHeaders().add("Retry-After", String.valueOf(refusals[1]));
+				exchange.sendResponseHeaders(429, -1);
+				exchange.close();
+				return;
+			}
 			String body = answers.entrySet().stream().filter(x -> uri.startsWith(x.getKey())).map(Map.Entry::getValue)
 					.findFirst().orElse(null);
 			byte[] bytes = (body != null ? body : "{}").replace("SITE", site).getBytes(StandardCharsets.UTF_8);
@@ -160,6 +171,50 @@ class JiraContentsReadingTest {
 		assertEquals("Administrators", childs.get(0).getComment().getVisibility().getIdentifier());
 		assertEquals(site + "/rest/api/3/attachment/content/9", childs.get(1).getUrl());
 		assertNotNull(childs.get(1).getResourceModificationTime());
+	}
+
+	@Test
+	void aSearchRefusedForAWhileIsMadeAgain() throws Exception {
+		refusals[0] = 1;
+		refusals[1] = 1;
+		answers.put("/rest/api/3/search/jql", "{\"issues\":[" + ISSUE + "],\"isLast\":true}");
+		SearchQuery query = new SearchQuery();
+		query.setQueryText("printer offline");
+
+		assertEquals(1, search().search(query, searched(), 5).size());
+		assertEquals(2, asked.size(), asked.toString());
+	}
+
+	@Test
+	void aSearchThatStaysRefusedFailsAtOnce() {
+		refusals[0] = 9;
+		refusals[1] = 3600;
+		SearchQuery query = new SearchQuery();
+		query.setQueryText("printer offline");
+
+		assertThrows(HttpClientErrorException.TooManyRequests.class, () -> search().search(query, searched(), 5));
+		assertEquals(1, asked.size(), asked.toString());
+	}
+
+	@Test
+	void aRefusedWriteIsNotRepeated() {
+		refusals[0] = 1;
+		refusals[1] = 1;
+
+		assertThrows(HttpClientErrorException.TooManyRequests.class,
+				() -> JiraApiClientFactory.clientRestTemplate().postForObject(site + "/write", "x", String.class));
+		assertEquals(List.of("/write"), asked);
+	}
+
+	@Test
+	void theClientOfASearchAsksAgainToo() {
+		refusals[0] = 1;
+		refusals[1] = 1;
+		answers.put("/read", "ok");
+
+		assertEquals("ok", JiraApiClientFactory
+				.searchRestTemplate(new SearchCallParameters(Duration.ofSeconds(5), Duration.ofSeconds(5), 0)).getForObject(site + "/read", String.class));
+		assertEquals(2, asked.size(), asked.toString());
 	}
 
 	@Test
