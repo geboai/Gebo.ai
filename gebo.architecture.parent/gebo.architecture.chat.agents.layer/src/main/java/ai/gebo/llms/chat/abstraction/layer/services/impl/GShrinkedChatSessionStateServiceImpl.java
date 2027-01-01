@@ -2,7 +2,9 @@ package ai.gebo.llms.chat.abstraction.layer.services.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -11,7 +13,7 @@ import ai.gebo.architecture.ai.model.ITokensCountable;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.LLMGeneratedResource;
@@ -33,7 +35,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class GShrinkedChatSessionStateServiceImpl implements IGShrinkedChatSessionStateService {
 	private final ShrinkedChatSessionStateRepository repo;
-	private final DocumentReferenceRepository docRepo;
+	private final IGDocumentsLookup documentsLookup;
 
 	@Override
 	public ShrinkedChatSessionState retrieveState(String id) {
@@ -130,11 +132,14 @@ public class GShrinkedChatSessionStateServiceImpl implements IGShrinkedChatSessi
 	@Override
 	public ShrinkedChatSessionState addRetrievedDocumentsToState(ShrinkedChatSessionState session,
 			AIDocumentsSet retrieved, int index) throws GeboChatSessionLifecycleException {
+		final Map<String, GDocumentReference> references = documentsLookup
+				.findByCodes(retrieved.getDocumentItems().stream().map(AIDocumentReferenceItem::getCode).toList())
+				.stream().collect(Collectors.toMap(GDocumentReference::getCode, x -> x, (a, b) -> a));
 		for (AIDocumentReferenceItem doc : retrieved.getDocumentItems()) {
-			Optional<GDocumentReference> dr = this.docRepo.findById(doc.getCode());
-			if (dr.isPresent()) {
+			final GDocumentReference reference = references.get(doc.getCode());
+			if (reference != null) {
 				CSSInteractionReferredContent<GDocumentReferenceSTO> contentBag = new CSSInteractionReferredContent<GDocumentReferenceSTO>();
-				contentBag.setAppReference(GDocumentReferenceSTO.of(dr.get()));
+				contentBag.setAppReference(GDocumentReferenceSTO.of(reference));
 				contentBag.setAiDocument(doc);
 				contentBag.setInteractionIndex(index);
 				session.getLatestRequestsRetrievedDocuments().getData().add(contentBag);

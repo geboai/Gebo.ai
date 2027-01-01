@@ -28,8 +28,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import ai.gebo.architecture.persistence.GeboPersistenceException;
-import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentFragment;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
@@ -42,6 +40,7 @@ import ai.gebo.config.service.IGGeboConfigService;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableEmbeddingModel;
 import ai.gebo.llms.abstraction.layer.services.IGVectorSearchRestrictingFilterExpressionFactory;
 
@@ -68,8 +67,6 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 	@Autowired
 	IGGeboConfigService geboConfigService;
 
-	@Autowired
-	IGPersistentObjectManager persistentObject;
 
 	@Autowired
 	RagDocumentCacheItemRepository cacheItemsRepository;
@@ -94,6 +91,9 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 	IGSecurityService securityService;
 	@Autowired
 	ReadableParentsFilter readableParents;
+
+	@Autowired
+	IGDocumentsLookup documentsLookup;
 
 	public GSemanticSearchDocumentsCachedDaoImpl() {
 
@@ -189,50 +189,44 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 	 */
 	private AIDocumentsSet loadDocumentsFullContents(SemanticSearchMetaDataFilter semanticSearchMetaDataFilter,
 			UserInfos user) {
-		try {
-			AIDocumentsSet result = new AIDocumentsSet();
-			final Map<String, GObjectRef<GProjectEndpoint>> endpointsCache = new HashMap<String, GObjectRef<GProjectEndpoint>>();
-			final Map<String, List<GDocumentReference>> documentsCache = new HashMap<String, List<GDocumentReference>>();
-			List<GDocumentReference> documents = semanticSearchMetaDataFilter.getCodesList() != null
-					&& !semanticSearchMetaDataFilter.getCodesList().isEmpty()
-							? persistentObject.findAllByIds(GDocumentReference.class,
-									semanticSearchMetaDataFilter.getCodesList())
-							: List.of();
-			documents.stream()
-					.filter(x -> x.getRootKnowledgebaseCode() != null
-							&& semanticSearchMetaDataFilter.getKnowledgeBasesCodes() != null
-							&& semanticSearchMetaDataFilter.getKnowledgeBasesCodes()
-									.contains(x.getRootKnowledgebaseCode())
-							&& x.getProjectEndpointReference() != null
-							&& isReadable(x, semanticSearchMetaDataFilter.getAclAliases()))
-					.forEach(x -> {
-						String className = x.getProjectEndpointReference().getClassName();
-						String endPointCode = x.getProjectEndpointReference().getCode();
-						String key = className + "|" + endPointCode;
-						if (!endpointsCache.containsKey(key))
-							endpointsCache.put(key, x.getProjectEndpointReference());
-						if (!documentsCache.containsKey(key)) {
-							documentsCache.put(key, new ArrayList<GDocumentReference>());
-						}
-						documentsCache.get(key).add(x);
-					});
+		AIDocumentsSet result = new AIDocumentsSet();
+		final Map<String, GObjectRef<GProjectEndpoint>> endpointsCache = new HashMap<String, GObjectRef<GProjectEndpoint>>();
+		final Map<String, List<GDocumentReference>> documentsCache = new HashMap<String, List<GDocumentReference>>();
+		List<GDocumentReference> documents = semanticSearchMetaDataFilter.getCodesList() != null
+				&& !semanticSearchMetaDataFilter.getCodesList().isEmpty()
+						? documentsLookup.findByCodes(semanticSearchMetaDataFilter.getCodesList())
+						: List.of();
+		documents.stream()
+				.filter(x -> x.getRootKnowledgebaseCode() != null
+						&& semanticSearchMetaDataFilter.getKnowledgeBasesCodes() != null
+						&& semanticSearchMetaDataFilter.getKnowledgeBasesCodes()
+								.contains(x.getRootKnowledgebaseCode())
+						&& x.getProjectEndpointReference() != null
+						&& isReadable(x, semanticSearchMetaDataFilter.getAclAliases()))
+				.forEach(x -> {
+					String className = x.getProjectEndpointReference().getClassName();
+					String endPointCode = x.getProjectEndpointReference().getCode();
+					String key = className + "|" + endPointCode;
+					if (!endpointsCache.containsKey(key))
+						endpointsCache.put(key, x.getProjectEndpointReference());
+					if (!documentsCache.containsKey(key)) {
+						documentsCache.put(key, new ArrayList<GDocumentReference>());
+					}
+					documentsCache.get(key).add(x);
+				});
 
-			for (Map.Entry<String, GObjectRef<GProjectEndpoint>> entry : endpointsCache.entrySet()) {
-				String key = entry.getKey();
-				GObjectRef<GProjectEndpoint> objectRef = entry.getValue();
-				List<GDocumentReference> docList = documentsCache.get(key);
-				try {
-					cacheService.addCachedOrRetrieve(objectRef, docList, result);
-				} catch (Throwable th) {
-					LOGGER.error("Error in documents cache operations", th);
-				}
+		for (Map.Entry<String, GObjectRef<GProjectEndpoint>> entry : endpointsCache.entrySet()) {
+			String key = entry.getKey();
+			GObjectRef<GProjectEndpoint> objectRef = entry.getValue();
+			List<GDocumentReference> docList = documentsCache.get(key);
+			try {
+				cacheService.addCachedOrRetrieve(objectRef, docList, result);
+			} catch (Throwable th) {
+				LOGGER.error("Error in documents cache operations", th);
 			}
-			result.recalculateSize();
-			return readableParents.filter(result, semanticSearchMetaDataFilter.getAclAliases());
-		} catch (GeboPersistenceException e) {
-			throw new RuntimeException("Exception accessing persistence", e);
-		} finally {
 		}
+		result.recalculateSize();
+		return readableParents.filter(result, semanticSearchMetaDataFilter.getAclAliases());
 	}
 
 	@Override

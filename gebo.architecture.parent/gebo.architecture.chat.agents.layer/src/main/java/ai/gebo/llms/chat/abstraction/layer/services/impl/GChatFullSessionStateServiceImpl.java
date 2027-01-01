@@ -7,7 +7,9 @@ import ai.gebo.llms.chat.abstraction.layer.config.GeboChatSessionLifeCycleConfig
 import ai.gebo.llms.chat.abstraction.layer.session.model.CSSReferredContentList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +21,7 @@ import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
 import ai.gebo.architecture.rag.support.layer.services.impl.AIDocumentsCacheService;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.llms.chat.abstraction.layer.config.GeboChatConfigs;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
@@ -43,10 +45,9 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class GChatFullSessionStateServiceImpl implements IGChatFullSessionStateService {
 	private final IGChatStorageAreaService storageAreaService;
-	private final DocumentReferenceRepository documentsRepository;
 	private final AIDocumentsCacheService documentsCacheService;
 	private final ChatFullSessionStateRepository sessionRepo;
-	private final DocumentReferenceRepository docRepo;
+	private final IGDocumentsLookup documentsLookup;
 	private final GeboChatConfigs chatConfig;
 	private final GeboChatSessionLifeCycleConfig lifeCycleConfig;
 	private final MongoOperations mongo;
@@ -208,11 +209,16 @@ public class GChatFullSessionStateServiceImpl implements IGChatFullSessionStateS
 	@Override
 	public ChatFullSessionState addRetrievedDocumentsToState(ChatFullSessionState session, AIDocumentsSet retrieved,
 			int index) throws GeboChatSessionLifecycleException {
+		final Map<String, GDocumentReference> references = documentsLookup
+				.findByCodes(retrieved.getDocumentItems().stream().map(AIDocumentReferenceItem::getCode).toList())
+				.stream().collect(Collectors.toMap(GDocumentReference::getCode, x -> x, (a, b) -> a));
 		for (AIDocumentReferenceItem doc : retrieved.getDocumentItems()) {
-			Optional<GDocumentReference> dr = this.docRepo.findById(doc.getCode());
-			if (dr.isPresent()) {
+			final GDocumentReference reference = references.get(doc.getCode());
+			if (reference == null) {
+				LOGGER.debug("The retrieved document {} is not found: left out of the chat", doc.getCode());
+			} else {
 				CSSInteractionReferredContent<GDocumentReferenceSTO> contentBag = new CSSInteractionReferredContent<GDocumentReferenceSTO>();
-				contentBag.setAppReference(GDocumentReferenceSTO.of(dr.get()));
+				contentBag.setAppReference(GDocumentReferenceSTO.of(reference));
 				contentBag.setAiDocument(doc);
 				contentBag.setInteractionIndex(index);
 				session.getRetrievedDocuments().getValue().getData().add(contentBag);

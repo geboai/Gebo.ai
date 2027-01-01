@@ -40,7 +40,7 @@ import ai.gebo.knlowledgebase.model.projects.GCentralizedProjectEndpoint;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.CentralizedProjectEndpointRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
 import ai.gebo.model.base.GBaseObject;
@@ -166,6 +166,7 @@ public class GeboMcpResourcesProvider {
 	private final IGDocumentReferenceIngestionHandler ingestionHandler;
 	private final GeboMcpResourcesConfig limitsConfig;
 	private final GeboMcpSecurityContextSupport securitySupport;
+	private final IGDocumentsLookup documentsLookup;
 
 	/**
 	 * Builds the single fixed (listable) resource: the {@code gebo-root://catalog}
@@ -930,7 +931,7 @@ public class GeboMcpResourcesProvider {
 	 * @throws GeboPersistenceException
 	 */
 	private GDocumentReference resolveVisibleDocument(String code) throws GeboPersistenceException {
-		GDocumentReference document = findById(code, GDocumentReference.class);
+		GDocumentReference document = documentsLookup.findByCode(code).orElse(null);
 		if (document == null || isDeleted(document)) {
 			return null;
 		}

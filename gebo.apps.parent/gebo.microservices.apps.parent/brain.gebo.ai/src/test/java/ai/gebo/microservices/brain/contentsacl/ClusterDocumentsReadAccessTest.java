@@ -10,6 +10,7 @@
 package ai.gebo.microservices.brain.contentsacl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -29,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.sun.net.httpserver.HttpServer;
 
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 import ai.gebo.microservices.topology.GeboMicroservicesTopology;
 
@@ -62,10 +64,10 @@ class ClusterDocumentsReadAccessTest {
 		final String url = "http://localhost:" + services.getAddress().getPort() + "/";
 		final ContentsAclUpdatePartsClient contentServices = mock(ContentsAclUpdatePartsClient.class);
 		when(contentServices.contentServices()).thenReturn(List.of("jira_gebo_ai", "git_gebo_ai"));
-		access = new ClusterDocumentsReadAccess(WebClient.create(),
+		access = new ClusterDocumentsReadAccess(new ContentServicesQuestions(WebClient.create(),
 				GeboMicroserviceUrlResolver.direct(GeboMicroservicesTopology.defaults(),
 						Map.of("jira_gebo_ai", url + "jira", "git_gebo_ai", url + "git")),
-				contentServices, () -> "a-token", "api/cluster/DocumentsReadAccessController");
+				contentServices, () -> "a-token"), "api/cluster/DocumentsReadAccessController");
 	}
 
 	@AfterEach
@@ -94,6 +96,26 @@ class ClusterDocumentsReadAccessTest {
 
 		assertEquals(Set.of("source"), access.readable(List.of("ticket", "source"), List.of(3)));
 		assertEquals(Set.of("ticket"), access.hiddenFromSearch(List.of("ticket", "source"), List.of(3)));
+	}
+
+	/** An attachment carries its own ACL only: whether its parents may be read, its service knows. */
+	@Test
+	void theParentsOfADocumentAreLookedAtByTheServiceThatKeepsThem() {
+		final GDocumentReference readable = child("ticket"), hidden = child("attachment"), alone = child("alone");
+		alone.setParentDocumentCode(null);
+
+		assertTrue(access.areParentsReadable(readable, List.of(3)));
+		assertFalse(access.areParentsReadable(hidden, List.of(3)));
+		requests.clear();
+		assertTrue(access.areParentsReadable(alone, List.of(3)));
+		assertTrue(requests.isEmpty());
+	}
+
+	private static GDocumentReference child(String code) {
+		final GDocumentReference document = new GDocumentReference();
+		document.setCode(code);
+		document.setParentDocumentCode("parent");
+		return document;
 	}
 
 	@Test
