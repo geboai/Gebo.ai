@@ -137,6 +137,56 @@ class ConfluenceSearchServiceTest {
 		theCommentIsItsPage("/rest/api/search?");
 	}
 
+	@Test
+	void whatIsFoundOnCloudHasItsAddress() throws Exception {
+		system.setConfluenceVersion(ConfluenceVersion.CLOUD);
+		answers.put("/wiki/api/v2/pages/1?", "{\"id\":\"1\",\"status\":\"current\",\"title\":\"Holidays\"}");
+		answers.put("/wiki/api/v2/pages/1/attachments", """
+				{"results":[{"id":"att3","title":"plan.txt","webuiLink":"/pages/viewpageattachments.action?pageId=1&preview=%2F1%2F3%2Fplan.txt"},
+				 {"id":"att4","title":"map.txt","webuiLink":"/pages/viewpageattachments.action?pageId=1&preview=%2F1%2F4%2Fmap.txt"}]}""");
+		answers.put("/wiki/api/v2/pages/1/direct-children", """
+				{"results":[{"id":"2","type":"page","status":"current","title":"Trips"}]}""");
+
+		assertEquals(
+				List.of("/wiki/spaces/HR/pages/1", "/wiki/pages/viewpage.action?pageId=1",
+						"/wiki/pages/viewpageattachments.action?pageId=1&preview=%2F1%2F3%2Fplan.txt",
+						"/wiki/pages/viewpageattachments.action?pageId=1&preview=%2F1%2F4%2Fmap.txt",
+						"/wiki/pages/viewpage.action?pageId=2", "/wiki/x/file.txt?preview=%2F7"),
+				addressesFound("/wiki/rest/api/search?"));
+	}
+
+	@Test
+	void whatIsFoundOnPremiseHasItsAddress() throws Exception {
+		system.setConfluenceVersion(ConfluenceVersion.ONPREMISE7X);
+		answers.put("/rest/api/content/1?", """
+				{"id":"1","type":"page","title":"Holidays","_links":{"webui":"/display/HR/Holidays"}}""");
+		answers.put("/rest/api/content/1/child/attachment?start=0&", """
+				{"results":[{"id":"att3","title":"plan.txt","_links":{"webui":"/display/HR/Holidays?preview=%2F1%2F3%2Fplan.txt"}}]}""");
+		answers.put("/rest/api/content/1/child/page?start=0&", """
+				{"results":[{"id":"2","type":"page","title":"Trips","_links":{"webui":"/display/HR/Trips"}}]}""");
+
+		assertEquals(
+				List.of("/spaces/HR/pages/1", "/display/HR/Holidays", "/display/HR/Holidays?preview=%2F1%2F3%2Fplan.txt",
+						"/display/HR/Trips", "/x/file.txt?preview=%2F7"),
+				addressesFound("/rest/api/search?"));
+	}
+
+	/** The addresses of a page found, of what it holds and of an attachment found, each on the site. */
+	private List<String> addressesFound(String path) throws Exception {
+		answers.put(path, "{\"results\":[" + PAGE + """
+				,{"title":"file.txt","url":"/x/file.txt?preview=%2F7","content":{"id":"att7","type":"attachment","title":"file.txt"}}]}""");
+		ConfluenceContentSearchFilter filter = new ConfluenceContentSearchFilter();
+		filter.getContentAttributesFilter().setTextTerms(List.of("May"));
+		String site = "http://localhost:" + confluence.getAddress().getPort();
+		List<String> addresses = new ArrayList<>();
+		for (SearchResult found : search.nativeSearch(filter, searched(), 5)) {
+			addresses.add(found.getResultReference().getUri());
+			found.getChilds().forEach(x -> addresses.add(x.getResultReference().getUri()));
+		}
+		assertTrue(addresses.stream().allMatch(x -> x != null && x.startsWith(site)), addresses.toString());
+		return addresses.stream().map(x -> x.substring(site.length())).toList();
+	}
+
 	private void theCommentIsItsPage(String path) throws Exception {
 		answers.put(path + "cql=(type = comment", "{\"results\":[" + String.join(",", COMMENT, PAGE, FOLDER, COMMENT) + "]}");
 		answers.put(path + COMMENTS + "&start=0&", """

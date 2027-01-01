@@ -61,6 +61,7 @@ import ai.gebo.model.base.TypedInputStream;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
+import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemConsumingService;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemSearchService;
@@ -184,7 +185,9 @@ public class ConfluenceSearchService extends
 					searchResult.setResultReference(new SearchResultReference());
 					searchResult.getResultReference().setId(content.getId());
 					searchResult.getResultReference().setTitle(content.getTitle());
-					searchResult.getResultReference().setUri(result.getUrl());
+					searchResult.getResultReference().setUri(result.getUrl() != null
+							? RestTemplateWrapperService.urlConcat(connection.getBaseUrl(), result.getUrl())
+							: null);
 					searchResult.setNavigationReference(new VFilesystemReference());
 					searchResult.getNavigationReference().root = content.getSpace() != null
 									? ConfluenceNavigationUtil.encodeSpace(content.getSpace().getKey(),
@@ -258,6 +261,9 @@ public class ConfluenceSearchService extends
 					page);
 			searchResult.setResultReference(new SearchResultReference());
 			searchResult.getResultReference().setName(page.name);
+			if (fullContents.getRootContent().get_links() != null) {
+				searchResult.getResultReference().setUri(fullContents.getRootContent().get_links().getWebui());
+			}
 			searchResult.getResultReference().setContentType(TEXT_HTML);
 			searchResult.getResultReference().setExtension(HTML);
 			results.add(searchResult);
@@ -277,6 +283,9 @@ public class ConfluenceSearchService extends
 						ConfluenceNavigationUtil.encodeAsAttachment(attach));
 				searchResult.setResultReference(new SearchResultReference());
 				searchResult.getResultReference().setName(attachment.name);
+				if (attach.get_links() != null) {
+					searchResult.getResultReference().setUri(attach.get_links().getWebui());
+				}
 				if (attach.getMetadata() != null && attach.getMetadata().getMediaType() != null) {
 					searchResult.getResultReference().setContentType(attach.getMetadata().getMediaType());
 				} else if (attach.getExtensions() != null && attach.getExtensions().getMediaType() != null) {
@@ -299,6 +308,9 @@ public class ConfluenceSearchService extends
 						page);
 				searchResult.setResultReference(new SearchResultReference());
 				searchResult.getResultReference().setName(page.name);
+				if (childpage.get_links() != null) {
+					searchResult.getResultReference().setUri(childpage.get_links().getWebui());
+				}
 				searchResult.getResultReference().setContentType(TEXT_HTML);
 				searchResult.getResultReference().setExtension(HTML);
 				results.add(searchResult);
@@ -328,7 +340,8 @@ public class ConfluenceSearchService extends
 					searchResult.setResultReference(new SearchResultReference());
 					searchResult.getResultReference().setId(content.getId());
 					searchResult.getResultReference().setTitle(content.getTitle());
-					searchResult.getResultReference().setUri(result.getUrl());
+					searchResult.getResultReference()
+							.setUri(result.getUrl() != null ? connection.wikiUrl(result.getUrl()) : null);
 					searchResult.setNavigationReference(new VFilesystemReference());
 					searchResult.getNavigationReference().root = content.getSpace() != null
 									? ConfluenceNavigationUtil.encodeSpace(content.getSpace().getKey(),
@@ -397,6 +410,9 @@ public class ConfluenceSearchService extends
 					page);
 			searchResult.setResultReference(new SearchResultReference());
 			searchResult.getResultReference().setName(page.name);
+			if (fullContents.getRootContent().get_links() != null) {
+				searchResult.getResultReference().setUri(fullContents.getRootContent().get_links().getWebui());
+			}
 			searchResult.getResultReference().setContentType(TEXT_HTML);
 			searchResult.getResultReference().setExtension(HTML);
 			results.add(searchResult);
@@ -417,6 +433,9 @@ public class ConfluenceSearchService extends
 						ConfluenceNavigationUtil.encodeAsAttachment(attach));
 				searchResult.setResultReference(new SearchResultReference());
 				searchResult.getResultReference().setName(attachment.name);
+				if (attach.get_links() != null) {
+					searchResult.getResultReference().setUri(attach.get_links().getWebui());
+				}
 				if (attach.getMetadata() != null && attach.getMetadata().getMediaType() != null) {
 					searchResult.getResultReference().setContentType(attach.getMetadata().getMediaType());
 				} else if (attach.getExtensions() != null && attach.getExtensions().getMediaType() != null) {
@@ -439,6 +458,9 @@ public class ConfluenceSearchService extends
 						page);
 				searchResult.setResultReference(new SearchResultReference());
 				searchResult.getResultReference().setName(page.name);
+				if (childpage.get_links() != null) {
+					searchResult.getResultReference().setUri(childpage.get_links().getWebui());
+				}
 				searchResult.getResultReference().setContentType(TEXT_HTML);
 				searchResult.getResultReference().setExtension(HTML);
 				results.add(searchResult);
