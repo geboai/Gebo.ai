@@ -26,7 +26,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 import org.springframework.ai.document.Document;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -42,6 +41,7 @@ import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDa
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.abstraction.layer.services.IGEmbeddingModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
+import ai.gebo.llms.chat.abstraction.layer.session.model.CSSConsolidatedChatHistory;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.LLMChatRequestResources;
@@ -162,8 +162,10 @@ class DeepSearchSourcesAnswerTest {
 		final GeboChatRequest request = new GeboChatRequest();
 		request.setId("request-1");
 		request.setQuery("question");
-		final LLMChatRequestResources resources = mock(LLMChatRequestResources.class, Answers.RETURNS_DEEP_STUBS);
-		when(resources.getCurrentRequest()).thenReturn(request);
+		// the real one: the sources read it at once, and mocks made on demand are not for more threads
+		final LLMChatRequestResources resources = new LLMChatRequestResources();
+		resources.setCurrentRequest(request);
+		resources.setChathistory(new CSSConsolidatedChatHistory());
 		final ChatPipelineExecutionRuntimeData runtime = new ChatPipelineExecutionRuntimeData(null, 10_000, resources,
 				null, null, true, null);
 		runtime.setChatResponse(new GeboChatResponse());
