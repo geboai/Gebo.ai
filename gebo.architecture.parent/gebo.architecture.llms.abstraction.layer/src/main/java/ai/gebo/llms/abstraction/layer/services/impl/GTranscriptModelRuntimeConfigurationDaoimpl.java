@@ -29,6 +29,7 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.llms.abstraction.layer.cluster.GAbstractClusteredModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.cluster.GLlmModelClusterCategory;
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSupportService;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSupportServiceRepositoryPattern;
@@ -46,6 +47,15 @@ import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 public class GTranscriptModelRuntimeConfigurationDaoimpl
 		extends GAbstractClusteredModelRuntimeConfigurationDao<IGConfigurableTranscriptModel, GBaseTranscriptModelConfig>
 		implements IGTranscriptModelRuntimeConfigurationDao {
+
+	/** A new model takes the default role only after it heard the test recording. */
+	@Override
+	protected void voiceChecked(GBaseTranscriptModelConfig config, boolean added) {
+		if (added && config.getVoiceCheck() != null
+				&& config.getVoiceCheck().getOutcome() != GModelVoiceCheck.Outcome.PASSED) {
+			config.setDefaultModel(false);
+		}
+	}
 
 	@Override
 	protected GLlmModelClusterCategory getClusterCategory() {

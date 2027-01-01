@@ -12,6 +12,8 @@
 
 package ai.gebo.llms.abstraction.layer.controllers;
 
+import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -277,4 +279,20 @@ public class ChatModelsController {
                 GModelMediaGuard.declaredNotCarried(model.getInputModalities(), model.getCarriedMediaTypes()));
         return inputs;
     }
+
+	/** Tries again whether a configured chat model hears a recording, and stores what came out with its configuration. */
+	@PostMapping(value = "checkChatModelHearing", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(operationId = "checkChatModelHearing", summary = "Tries again whether a configured chat model hears a recording")
+	public OperationStatus<GModelVoiceCheck> checkChatModelHearing(@RequestParam(name = "code") String code) {
+		try {
+			final GBaseChatModelConfig config = runtimeDao.checkVoiceByCodeClustered(code);
+			if (config == null) {
+				return OperationStatus.ofError("Model not found", "No running model has the code " + code);
+			}
+			persistentObjectManager.update(config);
+			return OperationStatus.of(config.getVoiceCheck());
+		} catch (GeboPersistenceException e) {
+			return OperationStatus.of(e);
+		}
+	}
 }

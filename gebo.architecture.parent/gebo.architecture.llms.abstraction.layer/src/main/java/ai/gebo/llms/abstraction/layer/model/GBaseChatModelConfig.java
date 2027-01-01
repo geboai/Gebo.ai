@@ -27,7 +27,8 @@ import ai.gebo.model.annotations.EntityDescription;
  */
 @Data
 @EntityDescription(description = "A chat model configuration", entityCategory = GBaseModelConfig.class)
-public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> extends GBaseModelConfig<ModelChoice> {
+public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> extends GBaseModelConfig<ModelChoice>
+		implements IGVoiceCheckedConfig {
 	@AllArgsConstructor
 	@Getter
 	public static enum ChatModelThinkingOption {
@@ -64,4 +65,6 @@ public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> exte
 	 * carries its type, see {@link GModelMediaGuard}.
 	 */
 	protected List<GModelInputModality> inputModalities = null;
+	/** Whether the model heard the recording it was given when it was set. */
+	protected GModelVoiceCheck voiceCheck = null;
 }

@@ -13,19 +13,28 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.sun.net.httpserver.HttpServer;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProvider;
+import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProviderFactory;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGDecisionModelRuntimeConfigurationDao;
@@ -56,6 +65,13 @@ import ai.gebo.llms.openai_compat.controllers.GenericOpenAIRankerModelsConfigura
 import ai.gebo.llms.openai_compat.model.GenericOpenAIAPIRankerModelConfig;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.secrets.model.GeboTokenContent;
+import okhttp3.Interceptor;
+import okhttp3.MediaType;
+import okhttp3.Protocol;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+import okio.Buffer;
 
 /**
  * Certifies what saving a default transcript, speech, image, embedding, ranker or decision model does, through the
@@ -105,6 +121,51 @@ public class DefaultModelSwitchIntegrationTest extends AbstractBaseTestLLmsInteg
 	private IGRankerModelRuntimeConfigurationDao rankerModelsDao;
 
 	private final List<GOpenAITranscriptModelConfig> inserted = new ArrayList<>();
+
+	@MockitoSpyBean
+	private IGLlmsServiceClientsProviderFactory serviceClients;
+
+	/** What OpenAI's voice services do, as the test plays them: null is as they should. */
+	private volatile String voiceTrouble;
+
+	/**
+	 * Answers in the place of OpenAI's speech and transcription services, that are asked when
+	 * a voice or a transcription model is saved: the word of the test recording is written
+	 * down, recognised by its bytes.
+	 */
+	@BeforeEach
+	void playTheVoiceServices() {
+		voiceTrouble = null;
+		for (String type : List.of("openai-tts", "openai-transcript")) {
+			final IGLlmsServiceClientsProvider clients = spy(serviceClients.get(type));
+			doReturn((Interceptor) chain -> voiceAnswer(chain.request())).when(clients).getOkHttpRetryInterceptor();
+			doReturn(clients).when(serviceClients).get(type);
+		}
+	}
+
+	private Response voiceAnswer(Request request) throws IOException {
+		final Buffer sent = new Buffer();
+		request.body().writeTo(sent);
+		final String content = sent.readString(StandardCharsets.ISO_8859_1);
+		String word = "nothing";
+		for (String candidate : List.of("telescope", "umbrella", "pineapple")) {
+			try (InputStream recording = getClass().getResourceAsStream("/voice-check/" + candidate + ".webm")) {
+				if (content.contains(new String(recording.readAllBytes(), StandardCharsets.ISO_8859_1))) {
+					word = candidate;
+				}
+			}
+		}
+		final boolean refuses = "refuses".equals(voiceTrouble);
+		final boolean speech = request.url().encodedPath().endsWith("speech");
+		final byte[] answer = refuses ? "{\"error\":{\"message\":\"wrong key\"}}".getBytes(StandardCharsets.UTF_8)
+				: speech ? new byte[2000]
+						: ("{\"text\":\"The word is " + ("mishears".equals(voiceTrouble) ? "bird" : word) + ".\"}")
+								.getBytes(StandardCharsets.UTF_8);
+		return new Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(refuses ? 401 : 200)
+				.message(refuses ? "Unauthorized" : "OK").body(ResponseBody.create(answer,
+						MediaType.get(speech && !refuses ? "audio/mpeg" : "application/json")))
+				.build();
+	}
 
 	private GOpenAITranscriptModelConfig aDefaultTranscriptModel(String description, String secret) {
 		final GOpenAITranscriptModelConfig config = supportService.createBaseConfiguration("whisper-1");
@@ -171,6 +232,17 @@ public class DefaultModelSwitchIntegrationTest extends AbstractBaseTestLLmsInteg
 			assertFalse(runningDefault(second));
 			assertEquals(first.getCode(), transcriptModelsDao.defaultHandler().getCode());
 
+			// a new one that does not hear the test recording is saved and leaves the role where it is
+			voiceTrouble = "mishears";
+			final GOpenAITranscriptModelConfig deaf = aDefaultTranscriptModel("Default transcript switch test deaf",
+					secret);
+			assertEquals(GModelVoiceCheck.Outcome.FAILED,
+					controller.findOpenAITranscriptModelConfigByCode(deaf.getCode()).getVoiceCheck().getOutcome());
+			assertFalse(storedDefault(deaf));
+			assertFalse(runningDefault(deaf));
+			assertTrue(storedDefault(first));
+			assertEquals(first.getCode(), transcriptModelsDao.defaultHandler().getCode());
+
 			// the chat models are not touched
 			assertNotNull(chatModelRuntimeDao.defaultHandler(), "the installation still has a default chat model");
 			assertEquals(defaultChatCode, chatModelRuntimeDao.defaultHandler().getCode());
@@ -213,6 +285,17 @@ public class DefaultModelSwitchIntegrationTest extends AbstractBaseTestLLmsInteg
 					"the previous default speech model, as it runs, is no longer the default");
 			assertEquals(second, speechModelsDao.defaultHandler().getCode(),
 					"the speech is made by the default speech model just saved");
+
+			// one that does not speak is not saved and leaves the role where it is
+			voiceTrouble = "refuses";
+			final GOpenAITextToSpeechModelConfig mute = speechSupportService.createBaseConfiguration("tts-1");
+			mute.setDescription("Default speech switch test mute");
+			mute.setApiSecretCode(secret);
+			mute.setDefaultModel(true);
+			assertTrue(speechController.insertOpenAITextToSpeechModelConfig(mute).isHasErrorMessages());
+			assertEquals(second, speechModelsDao.defaultHandler().getCode());
+			assertTrue(Boolean.TRUE.equals(
+					speechController.findOpenAITextToSpeechModelConfigByCode(second).getDefaultModel()));
 		} finally {
 			for (GOpenAITextToSpeechModelConfig config : saved) {
 				speechController.deleteOpenAITextToSpeechModelConfig(config);

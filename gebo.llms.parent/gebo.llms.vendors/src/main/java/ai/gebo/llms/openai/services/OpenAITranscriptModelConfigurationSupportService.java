@@ -22,6 +22,7 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
+import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionModel;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,7 @@ import org.springframework.stereotype.Service;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.llms.abstraction.layer.model.GTranscriptModelType;
 import ai.gebo.llms.abstraction.layer.services.GAbstractConfigurableTranscriptModel;
+import ai.gebo.llms.abstraction.layer.services.GModelVoiceTests;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGModelApiAccessReadUtils;
 import ai.gebo.llms.abstraction.layer.services.IGModelApiAccessReadUtils.ApiKeyInfo;
@@ -93,8 +95,14 @@ public class OpenAITranscriptModelConfigurationSupportService implements
 	 * functionality.
 	 */
 	public class OpenAIConfigurableTranscriptModel
-			extends GAbstractConfigurableTranscriptModel<GOpenAITranscriptModelConfig, OpenAiAudioTranscriptionModel> {
+			extends GAbstractConfigurableTranscriptModel<GOpenAITranscriptModelConfig, TranscriptionModel> {
 		private final Logger LOGGER = LoggerFactory.getLogger(getClass());
+
+		/** The audio models take WAV, the transcription ones what the browsers record. */
+		@Override
+		public String getRecordingMimeType() {
+			return OpenAiAudioChat.isAudioChatModel(safeGetModelCode()) ? GModelVoiceTests.WAV : null;
+		}
 
 		/**
 		 * Processes the audio from an input stream and returns the transcribed text
@@ -142,7 +150,7 @@ public class OpenAITranscriptModelConfigurationSupportService implements
 		 *                            access
 		 */
 		@Override
-		protected OpenAiAudioTranscriptionModel configureModel(GOpenAITranscriptModelConfig config,
+		protected TranscriptionModel configureModel(GOpenAITranscriptModelConfig config,
 				GTranscriptModelType type) throws LLMConfigException {
 			ApiKeyInfo apiKey;
 
@@ -152,6 +160,10 @@ public class OpenAITranscriptModelConfigurationSupportService implements
 
 			String modelName = config.getChoosedModel() != null && config.getChoosedModel().getCode() != null
 					&& !config.getChoosedModel().getCode().isBlank() ? config.getChoosedModel().getCode() : "whisper-1";
+			if (OpenAiAudioChat.isAudioChatModel(modelName)) {
+				return OpenAiAudioChat.transcription(apiKey.getApiKey(), modelName,
+						serviceClientsProviderFactory.get(type.getCode()));
+			}
 			// json, not text: gpt-4o-transcribe and gpt-4o-mini-transcribe answer json only, json
 			// is the format the transcription api answers by default, and Spring AI reads the
 			// text out of it (the OpenAI compatible transcript handler asks for json too).
@@ -227,14 +239,15 @@ public class OpenAITranscriptModelConfigurationSupportService implements
 	/**
 	 * The OpenAI models listing carries no capability metadata, so the speech to text
 	 * models are recognised by the identifiers OpenAI publishes for them (whisper-1,
-	 * gpt-4o-transcribe, gpt-4o-mini-transcribe, ...).
+	 * gpt-4o-transcribe, gpt-4o-mini-transcribe, ...); the audio models (gpt-audio-1.5, ...)
+	 * hear too, see {@link OpenAiAudioChat}.
 	 */
 	private static boolean isTranscriptModel(String modelId) {
 		if (modelId == null) {
 			return false;
 		}
 		String id = modelId.toLowerCase();
-		return id.contains("whisper") || id.contains("transcribe");
+		return id.contains("whisper") || id.contains("transcribe") || OpenAiAudioChat.isAudioChatModel(id);
 	}
 
 	/**

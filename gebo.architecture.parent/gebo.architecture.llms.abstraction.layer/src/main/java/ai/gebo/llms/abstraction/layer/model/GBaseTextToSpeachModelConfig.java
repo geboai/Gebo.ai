@@ -24,7 +24,20 @@ import ai.gebo.model.annotations.EntityDescription;
  *                      which should extend GBaseTextToSpeachModelChice.
  */
 @EntityDescription(description = "A text-to-speech model configuration", entityCategory = GBaseModelConfig.class)
-public class GBaseTextToSpeachModelConfig<ModelChoice extends GBaseTextToSpeachModelChice> extends GBaseModelConfig<ModelChoice> {
+public class GBaseTextToSpeachModelConfig<ModelChoice extends GBaseTextToSpeachModelChice> extends GBaseModelConfig<ModelChoice>
+		implements IGVoiceCheckedConfig {
+	/** Whether the model spoke when it was set. */
+	private GModelVoiceCheck voiceCheck = null;
+
+	@Override
+	public GModelVoiceCheck getVoiceCheck() {
+		return voiceCheck;
+	}
+
+	@Override
+	public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+		this.voiceCheck = voiceCheck;
+	}
 
     /**
      * Constructs a new instance of GBaseTextToSpeachModelConfig.

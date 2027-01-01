@@ -9,6 +9,11 @@
 
 package ai.gebo.llms.abstraction.layer.cluster;
 
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
+import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelChoice;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -159,5 +164,63 @@ class ModelTestCallOnSetTest {
 		dao.addRuntimeByConfig(config);
 
 		verify(model, never()).testCall();
+	}
+
+	@Test
+	void whatTheVoiceDoesIsFoundOutAndNeverTold() throws Exception {
+		GBaseTranscriptModelConfig added = voiceConfig("a");
+		added.setVoiceCheck(new GModelVoiceCheck());
+		when(model.getConfig()).thenReturn(added);
+		doAnswer(call -> {
+			assertNull(added.getVoiceCheck(), "a result sent by who adds the model is not believed");
+			return null;
+		}).when(model).testCall();
+		dao.addRuntimeByConfigClustered(added);
+		verify(model).testCall();
+	}
+
+	@Test
+	void whatIsKnownOfTheVoiceStaysWithTheSameModelOnly() throws Exception {
+		GModelVoiceCheck known = new GModelVoiceCheck();
+		known.setOutcome(GModelVoiceCheck.Outcome.PASSED);
+		known.setModelCode("a");
+		GBaseTranscriptModelConfig previous = voiceConfig("a");
+		previous.setVoiceCheck(known);
+		dao.add(model);
+		when(model.getConfig()).thenReturn(previous);
+
+		GBaseTranscriptModelConfig same = voiceConfig("a");
+		dao.reconfigureByConfigClustered(same);
+		assertSame(known, same.getVoiceCheck());
+
+		GBaseTranscriptModelConfig other = voiceConfig("b");
+		other.setVoiceCheck(known);
+		dao.reconfigureByConfigClustered(other);
+		assertNull(other.getVoiceCheck());
+	}
+
+	@Test
+	void aVoiceCheckedAgainKeepsTheModelAndTellsTheOtherInstances() {
+		GModelVoiceCheck failed = new GModelVoiceCheck();
+		failed.setOutcome(GModelVoiceCheck.Outcome.FAILED);
+		GBaseTranscriptModelConfig running = voiceConfig("a");
+		dao.add(model);
+		when(model.getConfig()).thenReturn(running);
+		when(model.checkVoice()).thenReturn(failed);
+		assertSame(running, dao.checkVoiceByCodeClustered(running.getCode()));
+		assertSame(failed, running.getVoiceCheck());
+		verify(synchronizer).broadcastUpdate(any(), eq(running));
+		assertSame(model, dao.findByCode(running.getCode()));
+		assertNull(dao.checkVoiceByCodeClustered("nobody"));
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private GBaseTranscriptModelConfig voiceConfig(String modelCode) {
+		GBaseTranscriptModelConfig voice = new GBaseTranscriptModelConfig();
+		voice.setCode(config.getCode());
+		GBaseTranscriptModelChoice choice = new GBaseTranscriptModelChoice();
+		choice.setCode(modelCode);
+		voice.setChoosedModel(choice);
+		return voice;
 	}
 }

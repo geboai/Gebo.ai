@@ -18,6 +18,7 @@ import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
+import ai.gebo.llms.abstraction.layer.services.GModelVoiceTests;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSupportService;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelRuntimeConfigurationDao;
@@ -88,10 +89,10 @@ public class BaseTranscriptModelsConfigurationCRUDController<TranscriptModelConf
 
 	private OperationStatus<TranscriptModelConfigType> insertInternal(TranscriptModelConfigType config) {
 		TranscriptModelConfigType out = null;
+		final boolean askedAsDefault = Boolean.TRUE.equals(config.getDefaultModel());
 		LOGGER.info("Begin chat model configuration insert");
 		try {
 			out = persistentObjectManager.insert(config);
-			handleDefaultModel(out);
 		} catch (Throwable e) {
 			LOGGER.error("Exception while inserting configuration ", e);
 			return OperationStatus.<TranscriptModelConfigType>of(e);
@@ -107,8 +108,17 @@ public class BaseTranscriptModelsConfigurationCRUDController<TranscriptModelConf
 			}
 			return OperationStatus.<TranscriptModelConfigType>of(e);
 		}
+		try {
+			// what its test call found out about its voice; and only a model that passed it
+			// takes the default role from the others
+			out = persistentObjectManager.update(config);
+			handleDefaultModel(out);
+		} catch (Throwable e) {
+			LOGGER.error("Exception while saving the new transcript model as tested ", e);
+			return OperationStatus.<TranscriptModelConfigType>of(e);
+		}
 		LOGGER.info("End chat model configuration insert successfully");
-		return OperationStatus.of(out);
+		return GModelVoiceTests.saved(out, askedAsDefault);
 	}
 
 	/**

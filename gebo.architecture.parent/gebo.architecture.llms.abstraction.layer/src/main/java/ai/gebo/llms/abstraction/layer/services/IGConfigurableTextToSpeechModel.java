@@ -12,9 +12,12 @@
 
 package ai.gebo.llms.abstraction.layer.services;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelConfig;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck.Outcome;
 import ai.gebo.llms.abstraction.layer.model.GTextToSpeechModelType;
 
 /**
@@ -36,4 +39,29 @@ public interface IGConfigurableTextToSpeechModel<ModelConfig extends GBaseTextTo
      * @return An InputStream of the speech audio data.
      */
     public InputStream call(String text);
+
+    /** Has the model read a short question, and looks for speech in what comes back. */
+    @Override
+    public default GModelVoiceCheck checkVoice() {
+        try (InputStream speech = call(GModelVoiceTests.SPOKEN_TEXT)) {
+            final boolean audio = speech != null && GModelVoiceTests.isAudio(speech.readAllBytes());
+            return GModelVoiceTests.result(getConfig(), audio ? Outcome.PASSED : Outcome.FAILED, null,
+                    audio ? null : "no speech came back");
+        } catch (IOException | RuntimeException e) {
+            return GModelVoiceTests.result(getConfig(),
+                    GModelVoiceTests.unanswered(e) ? Outcome.NOT_CHECKED : Outcome.FAILED, null,
+                    GAbstractConfigurableChatModel.innermostMessage(e));
+        }
+    }
+
+    /** A model that does not speak is not set. */
+    @Override
+    public default void testCall() throws LLMConfigException {
+        final GModelVoiceCheck check = checkVoice();
+        getConfig().setVoiceCheck(check);
+        if (check.getOutcome() != Outcome.PASSED) {
+            throw new LLMConfigException("The text to speech model " + safeGetModelCode() + " (" + getCode()
+                    + ") did not speak: " + check.getReason());
+        }
+    }
 }

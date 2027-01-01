@@ -9,6 +9,12 @@
 
 package ai.gebo.llms.abstraction.layer.controllers;
 
+import org.springframework.web.bind.annotation.PostMapping;
+import ai.gebo.architecture.persistence.IGPersistentObjectManager;
+import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.model.OperationStatus;
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +50,9 @@ public class TextToSpeechModelsController {
 	@Autowired
 	IGTextToSpeechModelRuntimeConfigurationDao runtimeDao;
 
+	@Autowired
+	IGPersistentObjectManager persistentObjectManager;
+
 	public TextToSpeechModelsController() {
 	}
 
@@ -73,6 +82,22 @@ public class TextToSpeechModelsController {
 			return new ArrayList(this.runtimeDao.getConfigurations().stream().map(x -> {
 				return new ConfigurationEntry(x.getConfig());
 			}).toList());
+		}
+	}
+
+	/** Tries again whether a configured text to speech model speaks, and stores what came out with its configuration. */
+	@PostMapping(value = "checkTextToSpeechModelVoice", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(operationId = "checkTextToSpeechModelVoice", summary = "Tries again whether a configured text to speech model speaks")
+	public OperationStatus<GModelVoiceCheck> checkTextToSpeechModelVoice(@RequestParam(name = "code") String code) {
+		try {
+			final GBaseTextToSpeachModelConfig config = runtimeDao.checkVoiceByCodeClustered(code);
+			if (config == null) {
+				return OperationStatus.ofError("Model not found", "No running model has the code " + code);
+			}
+			persistentObjectManager.update(config);
+			return OperationStatus.of(config.getVoiceCheck());
+		} catch (GeboPersistenceException e) {
+			return OperationStatus.of(e);
 		}
 	}
 }

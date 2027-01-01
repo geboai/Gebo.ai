@@ -11,6 +11,11 @@ package ai.gebo.llms.abstraction.layer.services.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import ai.gebo.llms.abstraction.layer.services.GChatModelInputModalitiesResolver;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
+import java.util.Set;
+import java.util.LinkedHashSet;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -143,6 +148,35 @@ public class GChatModelRuntimeConfigurationDaoImpl
 		}
 
 		LOGGER.info("End initializing chat models dinamically");
+	}
+
+	/** What a chosen model accepts as its metadata or the library tell; looked up late, it may not exist. */
+	@Autowired(required = false)
+	ObjectProvider<GChatModelInputModalitiesResolver> inputModalitiesResolver;
+
+	/**
+	 * A model that heard the recording accepts audio, whatever is published about it: its
+	 * configuration says so, unless someone set by hand what the model accepts.
+	 */
+	@Override
+	protected void voiceChecked(GBaseChatModelConfig config, boolean added) {
+		if (config.getVoiceCheck() == null || config.getVoiceCheck().getOutcome() != GModelVoiceCheck.Outcome.PASSED) {
+			return;
+		}
+		final GChatModelInputModalitiesResolver resolver = inputModalitiesResolver != null
+				? inputModalitiesResolver.getIfAvailable()
+				: null;
+		final List<GModelInputModality> published = resolver != null
+				? resolver.of(config.getModelTypeCode(), config.getChoosedModel())
+				: null;
+		final Set<GModelInputModality> known = new LinkedHashSet<>(
+				published != null ? published : List.of(GModelInputModality.TEXT));
+		final List<GModelInputModality> declared = config.getInputModalities();
+		if (declared == null || declared.isEmpty()
+				|| published != null && known.equals(new LinkedHashSet<>(declared))) {
+			known.add(GModelInputModality.AUDIO);
+			config.setInputModalities(new ArrayList<>(known));
+		}
 	}
 
 	/**

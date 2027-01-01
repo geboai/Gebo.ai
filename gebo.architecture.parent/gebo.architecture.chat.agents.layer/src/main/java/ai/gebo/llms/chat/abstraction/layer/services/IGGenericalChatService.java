@@ -70,6 +70,12 @@ public interface IGGenericalChatService {
 		public final List<String> inputMimeTypes;
 
 		/**
+		 * The format the transcription model needs the spoken questions in, for who
+		 * records to convert them; null when it takes them as browsers make them.
+		 */
+		public String recordingMimeType = null;
+
+		/**
 		 * Constructs a ModelProviderCapabilities instance with specified
 		 * characteristics.
 		 *

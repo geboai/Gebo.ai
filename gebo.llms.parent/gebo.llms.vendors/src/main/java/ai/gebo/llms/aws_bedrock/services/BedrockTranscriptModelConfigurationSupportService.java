@@ -25,6 +25,7 @@ import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProviderFactory;
 import ai.gebo.llms.aws_bedrock.http.BedrockClientCustomizer;
 import ai.gebo.llms.abstraction.layer.model.GTranscriptModelType;
+import ai.gebo.llms.abstraction.layer.services.GModelVoiceTests;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSupportService;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
@@ -139,6 +140,12 @@ public class BedrockTranscriptModelConfigurationSupportService implements
 				}
 				client = null;
 			}
+		}
+
+		/** Plain samples at the rate the converted recordings have: a WAV is that. */
+		@Override
+		public String getRecordingMimeType() {
+			return mediaEncoding == MediaEncoding.PCM && sampleRate == DEFAULT_SAMPLE_RATE ? GModelVoiceTests.WAV : null;
 		}
 
 		@Override

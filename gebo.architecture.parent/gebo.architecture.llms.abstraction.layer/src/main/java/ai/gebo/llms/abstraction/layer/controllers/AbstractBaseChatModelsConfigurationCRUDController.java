@@ -142,7 +142,9 @@ public abstract class AbstractBaseChatModelsConfigurationCRUDController<ChatMode
 		}
 		try {
 			// Only a model that came up takes a system role from the others: taken before,
-			// a refused model left the system without the default it replaced.
+			// a refused model left the system without the default it replaced. What its test
+			// call found out about its hearing is stored with it.
+			out = persistentObjectManager.update(config);
 			handleDefaultModel(out);
 		} catch (Throwable e) {
 			LOGGER.error("Exception while giving the new chat model its system role ", e);

@@ -47,6 +47,11 @@ public class UsageRecordingTranscriptModel<ModelConfig extends GBaseTranscriptMo
 	}
 
 	@Override
+	public String getRecordingMimeType() {
+		return delegate.getRecordingMimeType();
+	}
+
+	@Override
 	public String getCode() {
 		return delegate.getCode();
 	}
