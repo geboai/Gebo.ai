@@ -144,9 +144,6 @@
     }
     @if (!service.currentChat() && service.selectedPipeline()) {
       <div class="gebo-ai-config-monster-dock__start">
-        <p class="mt-0">
-          <span id="ConfigMonsterDockIntro" gebo-ai-text>This assistant helps you to configure the platform, from any page of the setup and of the administration.</span>
-        </p>
         <p-button id="ConfigMonsterDockStart" gebo-ai-label label="New conversation" icon="pi pi-plus"
           [disabled]="service.opening()" (onClick)="newChat()"></p-button>
         @if (service.selectedChats().length) {
