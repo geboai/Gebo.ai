@@ -105,7 +105,7 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 			apiKey = apiKeyReader.getApiKeyInfo(config);
 
 			String modelName = config.getChoosedModel() != null && config.getChoosedModel().getCode() != null
-					&& !config.getChoosedModel().getCode().isBlank() ? config.getChoosedModel().getCode() : "tts-1";
+					&& !config.getChoosedModel().getCode().isBlank() ? config.getChoosedModel().getCode() : "gpt-audio-1.5";
 			if (OpenAiAudioChat.isAudioChatModel(modelName)) {
 				return OpenAiAudioChat.speech(apiKey.getApiKey(), modelName,
 						serviceClientsProviderFactory.get(type.getCode()));
@@ -203,7 +203,7 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 		GOpenAITextToSpeechModelConfig config = new GOpenAITextToSpeechModelConfig();
 		config.setDescription("OpenAI text to speech provider");
 		GOpenAITextToSpeechModelChoice choice = new GOpenAITextToSpeechModelChoice();
-		choice.setCode(presetModel != null && !presetModel.isBlank() ? presetModel : "tts-1");
+		choice.setCode(presetModel != null && !presetModel.isBlank() ? presetModel : "gpt-audio-1.5");
 		choice.setDescription(choice.getCode());
 		config.setChoosedModel(choice);
 		config.setModelTypeCode(getType().getCode());

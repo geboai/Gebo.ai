@@ -54,6 +54,15 @@ class OpenAiAudioChatTest {
 	}
 
 	@Test
+	void theVoiceTakenWhenNoneIsAskedIsOfTheFamily() {
+		final OpenAITextToSpeechModelConfigurationSupportService service = new OpenAITextToSpeechModelConfigurationSupportService();
+		for (String none : new String[] { null, " " }) {
+			assertEquals("gpt-audio-1.5", service.createBaseConfiguration(none).getChoosedModel().getCode());
+		}
+		assertEquals("gpt-audio", service.createBaseConfiguration("gpt-audio").getChoosedModel().getCode());
+	}
+
+	@Test
 	void aTextIsReadWhenWhatIsSaidIsTheText() {
 		assertTrue(OpenAiAudioChat.sameText("What is the capital of France?", "what is the capital of France"));
 		assertTrue(OpenAiAudioChat.sameText("Il totale è di 1.250 € per il mese di marzo, IVA esclusa.",
