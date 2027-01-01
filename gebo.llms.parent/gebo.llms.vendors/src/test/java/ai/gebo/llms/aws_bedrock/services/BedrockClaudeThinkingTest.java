@@ -81,6 +81,12 @@ class BedrockClaudeThinkingTest {
 		assertFalse(library.findParameterRules("aws-bedrock", "global.anthropic.claude-opus-5-5").acceptsEffort("none"),
 				"Opus 5.5 thinks always");
 		assertFalse(library.findParameterRules("aws-bedrock", "global.anthropic.claude-sonnet-5-5").acceptsEffort("none"));
+		for (String id : List.of("global.anthropic.claude-opus-5-6", "us.anthropic.claude-opus-5-6",
+				"global.anthropic.claude-sonnet-5-6", "in.anthropic.claude-sonnet-5-6")) {
+			assertFalse(library.findParameterRules("aws-bedrock", id).acceptsEffort("none"), id + " thinks always");
+			assertTrue(library.findParameterRules("aws-bedrock", id).acceptsEffort("xhigh"), id);
+			assertTrue(library.findParameterRules("aws-bedrock", id).acceptsEffort("max"), id);
+		}
 		assertTrue(library.findParameterRules("aws-bedrock", "global.anthropic.claude-haiku-5-5").acceptsEffort("none"));
 		assertTrue(library.findParameterRules("aws-bedrock", "us.anthropic.claude-opus-5").acceptsEffort("xhigh"));
 		assertFalse(library.findParameterRules("aws-bedrock", "anthropic.claude-sonnet-5").acceptsEffort("xhigh"));
