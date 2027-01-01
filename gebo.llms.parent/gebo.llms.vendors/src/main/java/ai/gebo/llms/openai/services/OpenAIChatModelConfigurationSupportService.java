@@ -17,16 +17,19 @@ package ai.gebo.llms.openai.services;
 
 import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
 import java.util.List;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.model.tool.ToolCallingManager;
+import org.springframework.ai.openai.AbstractOpenAiOptions;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomizer;
 import org.springframework.ai.openai.responses.OpenAiResponsesChatModel;
 import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions;
+import org.springframework.ai.openai.setup.OpenAiSetup;
 import org.springframework.ai.openai.OpenAiChatOptions.Builder;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,6 +106,12 @@ public class OpenAIChatModelConfigurationSupportService
 			return carriedMediaTypes(getConfig() != null && getConfig().getChoosedModel() != null
 					? getConfig().getChoosedModel().getCode()
 					: null);
+		}
+
+		/** Both apis take a recording, the Responses one through {@link RecordingsResponsesChatModel}. */
+		@Override
+		protected boolean isRecordingDeliverable() {
+			return true;
 		}
 
 		public OpenAIConfigurableChatModel(IGDocumentContentRendererProvider rendererFactory,
@@ -264,18 +273,27 @@ public class OpenAIChatModelConfigurationSupportService
 	 * A chat model on the Responses api: Spring AI's, its HTTP client set as the Chat
 	 * Completions one's (the customizer of the provider's client settings; its calls observed
 	 * in the registry), the reasoning summaries dropped for an organization refused them
-	 * ({@link ReasoningSummariesFallbackChatModel}). Its calls are accounted as any chat
+	 * ({@link ReasoningSummariesFallbackChatModel}), what it has to listen to given it by
+	 * {@link RecordingsResponsesChatModel}. Its calls are accounted as any chat
 	 * model's, by the usage advisor of the ChatClient above it.
 	 */
 	static ChatModel responsesModel(OpenAiResponsesChatOptions options, ToolCallingManager toolCallingManager,
 			ObservationRegistry observationRegistry, OpenAiHttpClientBuilderCustomizer httpClientCustomizer) {
+		final ObservationRegistry observations = observationRegistry != null ? observationRegistry
+				: ObservationRegistry.NOOP;
 		final OpenAiResponsesChatModel.Builder builder = OpenAiResponsesChatModel.builder().options(options)
-				.toolCallingManager(toolCallingManager)
-				.observationRegistry(observationRegistry != null ? observationRegistry : ObservationRegistry.NOOP);
+				.toolCallingManager(toolCallingManager).observationRegistry(observations);
 		if (httpClientCustomizer != null) {
 			builder.httpClientBuilderCustomizer(httpClientCustomizer);
 		}
-		return new ReasoningSummariesFallbackChatModel(builder.build());
+		// the same client Spring AI makes for the model
+		return new RecordingsResponsesChatModel(new ReasoningSummariesFallbackChatModel(builder.build()), options,
+				() -> OpenAiSetup.setupSyncClient(options.getBaseUrl(), options.getApiKey(), options.getCredential(),
+						options.getMicrosoftDeploymentName(), options.getMicrosoftFoundryServiceVersion(),
+						options.getOrganizationId(), options.isMicrosoftFoundry(), false, options.getModel(),
+						Objects.requireNonNullElse(options.getTimeout(), AbstractOpenAiOptions.DEFAULT_TIMEOUT),
+						options.getMaxRetries(), options.getProxy(), options.getCustomHeaders(),
+						observations, null, httpClientCustomizer != null ? List.of(httpClientCustomizer) : List.of()));
 	}
 
 	/**
@@ -406,7 +424,7 @@ public class OpenAIChatModelConfigurationSupportService
 	}
 
 	/**
-	 * What Spring AI's two OpenAI chat models carry (2.1.0-RC2), by the api the model
+	 * What Spring AI's two OpenAI chat models carry of the attached files (2.1.1), by the api the model
 	 * is called through, see {@link OpenAiApiRouting}:
 	 * <ul>
 	 * <li>chat completions (OpenAiChatModel): pictures, PDF as a file part, audio as
@@ -414,7 +432,8 @@ public class OpenAIChatModelConfigurationSupportService
 	 * text;</li>
 	 * <li>the Responses api (OpenAiResponsesChatModel): pictures and PDF as input
 	 * files; audio raises "Audio input is not supported by the OpenAI Responses
-	 * API".</li>
+	 * API". The spoken questions reach these models all the same, see
+	 * {@link RecordingsResponsesChatModel}.</li>
 	 * </ul>
 	 */
 	@Override
