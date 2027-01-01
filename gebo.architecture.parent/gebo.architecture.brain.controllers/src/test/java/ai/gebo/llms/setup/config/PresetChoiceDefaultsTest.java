@@ -133,6 +133,24 @@ class PresetChoiceDefaultsTest {
 	}
 
 	@Test
+	void anthropicOffersTheClaude56ModelsBesideItsDefault() throws Exception {
+		StandardEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources().addFirst(new GeboYamlPropertySourceFactory().createPropertySource(null,
+				new EncodedResource(new ClassPathResource("llms-fast-setup-library/library.yml"))));
+		LLMSVendorsSetupConfig library = Binder.get(environment)
+				.bind("ai.gebo.llms.vendors.setup.config", LLMSVendorsSetupConfig.class).get();
+
+		List<LLMModelPresetChoice> chat = library.getVendors().stream()
+				.filter(v -> "anthropic".equals(v.getVendorInfo().getVendorId()))
+				.flatMap(v -> v.getPresets().stream()).filter(p -> p.getType() == ModelType.CHAT)
+				.flatMap(p -> p.getChoices().stream()).toList();
+		assertTrue(chat.stream().map(LLMModelPresetChoice::getCode).toList()
+				.containsAll(List.of("claude-sonnet-5-6", "claude-opus-5-6")));
+		assertEquals(List.of("claude-sonnet-5-5"),
+				chat.stream().filter(LLMModelPresetChoice::isDefaultChoice).map(LLMModelPresetChoice::getCode).toList());
+	}
+
+	@Test
 	void theArchitectModelIsPresetOncePerVendorServingOneAndThinksAsAChatModel() throws Exception {
 		StandardEnvironment environment = new StandardEnvironment();
 		environment.getPropertySources().addFirst(new GeboYamlPropertySourceFactory().createPropertySource(null,

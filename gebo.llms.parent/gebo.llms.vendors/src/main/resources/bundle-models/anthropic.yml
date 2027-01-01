@@ -24,6 +24,25 @@ ai.gebo.models.providers.anthropic:
       maxOutputToken: 128000
       description: Claude Fable 5.2
       informativeUrl: https://platform.claude.com/docs/en/models/fable-5-2/overview
+    # Opus 5.6 and Sonnet 5.6, released 2026-12-21, read on their pages 2027-01-01.
+    - providerId: anthropic
+      modelId: claude-opus-5-6
+      inputModalities: [TEXT, IMAGE, DOCUMENT]
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1000000
+      maxOutputToken: 128000
+      description: Claude Opus 5.6
+      informativeUrl: https://platform.claude.com/docs/en/models/opus-5-6/overview
+    - providerId: anthropic
+      modelId: claude-sonnet-5-6
+      inputModalities: [TEXT, IMAGE, DOCUMENT]
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1000000
+      maxOutputToken: 128000
+      description: Claude Sonnet 5.6
+      informativeUrl: https://platform.claude.com/docs/en/models/sonnet-5-6/overview
     - providerId: anthropic
       modelId: claude-opus-5-5
       inputModalities: [TEXT, IMAGE, DOCUMENT]
@@ -211,9 +230,12 @@ ai.gebo.models.providers.anthropic:
     # (its lowest setting is between_tools). On all of them non-default temperature,
     # top_p or top_k "return a 400 error on every request". Efforts from the effort page:
     # xhigh and max on these, max but no xhigh on Mythos Preview. No "none" in the list:
-    # no thinking is not sent as disabled to them.
+    # no thinking is not sent as disabled to them. Opus 5.6 and Sonnet 5.6 the same: "A
+    # thinking type of "disabled" or "between_tools" returns a 400 error at every effort
+    # level" and all five efforts (effort page and migration guides, 2027-01-01).
     - providerId: anthropic
-      models: ["claude-fable-5*", "claude-mythos-5*", "claude-opus-5-5*", "claude-sonnet-5-5*"]
+      models: ["claude-fable-5*", "claude-mythos-5*", "claude-opus-5-5*", "claude-sonnet-5-5*", "claude-opus-5-6*",
+        "claude-sonnet-5-6*"]
       sampling: REJECTED
       reasoningEfforts: [low, medium, high, xhigh, max]
       source: platform.claude.com/docs/en/build-with-claude/thinking and /effort, 2026-10-11
