@@ -343,7 +343,8 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 				outFlux = Flux.just(SORRY_SOMETHING_GONE_WRONG);
 			}
 			return outFlux;
-		});
+			// as the person asking: the search may end on a thread that knows nobody
+		}).subscribeOn(runAs.wrap(Schedulers.boundedElastic()));
 
 		Flux<String> resultFlux = null;
 		// the quotations of the whole request, checked against their fragments (best effort)

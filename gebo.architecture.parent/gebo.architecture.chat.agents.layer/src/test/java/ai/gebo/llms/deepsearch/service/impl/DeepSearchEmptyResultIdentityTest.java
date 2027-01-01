@@ -1,0 +1,131 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+package ai.gebo.llms.deepsearch.service.impl;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Answers;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
+import ai.gebo.architecture.ai.service.IGPromptConfigDao;
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
+import ai.gebo.architecture.multithreading.IGeboThreadManager;
+import ai.gebo.llms.abstraction.layer.model.GChatAnswerChunk;
+import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
+import ai.gebo.llms.abstraction.layer.services.IGEmbeddingModelRuntimeConfigurationDao;
+import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
+import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
+import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.LLMChatRequestResources;
+import ai.gebo.llms.chat.pipelines.model.ChatPipelineExecutionRuntimeData;
+import ai.gebo.llms.chat.pipelines.service.ISinkUIEmitter;
+import ai.gebo.llms.deepsearch.config.DeepSearchDefaultConfig;
+import ai.gebo.llms.deepsearch.service.IGDeepSearchConfigProvider;
+import ai.gebo.llms.deepsearch.service.IGInternalKnlowledgeBaseRagDeepSearchService;
+import ai.gebo.llms.deepsearch.service.IGReactiveDeepSearchDataSourceService;
+import ai.gebo.llms.deepsearch.service.IGReactiveDeepSearchDataSourceService.DocumentWithSearchResult;
+import ai.gebo.llms.deepsearch.service.IGReactiveEnabledDeepSearchDataSourceLookupService;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+
+/** The answer of a deep search that finds nothing is asked as the person asking, whatever thread the search ends on. */
+class DeepSearchEmptyResultIdentityTest {
+	private final IGReactiveEnabledDeepSearchDataSourceLookupService sources = mock(
+			IGReactiveEnabledDeepSearchDataSourceLookupService.class);
+	private final IGPromptConfigDao prompts = mock(IGPromptConfigDao.class);
+	private final IGConfigurableChatModel model = mock(IGConfigurableChatModel.class);
+	/** Who each answer of the model was asked as. */
+	private final List<String> askedAs = new CopyOnWriteArrayList<>();
+
+	@BeforeEach
+	void setUp() throws Exception {
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken("ann", null, List.of()));
+		when(model.getContextLength()).thenReturn(100_000);
+		when(prompts.findByPromptUse(any())).thenAnswer(call -> {
+			final GPromptTemplateConfig prompt = new GPromptTemplateConfig();
+			prompt.setPromptUse(call.getArgument(0));
+			return prompt;
+		});
+		when(model.streamAnswer(any(), any(), any())).thenAnswer(call -> {
+			final Authentication who = SecurityContextHolder.getContext().getAuthentication();
+			askedAs.add(who != null ? who.getName() : "nobody");
+			return Flux.just(new GChatAnswerChunk("written", "", false, null, List.of(), null, List.of()))
+					.publishOn(Schedulers.parallel());
+		});
+	}
+
+	@AfterEach
+	void tearDown() {
+		SecurityContextHolder.clearContext();
+	}
+
+	@Test
+	void theAnswerWhenNothingIsFoundInOneSource() throws Exception {
+		deepSearch(source("one"));
+
+		assertEquals(Set.of("ann"), Set.copyOf(askedAs));
+	}
+
+	@Test
+	void theAnswerWhenNothingIsFoundInMoreSources() throws Exception {
+		deepSearch(source("one"), source("two"));
+
+		assertEquals(Set.of("ann"), Set.copyOf(askedAs));
+	}
+
+	private static IGReactiveDeepSearchDataSourceService source(String id) throws Exception {
+		final IGReactiveDeepSearchDataSourceService source = mock(IGReactiveDeepSearchDataSourceService.class);
+		when(source.getHandlerId()).thenReturn(id);
+		when(source.streamSearchResults(any(), any(), any(), any(), any(), anyInt())).thenReturn(
+				Flux.<DocumentWithSearchResult>empty().publishOn(Schedulers.parallel()));
+		return source;
+	}
+
+	/** The search of the sources, each ending on a thread that knows nobody. */
+	private void deepSearch(IGReactiveDeepSearchDataSourceService... searched) throws Exception {
+		when(sources.enabledDataSources(any())).thenReturn(List.of(searched));
+		final IGeboThreadManager threads = mock(IGeboThreadManager.class);
+		when(threads.getScheduler()).thenReturn(Schedulers.parallel());
+		final GeboChatRequest request = new GeboChatRequest();
+		request.setId("request-1");
+		request.setQuery("question");
+		final LLMChatRequestResources resources = mock(LLMChatRequestResources.class, Answers.RETURNS_DEEP_STUBS);
+		when(resources.getCurrentRequest()).thenReturn(request);
+		final ChatPipelineExecutionRuntimeData runtime = new ChatPipelineExecutionRuntimeData(null, 10_000, resources,
+				null, null, true, null);
+		runtime.setChatResponse(new GeboChatResponse());
+		new FullReactiveDeepsearchWorker(mock(IGChatModelRuntimeConfigurationDao.class),
+				mock(IGEmbeddingModelRuntimeConfigurationDao.class), threads, prompts,
+				mock(IGInternalKnlowledgeBaseRagDeepSearchService.class), new DeepSearchDefaultConfig(), null, null,
+				sources, mock(IDocumentsChunkService.class), mock(IGDeepSearchConfigProvider.class),
+				new DeepSearchAnalysis(mock(IGChatModelRuntimeConfigurationDao.class),
+						mock(IGEmbeddingModelRuntimeConfigurationDao.class), prompts, new DeepSearchDefaultConfig()))
+				.streamDeepSearch(runtime, mock(ISinkUIEmitter.class), model, model,
+						Arrays.stream(searched).map(IGReactiveDeepSearchDataSourceService::getHandlerId).toList(), 5, 5)
+				.blockLast(Duration.ofSeconds(10));
+	}
+}
