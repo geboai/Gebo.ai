@@ -8,6 +8,10 @@
 		<version>2.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.ai.app</artifactId>
+	<properties>
+		<!-- JUnit tags left out of the tests: none, unless -DexcludedGroups says so -->
+		<excludedGroups></excludedGroups>
+	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.apps</groupId>
@@ -678,7 +682,11 @@
 					<execution>
 						<id>default-test</id>
 						<configuration>
-							<excludedGroups>wazuh-log-compatibility</excludedGroups>
+							<!--
+								Plus what the command line excludes: a value written here alone
+								would win over -DexcludedGroups=containers.
+							-->
+							<excludedGroups>wazuh-log-compatibility,${excludedGroups}</excludedGroups>
 						</configuration>
 					</execution>
 					<execution>

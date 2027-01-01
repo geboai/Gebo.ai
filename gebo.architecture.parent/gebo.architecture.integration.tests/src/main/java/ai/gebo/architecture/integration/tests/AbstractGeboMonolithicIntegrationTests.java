@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import org.junit.jupiter.api.Tag;
 import org.opensearch.testcontainers.OpenSearchContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,7 +76,13 @@ import ai.gebo.workflows.compute.service.IGeboWorkflowsStatsService;
  * the Gebo project using MongoDB. This class sets up necessary configurations,
  * provides utility methods for test data management, and integrates external
  * services needed for the tests.
+ *
+ * Tagged {@code containers}, as every test that starts containers is: the tag is
+ * inherited by the subclasses, and {@code -DexcludedGroups=containers} leaves them
+ * all out of a build (the pushes on the branches do, see
+ * {@code .github/workflows/maven-branches.yml}).
  */
+@Tag("containers")
 @AutoConfigureDataMongo
 public abstract class AbstractGeboMonolithicIntegrationTests {
 

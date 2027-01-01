@@ -11,6 +11,7 @@ package ai.gebo.ragsystem.vectorstores.redis;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.testcontainers.containers.GenericContainer;
@@ -24,6 +25,7 @@ import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract;
 import ai.gebo.ragsystem.vectorstores.redis.model.RedisConfig;
 
 /** Changes the ACL of vectors of a real Redis. Skipped where docker is not available. */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 class AclOfDocumentsOnRedisTest {
 	@Container

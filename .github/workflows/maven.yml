@@ -9,11 +9,13 @@
 name: Maven Compile & Test
 
 on:
+  # The full suite, the tests that start containers included: on the pull requests and
+  # on develop. The pushes on the other branches run maven-branches.yml, without those
+  # tests; the pushes on master run the full suite in maven-publish.yml.
   push:
-    branches-ignore:
-        - master        
+    branches: [ "develop" ]
   pull_request:
-    branches: [ "*" ]
+    branches: [ "**" ]
 
 jobs:
   build:

@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,6 +70,7 @@ import org.yaml.snakeyaml.Yaml;
  * images. Raise an image version only together with this test.
  * </p>
  */
+@Tag("containers")
 public class ObservabilityOverlayCompatibilityTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ObservabilityOverlayCompatibilityTest.class);
 

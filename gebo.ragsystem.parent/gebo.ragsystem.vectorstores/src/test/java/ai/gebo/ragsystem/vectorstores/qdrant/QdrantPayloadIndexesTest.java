@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -40,6 +41,7 @@ import io.qdrant.client.grpc.Points.PointStruct;
  * Runs the creation of the payload indexes on a real Qdrant. Skipped where docker is
  * not available.
  */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 class QdrantPayloadIndexesTest {
 	@Container

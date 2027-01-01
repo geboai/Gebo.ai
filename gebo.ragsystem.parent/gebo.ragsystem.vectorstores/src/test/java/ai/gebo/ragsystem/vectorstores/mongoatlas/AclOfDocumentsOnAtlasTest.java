@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -39,6 +40,7 @@ import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract;
 import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract.CountingEmbeddings;
 
 /** The searches of a real Atlas find the stored vectors, by the ACL they were given last. */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 class AclOfDocumentsOnAtlasTest {
 	@Container

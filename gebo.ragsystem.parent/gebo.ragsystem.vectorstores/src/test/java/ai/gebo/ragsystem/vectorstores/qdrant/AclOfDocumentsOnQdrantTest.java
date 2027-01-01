@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.testcontainers.containers.GenericContainer;
@@ -28,6 +29,7 @@ import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract.CountingEmbeddings;
 import ai.gebo.ragsystem.vectorstores.qdrant.model.QdrantConfig;
 
 /** Changes the ACL of vectors of a real Qdrant. Skipped where docker is not available. */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 class AclOfDocumentsOnQdrantTest {
 	@Container
