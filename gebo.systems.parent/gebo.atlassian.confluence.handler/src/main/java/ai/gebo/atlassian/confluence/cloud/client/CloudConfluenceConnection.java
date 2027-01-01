@@ -161,7 +161,7 @@ public class CloudConfluenceConnection {
     }
 
     /** The address on this site of a path under /wiki, as Confluence gives its links */
-    String wikiUrl(String relative) {
+    public String wikiUrl(String relative) {
         String site = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         return site + (relative.startsWith(WIKI_PATH + "/") ? "" : WIKI_PATH) + relative;
     }

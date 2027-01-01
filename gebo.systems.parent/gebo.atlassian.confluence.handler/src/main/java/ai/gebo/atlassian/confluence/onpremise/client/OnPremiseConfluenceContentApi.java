@@ -223,6 +223,7 @@ public class OnPremiseConfluenceContentApi {
 					requestEntity, responseType);
 			OnPremiseConfluenceContentsList out = response.getBody();
 			sort(out);
+			api.completeWebAddresses(out.getResults());
 			return out;
 		} catch (GeboNotFoundException exc) {
 			return new OnPremiseConfluenceContentsList();
