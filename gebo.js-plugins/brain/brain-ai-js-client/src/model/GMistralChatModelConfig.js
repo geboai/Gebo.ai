@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GMistralChatModelChoice from './GMistralChatModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GMistralChatModelConfig model module.
@@ -77,6 +78,8 @@ export default class GMistralChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GMistralChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GMistralChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GMistralChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GMistralChatModelConfig.prototype.voiceCheck = undefined;
 

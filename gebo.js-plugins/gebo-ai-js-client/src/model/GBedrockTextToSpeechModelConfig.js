@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GBedrockTextToSpeechModelChoice from './GBedrockTextToSpeechModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GBedrockTextToSpeechModelConfig model module.
@@ -63,6 +64,8 @@ export default class GBedrockTextToSpeechModelConfig {
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('contextLength'))
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
       if (data.hasOwnProperty('voice'))
         obj.voice = ApiClient.convertToType(data['voice'], 'String');
       if (data.hasOwnProperty('engine'))
@@ -131,6 +134,11 @@ GBedrockTextToSpeechModelConfig.prototype.baseUrl = undefined;
  * @member {Number} contextLength
  */
 GBedrockTextToSpeechModelConfig.prototype.contextLength = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GBedrockTextToSpeechModelConfig.prototype.voiceCheck = undefined;
 
 /**
  * @member {String} voice

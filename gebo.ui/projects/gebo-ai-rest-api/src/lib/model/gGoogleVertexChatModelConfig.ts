@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GGoogleVertexChatModelChoice } from './gGoogleVertexChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GGoogleVertexChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GGoogleVertexChatModelConfig {
     thinking?: GGoogleVertexChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GGoogleVertexChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GGoogleVertexChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

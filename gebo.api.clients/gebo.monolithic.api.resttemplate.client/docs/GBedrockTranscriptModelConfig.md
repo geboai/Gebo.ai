@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **choosedModel** | [**GBedrockTranscriptModelChoice**](GBedrockTranscriptModelChoice.md) |  |  [optional]
 **baseUrl** | **String** |  |  [optional]
 **contextLength** | **Integer** |  |  [optional]
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  |  [optional]
 **languageCode** | **String** |  |  [optional]
 **sampleRateHertz** | **Integer** |  |  [optional]
 **mediaEncoding** | **String** |  |  [optional]

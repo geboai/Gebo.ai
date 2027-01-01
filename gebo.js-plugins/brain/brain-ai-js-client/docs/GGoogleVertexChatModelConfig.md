@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **thinking** | **String** |  | [optional] 
 **maxGeneratedTokens** | **Number** |  | [optional] 
 **inputModalities** | **[String]** |  | [optional] 
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  | [optional] 
 
 <a name="[ForUsesEnum]"></a>
 ## Enum: [ForUsesEnum]

@@ -18,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import gebo.microservices.api.client.brain.model.GJinferChatModelChoice;
+import gebo.microservices.api.client.brain.model.GModelVoiceCheck;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
 import java.util.Date;
@@ -28,7 +29,7 @@ import java.util.Map;
  * GJinferChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
 
 public class GJinferChatModelConfig {
   @JsonProperty("code")
@@ -221,6 +222,9 @@ public class GJinferChatModelConfig {
 
   }  @JsonProperty("inputModalities")
   private List<InputModalitiesEnum> inputModalities = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   @JsonProperty("companions")
   private Map<String, String> companions = null;
@@ -612,6 +616,24 @@ public class GJinferChatModelConfig {
     this.inputModalities = inputModalities;
   }
 
+  public GJinferChatModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
   public GJinferChatModelConfig companions(Map<String, String> companions) {
     this.companions = companions;
     return this;
@@ -793,6 +815,7 @@ public class GJinferChatModelConfig {
         Objects.equals(this.thinking, gjinferChatModelConfig.thinking) &&
         Objects.equals(this.maxGeneratedTokens, gjinferChatModelConfig.maxGeneratedTokens) &&
         Objects.equals(this.inputModalities, gjinferChatModelConfig.inputModalities) &&
+        Objects.equals(this.voiceCheck, gjinferChatModelConfig.voiceCheck) &&
         Objects.equals(this.companions, gjinferChatModelConfig.companions) &&
         Objects.equals(this.contextCapacity, gjinferChatModelConfig.contextCapacity) &&
         Objects.equals(this.retainedSessions, gjinferChatModelConfig.retainedSessions) &&
@@ -805,7 +828,7 @@ public class GJinferChatModelConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities, companions, contextCapacity, retainedSessions, topK, minP, seed, maxReasoningTokens, speculationDepth);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities, voiceCheck, companions, contextCapacity, retainedSessions, topK, minP, seed, maxReasoningTokens, speculationDepth);
   }
 
 
@@ -833,6 +856,7 @@ public class GJinferChatModelConfig {
     sb.append("    thinking: ").append(toIndentedString(thinking)).append("\n");
     sb.append("    maxGeneratedTokens: ").append(toIndentedString(maxGeneratedTokens)).append("\n");
     sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("    companions: ").append(toIndentedString(companions)).append("\n");
     sb.append("    contextCapacity: ").append(toIndentedString(contextCapacity)).append("\n");
     sb.append("    retainedSessions: ").append(toIndentedString(retainedSessions)).append("\n");

@@ -20,6 +20,7 @@ export interface ModelProviderCapabilities {
     functionsTreeList?: Array<ToolCategoriesTree>;
     inputModalities?: Array<ModelProviderCapabilities.InputModalitiesEnum>;
     inputMimeTypes?: Array<string>;
+    recordingMimeType?: string;
 }
 export namespace ModelProviderCapabilities {
     export type InputModalitiesEnum = 'TEXT' | 'IMAGE' | 'AUDIO' | 'VIDEO' | 'DOCUMENT';

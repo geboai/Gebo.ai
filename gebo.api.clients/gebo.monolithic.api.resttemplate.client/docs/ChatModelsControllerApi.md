@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost:12999*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**applyModelsMetadataInputModalities**](ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
+[**checkChatModelHearing**](ChatModelsControllerApi.md#checkChatModelHearing) | **POST** /api/admin/ChatModelsController/checkChatModelHearing | Tries again whether a configured chat model hears a recording
 [**getCarriedMediaTypes**](ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 [**getChatModelParametersSupport**](ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
 [**getChatModelRolesSupport**](ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
@@ -42,6 +43,49 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**OperationStatusListChatModelInputs**](OperationStatusListChatModelInputs.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="checkChatModelHearing"></a>
+# **checkChatModelHearing**
+> OperationStatusGModelVoiceCheck checkChatModelHearing(code)
+
+Tries again whether a configured chat model hears a recording
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.ChatModelsControllerApi;
+
+
+ChatModelsControllerApi apiInstance = new ChatModelsControllerApi();
+String code = "code_example"; // String | 
+try {
+    OperationStatusGModelVoiceCheck result = apiInstance.checkChatModelHearing(code);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling ChatModelsControllerApi#checkChatModelHearing");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **code** | **String**|  |
+
+### Return type
+
+[**OperationStatusGModelVoiceCheck**](OperationStatusGModelVoiceCheck.md)
 
 ### Authorization
 

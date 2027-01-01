@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GBaseChatModelChoice from './GBaseChatModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GBaseChatModelConfig model module.
@@ -77,6 +78,8 @@ export default class GBaseChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GBaseChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GBaseChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GBaseChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GBaseChatModelConfig.prototype.voiceCheck = undefined;
 

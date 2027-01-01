@@ -15,6 +15,7 @@
 import ApiClient from "../ApiClient";
 import ConfigurationEntryGBaseTranscriptModelConfig from '../model/ConfigurationEntryGBaseTranscriptModelConfig';
 import GTranscriptModelType from '../model/GTranscriptModelType';
+import OperationStatusGModelVoiceCheck from '../model/OperationStatusGModelVoiceCheck';
 
 /**
 * TranscriptModelsController service.
@@ -35,6 +36,57 @@ export default class TranscriptModelsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * Tries again whether a configured transcription model hears a recording
+     * @param {String} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGModelVoiceCheck} and HTTP response
+     */
+    checkTranscriptModelHearingWithHttpInfo(code) {
+      
+      let postBody = null;
+      // verify the required parameter 'code' is set
+      if (code === undefined || code === null) {
+        throw new Error("Missing the required parameter 'code' when calling checkTranscriptModelHearing");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'code': code
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusGModelVoiceCheck;
+
+      return this.apiClient.callApi(
+        '/api/admin/TranscriptModelsController/checkTranscriptModelHearing', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * Tries again whether a configured transcription model hears a recording
+     * @param {<&vendorExtensions.x-jsdoc-type>} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGModelVoiceCheck}
+     */
+    checkTranscriptModelHearing(code) {
+      return this.checkTranscriptModelHearingWithHttpInfo(code)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**

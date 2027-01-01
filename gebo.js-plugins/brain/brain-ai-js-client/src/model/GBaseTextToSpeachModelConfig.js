@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GBaseTextToSpeachModelChice from './GBaseTextToSpeachModelChice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GBaseTextToSpeachModelConfig model module.
@@ -63,6 +64,8 @@ export default class GBaseTextToSpeachModelConfig {
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('contextLength'))
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -127,4 +130,9 @@ GBaseTextToSpeachModelConfig.prototype.baseUrl = undefined;
  * @member {Number} contextLength
  */
 GBaseTextToSpeachModelConfig.prototype.contextLength = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GBaseTextToSpeachModelConfig.prototype.voiceCheck = undefined;
 

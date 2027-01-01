@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GAnthropicChatModelChoice } from './gAnthropicChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GAnthropicChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GAnthropicChatModelConfig {
     thinking?: GAnthropicChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GAnthropicChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GAnthropicChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

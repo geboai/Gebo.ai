@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GBaseTranscriptModelChoice } from './gBaseTranscriptModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GBaseTranscriptModelConfig { 
     code?: string;
@@ -24,4 +25,5 @@ export interface GBaseTranscriptModelConfig {
     choosedModel?: GBaseTranscriptModelChoice;
     baseUrl?: string;
     contextLength?: number;
+    voiceCheck?: GModelVoiceCheck;
 }

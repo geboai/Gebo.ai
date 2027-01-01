@@ -4,8 +4,52 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**checkTextToSpeechModelVoice**](TextToSpeechModelsControllerApi.md#checkTextToSpeechModelVoice) | **POST** /api/admin/TextToSpeechModelsController/checkTextToSpeechModelVoice | Tries again whether a configured text to speech model speaks
 [**getRuntimeConfiguredTextToSpeechModels**](TextToSpeechModelsControllerApi.md#getRuntimeConfiguredTextToSpeechModels) | **GET** /api/admin/TextToSpeechModelsController/getRuntimeConfiguredTextToSpeechModels | 
 [**getTextToSpeechModelTypes**](TextToSpeechModelsControllerApi.md#getTextToSpeechModelTypes) | **GET** /api/admin/TextToSpeechModelsController/getTextToSpeechModelTypes | 
+
+<a name="checkTextToSpeechModelVoice"></a>
+# **checkTextToSpeechModelVoice**
+> OperationStatusGModelVoiceCheck checkTextToSpeechModelVoice(code)
+
+Tries again whether a configured text to speech model speaks
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.TextToSpeechModelsControllerApi;
+
+
+TextToSpeechModelsControllerApi apiInstance = new TextToSpeechModelsControllerApi();
+String code = "code_example"; // String | 
+try {
+    OperationStatusGModelVoiceCheck result = apiInstance.checkTextToSpeechModelVoice(code);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling TextToSpeechModelsControllerApi#checkTextToSpeechModelVoice");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **code** | **String**|  |
+
+### Return type
+
+[**OperationStatusGModelVoiceCheck**](OperationStatusGModelVoiceCheck.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="getRuntimeConfiguredTextToSpeechModels"></a>
 # **getRuntimeConfiguredTextToSpeechModels**

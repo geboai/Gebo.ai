@@ -167,6 +167,7 @@ Class | Method | HTTP request | Description
 *GeboAiClient.BraveSearchConfigurationControllerApi* | [**searchGBraveSearchApiCredentialsByCode**](docs/BraveSearchConfigurationControllerApi.md#searchGBraveSearchApiCredentialsByCode) | **GET** /api/admin/BraveSearchConfigurationController/searchGBraveSearchApiCredentialsByCode | 
 *GeboAiClient.BraveSearchConfigurationControllerApi* | [**updateGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#updateGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials | 
 *GeboAiClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
+*GeboAiClient.ChatModelsControllerApi* | [**checkChatModelHearing**](docs/ChatModelsControllerApi.md#checkChatModelHearing) | **POST** /api/admin/ChatModelsController/checkChatModelHearing | Tries again whether a configured chat model hears a recording
 *GeboAiClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelRolesSupport**](docs/ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
@@ -1111,9 +1112,11 @@ Class | Method | HTTP request | Description
 *GeboAiClient.TavilySearchConfigurationControllerApi* | [**insertGTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#insertGTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/insertGTavilySearchApiCredentials | 
 *GeboAiClient.TavilySearchConfigurationControllerApi* | [**searchGTavilySearchApiCredentialsByCode**](docs/TavilySearchConfigurationControllerApi.md#searchGTavilySearchApiCredentialsByCode) | **GET** /api/admin/TavilySearchConfigurationController/searchGTavilySearchApiCredentialsByCode | 
 *GeboAiClient.TavilySearchConfigurationControllerApi* | [**updateGTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#updateGTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/updateGTavilySearchApiCredentials | 
+*GeboAiClient.TextToSpeechModelsControllerApi* | [**checkTextToSpeechModelVoice**](docs/TextToSpeechModelsControllerApi.md#checkTextToSpeechModelVoice) | **POST** /api/admin/TextToSpeechModelsController/checkTextToSpeechModelVoice | Tries again whether a configured text to speech model speaks
 *GeboAiClient.TextToSpeechModelsControllerApi* | [**getRuntimeConfiguredTextToSpeechModels**](docs/TextToSpeechModelsControllerApi.md#getRuntimeConfiguredTextToSpeechModels) | **GET** /api/admin/TextToSpeechModelsController/getRuntimeConfiguredTextToSpeechModels | 
 *GeboAiClient.TextToSpeechModelsControllerApi* | [**getTextToSpeechModelTypes**](docs/TextToSpeechModelsControllerApi.md#getTextToSpeechModelTypes) | **GET** /api/admin/TextToSpeechModelsController/getTextToSpeechModelTypes | 
 *GeboAiClient.TokenRenewControllerApi* | [**renew**](docs/TokenRenewControllerApi.md#renew) | **GET** /api/users/TokenRenewController/renew | 
+*GeboAiClient.TranscriptModelsControllerApi* | [**checkTranscriptModelHearing**](docs/TranscriptModelsControllerApi.md#checkTranscriptModelHearing) | **POST** /api/admin/TranscriptModelsController/checkTranscriptModelHearing | Tries again whether a configured transcription model hears a recording
 *GeboAiClient.TranscriptModelsControllerApi* | [**getRuntimeConfiguredTranscriptModels**](docs/TranscriptModelsControllerApi.md#getRuntimeConfiguredTranscriptModels) | **GET** /api/admin/TranscriptModelsController/getRuntimeConfiguredTranscriptModels | 
 *GeboAiClient.TranscriptModelsControllerApi* | [**getTranscriptModelTypes**](docs/TranscriptModelsControllerApi.md#getTranscriptModelTypes) | **GET** /api/admin/TranscriptModelsController/getTranscriptModelTypes | 
 *GeboAiClient.UiTextResourcesControllerApi* | [**getI18n**](docs/UiTextResourcesControllerApi.md#getI18n) | **GET** /public/UITextResourcesController | 
@@ -1474,6 +1477,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GModelCarriedMediaTypes](docs/GModelCarriedMediaTypes.md)
  - [GeboAiClient.GModelConfigRef](docs/GModelConfigRef.md)
  - [GeboAiClient.GModelPricingConditions](docs/GModelPricingConditions.md)
+ - [GeboAiClient.GModelVoiceCheck](docs/GModelVoiceCheck.md)
  - [GeboAiClient.GModuleMetaInfo](docs/GModuleMetaInfo.md)
  - [GeboAiClient.GNestdaddySearchApiCredentials](docs/GNestdaddySearchApiCredentials.md)
  - [GeboAiClient.GNotification](docs/GNotification.md)
@@ -1757,6 +1761,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusGJobStatus](docs/OperationStatusGJobStatus.md)
  - [GeboAiClient.OperationStatusGMistralChatModelConfig](docs/OperationStatusGMistralChatModelConfig.md)
  - [GeboAiClient.OperationStatusGMistralEmbeddingModelConfig](docs/OperationStatusGMistralEmbeddingModelConfig.md)
+ - [GeboAiClient.OperationStatusGModelVoiceCheck](docs/OperationStatusGModelVoiceCheck.md)
  - [GeboAiClient.OperationStatusGNestdaddySearchApiCredentials](docs/OperationStatusGNestdaddySearchApiCredentials.md)
  - [GeboAiClient.OperationStatusGONNXTransformersEmbeddingModelConfig](docs/OperationStatusGONNXTransformersEmbeddingModelConfig.md)
  - [GeboAiClient.OperationStatusGOllamaChatModelConfig](docs/OperationStatusGOllamaChatModelConfig.md)

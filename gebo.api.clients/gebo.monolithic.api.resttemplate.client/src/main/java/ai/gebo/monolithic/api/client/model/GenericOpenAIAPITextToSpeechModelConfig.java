@@ -14,6 +14,7 @@ package ai.gebo.monolithic.api.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.monolithic.api.client.model.GModelVoiceCheck;
 import ai.gebo.monolithic.api.client.model.GenericOpenAIAPITextToSpeechModelChoice;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -24,7 +25,7 @@ import java.util.Date;
  * GenericOpenAIAPITextToSpeechModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:09:06.073649109+01:00[Europe/Rome]")
 
 public class GenericOpenAIAPITextToSpeechModelConfig {
   @JsonProperty("code")
@@ -62,6 +63,9 @@ public class GenericOpenAIAPITextToSpeechModelConfig {
 
   @JsonProperty("contextLength")
   private Integer contextLength = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   public GenericOpenAIAPITextToSpeechModelConfig code(String code) {
     this.code = code;
@@ -279,6 +283,24 @@ public class GenericOpenAIAPITextToSpeechModelConfig {
     this.contextLength = contextLength;
   }
 
+  public GenericOpenAIAPITextToSpeechModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -300,12 +322,13 @@ public class GenericOpenAIAPITextToSpeechModelConfig {
         Objects.equals(this.apiSecretCode, genericOpenAIAPITextToSpeechModelConfig.apiSecretCode) &&
         Objects.equals(this.choosedModel, genericOpenAIAPITextToSpeechModelConfig.choosedModel) &&
         Objects.equals(this.baseUrl, genericOpenAIAPITextToSpeechModelConfig.baseUrl) &&
-        Objects.equals(this.contextLength, genericOpenAIAPITextToSpeechModelConfig.contextLength);
+        Objects.equals(this.contextLength, genericOpenAIAPITextToSpeechModelConfig.contextLength) &&
+        Objects.equals(this.voiceCheck, genericOpenAIAPITextToSpeechModelConfig.voiceCheck);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, voiceCheck);
   }
 
 
@@ -326,6 +349,7 @@ public class GenericOpenAIAPITextToSpeechModelConfig {
     sb.append("    choosedModel: ").append(toIndentedString(choosedModel)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    contextLength: ").append(toIndentedString(contextLength)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("}");
     return sb.toString();
   }

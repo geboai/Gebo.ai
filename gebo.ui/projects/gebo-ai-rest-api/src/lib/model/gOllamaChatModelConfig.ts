@@ -9,6 +9,7 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 import { GOllamaChatModelChoice } from './gOllamaChatModelChoice';
 
 export interface GOllamaChatModelConfig { 
@@ -31,6 +32,7 @@ export interface GOllamaChatModelConfig {
     thinking?: GOllamaChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GOllamaChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GOllamaChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

@@ -14,6 +14,7 @@ package ai.gebo.monolithic.api.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.monolithic.api.client.model.GModelVoiceCheck;
 import ai.gebo.monolithic.api.client.model.GOllamaChatModelChoice;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -26,7 +27,7 @@ import java.util.List;
  * GOllamaChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:39:39.336958+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:09:06.073649109+01:00[Europe/Rome]")
 
 public class GOllamaChatModelConfig {
   @JsonProperty("code")
@@ -219,6 +220,9 @@ public class GOllamaChatModelConfig {
 
   }  @JsonProperty("inputModalities")
   private List<InputModalitiesEnum> inputModalities = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   public GOllamaChatModelConfig code(String code) {
     this.code = code;
@@ -586,6 +590,24 @@ public class GOllamaChatModelConfig {
     this.inputModalities = inputModalities;
   }
 
+  public GOllamaChatModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -614,12 +636,13 @@ public class GOllamaChatModelConfig {
         Objects.equals(this.features, gollamaChatModelConfig.features) &&
         Objects.equals(this.thinking, gollamaChatModelConfig.thinking) &&
         Objects.equals(this.maxGeneratedTokens, gollamaChatModelConfig.maxGeneratedTokens) &&
-        Objects.equals(this.inputModalities, gollamaChatModelConfig.inputModalities);
+        Objects.equals(this.inputModalities, gollamaChatModelConfig.inputModalities) &&
+        Objects.equals(this.voiceCheck, gollamaChatModelConfig.voiceCheck);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities, voiceCheck);
   }
 
 
@@ -647,6 +670,7 @@ public class GOllamaChatModelConfig {
     sb.append("    thinking: ").append(toIndentedString(thinking)).append("\n");
     sb.append("    maxGeneratedTokens: ").append(toIndentedString(maxGeneratedTokens)).append("\n");
     sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("}");
     return sb.toString();
   }

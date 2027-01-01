@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **thinking** | **String** |  | [optional] 
 **maxGeneratedTokens** | **Number** |  | [optional] 
 **inputModalities** | **[String]** |  | [optional] 
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  | [optional] 
 **companions** | **{String: String}** |  | [optional] 
 **contextCapacity** | **Number** |  | [optional] 
 **retainedSessions** | **Number** |  | [optional] 

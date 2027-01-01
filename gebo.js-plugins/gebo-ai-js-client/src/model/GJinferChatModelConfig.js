@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GJinferChatModelChoice from './GJinferChatModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GJinferChatModelConfig model module.
@@ -77,6 +78,8 @@ export default class GJinferChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
       if (data.hasOwnProperty('companions'))
         obj.companions = ApiClient.convertToType(data['companions'], {'String': 'String'});
       if (data.hasOwnProperty('contextCapacity'))
@@ -324,6 +327,11 @@ GJinferChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GJinferChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GJinferChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GJinferChatModelConfig.prototype.voiceCheck = undefined;
 
 /**
  * @member {Object.<String, String>} companions

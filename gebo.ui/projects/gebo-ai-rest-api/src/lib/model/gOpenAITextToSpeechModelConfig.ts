@@ -9,6 +9,7 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 import { GOpenAITextToSpeechModelChoice } from './gOpenAITextToSpeechModelChoice';
 
 export interface GOpenAITextToSpeechModelConfig { 
@@ -24,4 +25,5 @@ export interface GOpenAITextToSpeechModelConfig {
     choosedModel?: GOpenAITextToSpeechModelChoice;
     baseUrl?: string;
     contextLength?: number;
+    voiceCheck?: GModelVoiceCheck;
 }

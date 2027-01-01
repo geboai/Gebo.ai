@@ -18,13 +18,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import gebo.microservices.api.client.brain.model.GBaseTranscriptModelChoice;
+import gebo.microservices.api.client.brain.model.GModelVoiceCheck;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 /**
  * GBaseTranscriptModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
 
 public class GBaseTranscriptModelConfig {
   @JsonProperty("code")
@@ -62,6 +63,9 @@ public class GBaseTranscriptModelConfig {
 
   @JsonProperty("contextLength")
   private Integer contextLength = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   public GBaseTranscriptModelConfig code(String code) {
     this.code = code;
@@ -279,6 +283,24 @@ public class GBaseTranscriptModelConfig {
     this.contextLength = contextLength;
   }
 
+  public GBaseTranscriptModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -300,12 +322,13 @@ public class GBaseTranscriptModelConfig {
         Objects.equals(this.apiSecretCode, gbaseTranscriptModelConfig.apiSecretCode) &&
         Objects.equals(this.choosedModel, gbaseTranscriptModelConfig.choosedModel) &&
         Objects.equals(this.baseUrl, gbaseTranscriptModelConfig.baseUrl) &&
-        Objects.equals(this.contextLength, gbaseTranscriptModelConfig.contextLength);
+        Objects.equals(this.contextLength, gbaseTranscriptModelConfig.contextLength) &&
+        Objects.equals(this.voiceCheck, gbaseTranscriptModelConfig.voiceCheck);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, voiceCheck);
   }
 
 
@@ -326,6 +349,7 @@ public class GBaseTranscriptModelConfig {
     sb.append("    choosedModel: ").append(toIndentedString(choosedModel)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    contextLength: ").append(toIndentedString(contextLength)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("}");
     return sb.toString();
   }

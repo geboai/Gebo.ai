@@ -15,3 +15,4 @@ Name | Type | Description | Notes
 **choosedModel** | [**GBaseTextToSpeachModelChice**](GBaseTextToSpeachModelChice.md) |  |  [optional]
 **baseUrl** | **String** |  |  [optional]
 **contextLength** | **Integer** |  |  [optional]
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  |  [optional]

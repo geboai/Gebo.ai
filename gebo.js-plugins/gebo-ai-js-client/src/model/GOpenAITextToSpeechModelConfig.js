@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelVoiceCheck from './GModelVoiceCheck';
 import GOpenAITextToSpeechModelChoice from './GOpenAITextToSpeechModelChoice';
 
 /**
@@ -63,6 +64,8 @@ export default class GOpenAITextToSpeechModelConfig {
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('contextLength'))
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -127,4 +130,9 @@ GOpenAITextToSpeechModelConfig.prototype.baseUrl = undefined;
  * @member {Number} contextLength
  */
 GOpenAITextToSpeechModelConfig.prototype.contextLength = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GOpenAITextToSpeechModelConfig.prototype.voiceCheck = undefined;
 

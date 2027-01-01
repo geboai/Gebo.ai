@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelVoiceCheck from './GModelVoiceCheck';
 import GenericOpenAIAPIChatModelChoice from './GenericOpenAIAPIChatModelChoice';
 
 /**
@@ -77,6 +78,8 @@ export default class GenericOpenAIAPIChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GenericOpenAIAPIChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GenericOpenAIAPIChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GenericOpenAIAPIChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GenericOpenAIAPIChatModelConfig.prototype.voiceCheck = undefined;
 

@@ -192,6 +192,7 @@ import GMistralEmbeddingModelConfig from './model/GMistralEmbeddingModelConfig';
 import GModelCarriedMediaTypes from './model/GModelCarriedMediaTypes';
 import GModelConfigRef from './model/GModelConfigRef';
 import GModelPricingConditions from './model/GModelPricingConditions';
+import GModelVoiceCheck from './model/GModelVoiceCheck';
 import GModuleMetaInfo from './model/GModuleMetaInfo';
 import GNestdaddySearchApiCredentials from './model/GNestdaddySearchApiCredentials';
 import GONNXTransformersEmbeddingModelChoice from './model/GONNXTransformersEmbeddingModelChoice';
@@ -369,6 +370,7 @@ import OperationStatusGJinferTranscriptModelConfig from './model/OperationStatus
 import OperationStatusGJobStatus from './model/OperationStatusGJobStatus';
 import OperationStatusGMistralChatModelConfig from './model/OperationStatusGMistralChatModelConfig';
 import OperationStatusGMistralEmbeddingModelConfig from './model/OperationStatusGMistralEmbeddingModelConfig';
+import OperationStatusGModelVoiceCheck from './model/OperationStatusGModelVoiceCheck';
 import OperationStatusGNestdaddySearchApiCredentials from './model/OperationStatusGNestdaddySearchApiCredentials';
 import OperationStatusGONNXTransformersEmbeddingModelConfig from './model/OperationStatusGONNXTransformersEmbeddingModelConfig';
 import OperationStatusGOllamaChatModelConfig from './model/OperationStatusGOllamaChatModelConfig';
@@ -1749,6 +1751,12 @@ export {
     GModelPricingConditions,
 
     /**
+     * The GModelVoiceCheck model constructor.
+     * @property {module:model/GModelVoiceCheck}
+     */
+    GModelVoiceCheck,
+
+    /**
      * The GModuleMetaInfo model constructor.
      * @property {module:model/GModuleMetaInfo}
      */
@@ -2809,6 +2817,12 @@ export {
      * @property {module:model/OperationStatusGMistralEmbeddingModelConfig}
      */
     OperationStatusGMistralEmbeddingModelConfig,
+
+    /**
+     * The OperationStatusGModelVoiceCheck model constructor.
+     * @property {module:model/OperationStatusGModelVoiceCheck}
+     */
+    OperationStatusGModelVoiceCheck,
 
     /**
      * The OperationStatusGNestdaddySearchApiCredentials model constructor.
