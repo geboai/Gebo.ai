@@ -115,9 +115,8 @@ public class BedrockChatModelConfigurationSupportService
 				builder.topP(config.getTopP());
 			}
 			// The generation cap: the configured one, else the default sized on the model's context
-			// window (see GAbstractConfigurableChatModel.maxGeneratedTokensOf), the same the budgets
-			// reserve; a model left without one generates up to its own maximum.
-			final Integer maxGeneratedTokens = GAbstractConfigurableChatModel.maxGeneratedTokensOf(config);
+			// window, never more than the budgets reserve (see maxTokensOf); a model left without one generates up to its own maximum.
+			final Integer maxGeneratedTokens = maxTokensOf(config);
 			if (maxGeneratedTokens != null) {
 				builder.maxTokens(maxGeneratedTokens);
 			}
@@ -187,6 +186,22 @@ public class BedrockChatModelConfigurationSupportService
 			return new BedrockConfigurableChatModel(rendererFactory, toolCallbacksRepository, usageAdvisorFactory,
 					observationRegistry, modelsLibrary);
 		}
+	}
+
+	/**
+	 * The generation cap of the requests: the configured one as it is, else the default
+	 * sized on the context window, within the maximum the chosen model can generate
+	 * (4,000 tokens for Llama 3.3, 10,000 for Nova Pro).
+	 */
+	static Integer maxTokensOf(GBedrockChatModelConfig config) {
+		final Integer cap = GAbstractConfigurableChatModel.maxGeneratedTokensOf(config);
+		final boolean configured = config.getMaxGeneratedTokens() != null && config.getMaxGeneratedTokens() > 0;
+		if (cap == null || configured || config.getChoosedModel() == null
+				|| config.getChoosedModel().getMetaInfos() == null) {
+			return cap;
+		}
+		final Integer modelMaximum = config.getChoosedModel().getMetaInfos().getMaxOutputToken();
+		return modelMaximum != null && modelMaximum > 0 ? Integer.valueOf(Math.min(cap, modelMaximum)) : cap;
 	}
 
 	@Override

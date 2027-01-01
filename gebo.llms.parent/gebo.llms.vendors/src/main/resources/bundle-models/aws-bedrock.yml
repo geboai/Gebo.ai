@@ -56,6 +56,14 @@ ai.gebo.models.providers.aws-bedrock:
       contextLength: 1000000
       maxOutputToken: 128000
       informativeUrl: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-mythos-5.html
+    # released 2026-12-21, its card read 2027-01-01
+    - providerId: aws-bedrock
+      modelId: anthropic.claude-opus-5-6
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1000000
+      maxOutputToken: 128000
+      informativeUrl: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-6.html
     - providerId: aws-bedrock
       modelId: anthropic.claude-opus-5-5
       chatModel: true
@@ -91,6 +99,14 @@ ai.gebo.models.providers.aws-bedrock:
       contextLength: 1000000
       maxOutputToken: 128000
       informativeUrl: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-6.html
+    # released 2026-12-21, its card read 2027-01-01
+    - providerId: aws-bedrock
+      modelId: anthropic.claude-sonnet-5-6
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1000000
+      maxOutputToken: 128000
+      informativeUrl: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-6.html
     - providerId: aws-bedrock
       modelId: anthropic.claude-sonnet-5-5
       chatModel: true
