@@ -6,6 +6,16 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 1 January 2027, `brain` only, for the check of what models do with voice, from its
+live spec.
+
+- **`brain`: still 111 controllers, 565 → 568 endpoints.** New: `checkChatModelHearing` on
+  `chat-models-controller`, `checkTextToSpeechModelVoice` on `text-to-speech-models-controller` and
+  `checkTranscriptModelHearing` on `transcript-models-controller`. New schema: `GModelVoiceCheck`,
+  on the configurations of these models; `ModelProviderCapabilities` carries `recordingMimeType`.
+
+The brain clients (Java, Angular, JavaScript) were regenerated in the same pass.
+
 Regenerated on 31 December 2026, `brain` only, for the update of the access rights of contents
 already ingested, from its live spec.
 
@@ -259,7 +269,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 111 | 565 |
+| brain.gebo.ai | 13001 | `/brain` | 111 | 568 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -296,9 +306,9 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 |---|---|---|
 | GET | `/public/ClientsTopologyProviderController` | getClientsTopology |
 
-## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
+## brain.gebo.ai.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-111 controller(s), 565 endpoint(s):
+111 controller(s), 568 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -410,6 +420,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Method | Path | Operation |
 |---|---|---|
 | POST | `/brain/api/admin/ChatModelsController/applyModelsMetadataInputModalities` | applyModelsMetadataInputModalities |
+| POST | `/brain/api/admin/ChatModelsController/checkChatModelHearing` | checkChatModelHearing |
 | GET | `/brain/api/admin/ChatModelsController/getCarriedMediaTypes` | getCarriedMediaTypes |
 | POST | `/brain/api/admin/ChatModelsController/getChatModelParametersSupport` | getChatModelParametersSupport |
 | POST | `/brain/api/admin/ChatModelsController/getChatModelRolesSupport` | getChatModelRolesSupport |
@@ -1271,12 +1282,14 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 ### `text-to-speech-models-controller`
 | Method | Path | Operation |
 |---|---|---|
+| POST | `/brain/api/admin/TextToSpeechModelsController/checkTextToSpeechModelVoice` | checkTextToSpeechModelVoice |
 | GET | `/brain/api/admin/TextToSpeechModelsController/getRuntimeConfiguredTextToSpeechModels` | getRuntimeConfiguredTextToSpeechModels |
 | GET | `/brain/api/admin/TextToSpeechModelsController/getTextToSpeechModelTypes` | getTextToSpeechModelTypes |
 
 ### `transcript-models-controller`
 | Method | Path | Operation |
 |---|---|---|
+| POST | `/brain/api/admin/TranscriptModelsController/checkTranscriptModelHearing` | checkTranscriptModelHearing |
 | GET | `/brain/api/admin/TranscriptModelsController/getRuntimeConfiguredTranscriptModels` | getRuntimeConfiguredTranscriptModels |
 | GET | `/brain/api/admin/TranscriptModelsController/getTranscriptModelTypes` | getTranscriptModelTypes |
 

@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GJinferTextToSpeechModelChoice } from './gJinferTextToSpeechModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GJinferTextToSpeechModelConfig { 
     code?: string;
@@ -24,6 +25,7 @@ export interface GJinferTextToSpeechModelConfig {
     choosedModel?: GJinferTextToSpeechModelChoice;
     baseUrl?: string;
     contextLength?: number;
+    voiceCheck?: GModelVoiceCheck;
     companions?: { [key: string]: string; };
     speed?: number;
     maxInputChars?: number;

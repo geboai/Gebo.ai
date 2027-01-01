@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GJinferChatModelChoice } from './gJinferChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GJinferChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GJinferChatModelConfig {
     thinking?: GJinferChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GJinferChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
     companions?: { [key: string]: string; };
     contextCapacity?: number;
     retainedSessions?: number;

@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GBedrockChatModelChoice } from './gBedrockChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GBedrockChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GBedrockChatModelConfig {
     thinking?: GBedrockChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GBedrockChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GBedrockChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

@@ -15,6 +15,7 @@ package ai.gebo.monolithic.api.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.monolithic.api.client.model.GBedrockTranscriptModelChoice;
+import ai.gebo.monolithic.api.client.model.GModelVoiceCheck;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -24,7 +25,7 @@ import java.util.Date;
  * GBedrockTranscriptModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:09:06.073649109+01:00[Europe/Rome]")
 
 public class GBedrockTranscriptModelConfig {
   @JsonProperty("code")
@@ -62,6 +63,9 @@ public class GBedrockTranscriptModelConfig {
 
   @JsonProperty("contextLength")
   private Integer contextLength = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   @JsonProperty("languageCode")
   private String languageCode = null;
@@ -288,6 +292,24 @@ public class GBedrockTranscriptModelConfig {
     this.contextLength = contextLength;
   }
 
+  public GBedrockTranscriptModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
   public GBedrockTranscriptModelConfig languageCode(String languageCode) {
     this.languageCode = languageCode;
     return this;
@@ -364,6 +386,7 @@ public class GBedrockTranscriptModelConfig {
         Objects.equals(this.choosedModel, gbedrockTranscriptModelConfig.choosedModel) &&
         Objects.equals(this.baseUrl, gbedrockTranscriptModelConfig.baseUrl) &&
         Objects.equals(this.contextLength, gbedrockTranscriptModelConfig.contextLength) &&
+        Objects.equals(this.voiceCheck, gbedrockTranscriptModelConfig.voiceCheck) &&
         Objects.equals(this.languageCode, gbedrockTranscriptModelConfig.languageCode) &&
         Objects.equals(this.sampleRateHertz, gbedrockTranscriptModelConfig.sampleRateHertz) &&
         Objects.equals(this.mediaEncoding, gbedrockTranscriptModelConfig.mediaEncoding);
@@ -371,7 +394,7 @@ public class GBedrockTranscriptModelConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, languageCode, sampleRateHertz, mediaEncoding);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, voiceCheck, languageCode, sampleRateHertz, mediaEncoding);
   }
 
 
@@ -392,6 +415,7 @@ public class GBedrockTranscriptModelConfig {
     sb.append("    choosedModel: ").append(toIndentedString(choosedModel)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    contextLength: ").append(toIndentedString(contextLength)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("    languageCode: ").append(toIndentedString(languageCode)).append("\n");
     sb.append("    sampleRateHertz: ").append(toIndentedString(sampleRateHertz)).append("\n");
     sb.append("    mediaEncoding: ").append(toIndentedString(mediaEncoding)).append("\n");

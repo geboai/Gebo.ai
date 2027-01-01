@@ -202,6 +202,9 @@ public class GChatServiceImpl extends AbstractChatService implements IGChatServi
 					pipelineCode != null ? pipelineToolsTree(pipelineCode) : List.of(), model.getInputModalities(),
 					// the files a request may carry to it: of the kinds the installation sends
 					ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.delivered(model.getEffectiveInputMimeTypes()));
+			if (supportsTranscript) {
+				cap.recordingMimeType = transcriptModelsDao.defaultHandler().getRecordingMimeType();
+			}
 			return cap;
 		}
 		return null;

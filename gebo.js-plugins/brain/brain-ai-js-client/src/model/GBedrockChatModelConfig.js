@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GBedrockChatModelChoice from './GBedrockChatModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GBedrockChatModelConfig model module.
@@ -77,6 +78,8 @@ export default class GBedrockChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GBedrockChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GBedrockChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GBedrockChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GBedrockChatModelConfig.prototype.voiceCheck = undefined;
 

@@ -111,6 +111,17 @@ public interface IGRuntimeModelConfigurationDao<IFacetype extends IGConfigurable
 		deleteByCode(code);
 	}
 
+	/**
+	 * Tries the voice of a running model again and, when clustered, gives the other
+	 * instances the result.
+	 *
+	 * @return the configuration with the result, for the caller to store; null when no
+	 *         such model is running
+	 */
+	public default ModelConfig checkVoiceByCodeClustered(String code) {
+		return null;
+	}
+
 	public default IFacetype findByModelReference(GObjectRef<? extends GBaseModelConfig> modelReference) {
 		if (modelReference == null)
 			return null;

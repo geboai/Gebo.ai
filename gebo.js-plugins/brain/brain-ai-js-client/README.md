@@ -145,6 +145,7 @@ Class | Method | HTTP request | Description
 *BrainClient.BraveSearchConfigurationControllerApi* | [**searchGBraveSearchApiCredentialsByCode**](docs/BraveSearchConfigurationControllerApi.md#searchGBraveSearchApiCredentialsByCode) | **GET** /api/admin/BraveSearchConfigurationController/searchGBraveSearchApiCredentialsByCode | 
 *BrainClient.BraveSearchConfigurationControllerApi* | [**updateGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#updateGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials | 
 *BrainClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
+*BrainClient.ChatModelsControllerApi* | [**checkChatModelHearing**](docs/ChatModelsControllerApi.md#checkChatModelHearing) | **POST** /api/admin/ChatModelsController/checkChatModelHearing | Tries again whether a configured chat model hears a recording
 *BrainClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 *BrainClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
 *BrainClient.ChatModelsControllerApi* | [**getChatModelRolesSupport**](docs/ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
@@ -634,8 +635,10 @@ Class | Method | HTTP request | Description
 *BrainClient.TavilySearchConfigurationControllerApi* | [**insertGTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#insertGTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/insertGTavilySearchApiCredentials | 
 *BrainClient.TavilySearchConfigurationControllerApi* | [**searchGTavilySearchApiCredentialsByCode**](docs/TavilySearchConfigurationControllerApi.md#searchGTavilySearchApiCredentialsByCode) | **GET** /api/admin/TavilySearchConfigurationController/searchGTavilySearchApiCredentialsByCode | 
 *BrainClient.TavilySearchConfigurationControllerApi* | [**updateGTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#updateGTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/updateGTavilySearchApiCredentials | 
+*BrainClient.TextToSpeechModelsControllerApi* | [**checkTextToSpeechModelVoice**](docs/TextToSpeechModelsControllerApi.md#checkTextToSpeechModelVoice) | **POST** /api/admin/TextToSpeechModelsController/checkTextToSpeechModelVoice | Tries again whether a configured text to speech model speaks
 *BrainClient.TextToSpeechModelsControllerApi* | [**getRuntimeConfiguredTextToSpeechModels**](docs/TextToSpeechModelsControllerApi.md#getRuntimeConfiguredTextToSpeechModels) | **GET** /api/admin/TextToSpeechModelsController/getRuntimeConfiguredTextToSpeechModels | 
 *BrainClient.TextToSpeechModelsControllerApi* | [**getTextToSpeechModelTypes**](docs/TextToSpeechModelsControllerApi.md#getTextToSpeechModelTypes) | **GET** /api/admin/TextToSpeechModelsController/getTextToSpeechModelTypes | 
+*BrainClient.TranscriptModelsControllerApi* | [**checkTranscriptModelHearing**](docs/TranscriptModelsControllerApi.md#checkTranscriptModelHearing) | **POST** /api/admin/TranscriptModelsController/checkTranscriptModelHearing | Tries again whether a configured transcription model hears a recording
 *BrainClient.TranscriptModelsControllerApi* | [**getRuntimeConfiguredTranscriptModels**](docs/TranscriptModelsControllerApi.md#getRuntimeConfiguredTranscriptModels) | **GET** /api/admin/TranscriptModelsController/getRuntimeConfiguredTranscriptModels | 
 *BrainClient.TranscriptModelsControllerApi* | [**getTranscriptModelTypes**](docs/TranscriptModelsControllerApi.md#getTranscriptModelTypes) | **GET** /api/admin/TranscriptModelsController/getTranscriptModelTypes | 
 *BrainClient.UiTextResourcesControllerApi* | [**getI18n**](docs/UiTextResourcesControllerApi.md#getI18n) | **GET** /public/UITextResourcesController | 
@@ -834,6 +837,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.GModelCarriedMediaTypes](docs/GModelCarriedMediaTypes.md)
  - [BrainClient.GModelConfigRef](docs/GModelConfigRef.md)
  - [BrainClient.GModelPricingConditions](docs/GModelPricingConditions.md)
+ - [BrainClient.GModelVoiceCheck](docs/GModelVoiceCheck.md)
  - [BrainClient.GModuleMetaInfo](docs/GModuleMetaInfo.md)
  - [BrainClient.GNestdaddySearchApiCredentials](docs/GNestdaddySearchApiCredentials.md)
  - [BrainClient.GONNXTransformersEmbeddingModelChoice](docs/GONNXTransformersEmbeddingModelChoice.md)
@@ -1011,6 +1015,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.OperationStatusGJobStatus](docs/OperationStatusGJobStatus.md)
  - [BrainClient.OperationStatusGMistralChatModelConfig](docs/OperationStatusGMistralChatModelConfig.md)
  - [BrainClient.OperationStatusGMistralEmbeddingModelConfig](docs/OperationStatusGMistralEmbeddingModelConfig.md)
+ - [BrainClient.OperationStatusGModelVoiceCheck](docs/OperationStatusGModelVoiceCheck.md)
  - [BrainClient.OperationStatusGNestdaddySearchApiCredentials](docs/OperationStatusGNestdaddySearchApiCredentials.md)
  - [BrainClient.OperationStatusGONNXTransformersEmbeddingModelConfig](docs/OperationStatusGONNXTransformersEmbeddingModelConfig.md)
  - [BrainClient.OperationStatusGOllamaChatModelConfig](docs/OperationStatusGOllamaChatModelConfig.md)

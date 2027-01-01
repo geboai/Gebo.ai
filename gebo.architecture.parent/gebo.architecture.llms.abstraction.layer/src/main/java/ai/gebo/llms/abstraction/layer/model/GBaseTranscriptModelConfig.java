@@ -29,6 +29,18 @@ import ai.gebo.model.annotations.EntityDescription;
  */
 @EntityDescription(description = "A transcription (speech-to-text) model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseTranscriptModelConfig<ModelChoiceType extends GBaseTranscriptModelChoice>
-		extends GBaseModelConfig<ModelChoiceType> {
+		extends GBaseModelConfig<ModelChoiceType> implements IGVoiceCheckedConfig {
+	/** Whether the model heard the recording it was given when it was set. */
+	private GModelVoiceCheck voiceCheck = null;
+
+	@Override
+	public GModelVoiceCheck getVoiceCheck() {
+		return voiceCheck;
+	}
+
+	@Override
+	public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+		this.voiceCheck = voiceCheck;
+	}
 
 }

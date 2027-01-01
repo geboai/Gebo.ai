@@ -14,6 +14,7 @@ import ai.gebo.architecture.ai.files.IGToolShownFiles;
 import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
 import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
 import ai.gebo.llms.abstraction.layer.model.GModelMediaGuard;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestMedia;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.ai.content.Media;
@@ -28,6 +29,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 
 import org.slf4j.Logger;
@@ -49,6 +54,7 @@ import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.security.concurrent.DelegatingSecurityContextCallable;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -631,6 +637,55 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 		if (LOGGER.isTraceEnabled()) {
 			LOGGER.trace("testCall() model code=" + getCode() + " answer: "
 					+ (result != null && result.getOutput() != null ? result.getOutput().getText() : null));
+		}
+		if (config != null && config.getVoiceCheck() == null) {
+			config.setVoiceCheck(checkVoice());
+		}
+	}
+
+	/** How long the answer to the recording is waited for. */
+	private static final long HEARING_TIMEOUT_SECONDS = 45;
+
+	/**
+	 * Gives the model a short recording and asks the word it says. Whether the
+	 * installation sends recordings to its models
+	 * ({@link ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery}) does not matter:
+	 * this is Gebo.ai's own recording.
+	 */
+	@Override
+	public GModelVoiceCheck checkVoice() {
+		if (!getCarriedMediaTypes().carries(GModelVoiceTests.WAV)) {
+			return GModelVoiceTests.result(config, GModelVoiceCheck.Outcome.NOT_CARRIED, null, null);
+		}
+		final String word = GModelVoiceTests.anyWord();
+		final Media recording = Media.builder().mimeType(MimeTypeUtils.parseMimeType(GModelVoiceTests.WAV))
+				.data(GModelVoiceTests.recording(word, true)).name("recording").build();
+		final Prompt prompt = new Prompt(
+				UserMessage.builder().text(GModelVoiceTests.HEARING_PROMPT).media(recording).build());
+		final FutureTask<ChatResponse> call = new FutureTask<>(new DelegatingSecurityContextCallable<>(
+				() -> doWithChatModel(chatModel -> chatModel.call(prompt))));
+		Thread.ofVirtual().name("hearing-check-" + getCode()).start(call);
+		try {
+			final ChatResponse response = call.get(HEARING_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+			final Generation answer = response != null ? response.getResult() : null;
+			final String text = answer != null && answer.getOutput() != null ? answer.getOutput().getText() : null;
+			return GModelVoiceTests.result(config, GModelVoiceTests.heard(text, word)
+					? GModelVoiceCheck.Outcome.PASSED
+					: GModelVoiceCheck.Outcome.FAILED, text, null);
+		} catch (TimeoutException e) {
+			call.cancel(true);
+			return GModelVoiceTests.result(config, GModelVoiceCheck.Outcome.NOT_CHECKED, null,
+					"no answer in " + HEARING_TIMEOUT_SECONDS + " seconds");
+		} catch (InterruptedException e) {
+			call.cancel(true);
+			Thread.currentThread().interrupt();
+			return GModelVoiceTests.result(config, GModelVoiceCheck.Outcome.NOT_CHECKED, null, "interrupted");
+		} catch (ExecutionException e) {
+			LOGGER.warn("Chat model code=" + getCode() + " model=" + safeGetModelCode()
+					+ " did not answer the test recording: " + innermostMessage(e));
+			return GModelVoiceTests.result(config, GModelVoiceTests.recordingRefused(e)
+					? GModelVoiceCheck.Outcome.FAILED
+					: GModelVoiceCheck.Outcome.NOT_CHECKED, null, innermostMessage(e));
 		}
 	}
 

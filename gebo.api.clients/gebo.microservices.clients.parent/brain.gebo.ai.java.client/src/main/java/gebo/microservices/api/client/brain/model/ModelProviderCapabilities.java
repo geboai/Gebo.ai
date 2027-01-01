@@ -25,7 +25,7 @@ import java.util.List;
  * ModelProviderCapabilities
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
 
 public class ModelProviderCapabilities {
   @JsonProperty("configurationCode")
@@ -85,6 +85,9 @@ public class ModelProviderCapabilities {
 
   @JsonProperty("inputMimeTypes")
   private List<String> inputMimeTypes = null;
+
+  @JsonProperty("recordingMimeType")
+  private String recordingMimeType = null;
 
   public ModelProviderCapabilities configurationCode(String configurationCode) {
     this.configurationCode = configurationCode;
@@ -254,6 +257,24 @@ public class ModelProviderCapabilities {
     this.inputMimeTypes = inputMimeTypes;
   }
 
+  public ModelProviderCapabilities recordingMimeType(String recordingMimeType) {
+    this.recordingMimeType = recordingMimeType;
+    return this;
+  }
+
+   /**
+   * Get recordingMimeType
+   * @return recordingMimeType
+  **/
+  @Schema(description = "")
+  public String getRecordingMimeType() {
+    return recordingMimeType;
+  }
+
+  public void setRecordingMimeType(String recordingMimeType) {
+    this.recordingMimeType = recordingMimeType;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -271,12 +292,13 @@ public class ModelProviderCapabilities {
         Objects.equals(this.supportsFunctionCalls, modelProviderCapabilities.supportsFunctionCalls) &&
         Objects.equals(this.functionsTreeList, modelProviderCapabilities.functionsTreeList) &&
         Objects.equals(this.inputModalities, modelProviderCapabilities.inputModalities) &&
-        Objects.equals(this.inputMimeTypes, modelProviderCapabilities.inputMimeTypes);
+        Objects.equals(this.inputMimeTypes, modelProviderCapabilities.inputMimeTypes) &&
+        Objects.equals(this.recordingMimeType, modelProviderCapabilities.recordingMimeType);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(configurationCode, supportsTranscript, supportsSpeech, supportsStructuredOutput, supportsFunctionCalls, functionsTreeList, inputModalities, inputMimeTypes);
+    return Objects.hash(configurationCode, supportsTranscript, supportsSpeech, supportsStructuredOutput, supportsFunctionCalls, functionsTreeList, inputModalities, inputMimeTypes, recordingMimeType);
   }
 
 
@@ -293,6 +315,7 @@ public class ModelProviderCapabilities {
     sb.append("    functionsTreeList: ").append(toIndentedString(functionsTreeList)).append("\n");
     sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
     sb.append("    inputMimeTypes: ").append(toIndentedString(inputMimeTypes)).append("\n");
+    sb.append("    recordingMimeType: ").append(toIndentedString(recordingMimeType)).append("\n");
     sb.append("}");
     return sb.toString();
   }

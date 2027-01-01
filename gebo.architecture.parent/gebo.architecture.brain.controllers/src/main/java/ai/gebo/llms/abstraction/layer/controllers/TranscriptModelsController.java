@@ -9,6 +9,12 @@
 
 package ai.gebo.llms.abstraction.layer.controllers;
 
+import org.springframework.web.bind.annotation.PostMapping;
+import ai.gebo.architecture.persistence.IGPersistentObjectManager;
+import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.model.OperationStatus;
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +50,9 @@ public class TranscriptModelsController {
 	@Autowired
 	IGTranscriptModelRuntimeConfigurationDao runtimeDao;
 
+	@Autowired
+	IGPersistentObjectManager persistentObjectManager;
+
 	public TranscriptModelsController() {
 	}
 
@@ -73,6 +82,22 @@ public class TranscriptModelsController {
 			return new ArrayList(this.runtimeDao.getConfigurations().stream().map(x -> {
 				return new ConfigurationEntry(x.getConfig());
 			}).toList());
+		}
+	}
+
+	/** Tries again whether a configured transcription model hears a recording, and stores what came out with its configuration. */
+	@PostMapping(value = "checkTranscriptModelHearing", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(operationId = "checkTranscriptModelHearing", summary = "Tries again whether a configured transcription model hears a recording")
+	public OperationStatus<GModelVoiceCheck> checkTranscriptModelHearing(@RequestParam(name = "code") String code) {
+		try {
+			final GBaseTranscriptModelConfig config = runtimeDao.checkVoiceByCodeClustered(code);
+			if (config == null) {
+				return OperationStatus.ofError("Model not found", "No running model has the code " + code);
+			}
+			persistentObjectManager.update(config);
+			return OperationStatus.of(config.getVoiceCheck());
+		} catch (GeboPersistenceException e) {
+			return OperationStatus.of(e);
 		}
 	}
 }

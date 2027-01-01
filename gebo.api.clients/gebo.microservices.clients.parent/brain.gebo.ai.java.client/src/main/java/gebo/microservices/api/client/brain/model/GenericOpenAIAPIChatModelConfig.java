@@ -17,6 +17,7 @@ import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import gebo.microservices.api.client.brain.model.GModelVoiceCheck;
 import gebo.microservices.api.client.brain.model.GenericOpenAIAPIChatModelChoice;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import java.util.List;
  * GenericOpenAIAPIChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
 
 public class GenericOpenAIAPIChatModelConfig {
   @JsonProperty("code")
@@ -219,6 +220,9 @@ public class GenericOpenAIAPIChatModelConfig {
 
   }  @JsonProperty("inputModalities")
   private List<InputModalitiesEnum> inputModalities = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   public GenericOpenAIAPIChatModelConfig code(String code) {
     this.code = code;
@@ -586,6 +590,24 @@ public class GenericOpenAIAPIChatModelConfig {
     this.inputModalities = inputModalities;
   }
 
+  public GenericOpenAIAPIChatModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -614,12 +636,13 @@ public class GenericOpenAIAPIChatModelConfig {
         Objects.equals(this.features, genericOpenAIAPIChatModelConfig.features) &&
         Objects.equals(this.thinking, genericOpenAIAPIChatModelConfig.thinking) &&
         Objects.equals(this.maxGeneratedTokens, genericOpenAIAPIChatModelConfig.maxGeneratedTokens) &&
-        Objects.equals(this.inputModalities, genericOpenAIAPIChatModelConfig.inputModalities);
+        Objects.equals(this.inputModalities, genericOpenAIAPIChatModelConfig.inputModalities) &&
+        Objects.equals(this.voiceCheck, genericOpenAIAPIChatModelConfig.voiceCheck);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities, voiceCheck);
   }
 
 
@@ -647,6 +670,7 @@ public class GenericOpenAIAPIChatModelConfig {
     sb.append("    thinking: ").append(toIndentedString(thinking)).append("\n");
     sb.append("    maxGeneratedTokens: ").append(toIndentedString(maxGeneratedTokens)).append("\n");
     sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("}");
     return sb.toString();
   }

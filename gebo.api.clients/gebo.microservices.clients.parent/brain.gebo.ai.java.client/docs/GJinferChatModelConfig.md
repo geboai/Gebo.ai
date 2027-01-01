@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **thinking** | [**ThinkingEnum**](#ThinkingEnum) |  |  [optional]
 **maxGeneratedTokens** | **Integer** |  |  [optional]
 **inputModalities** | [**List&lt;InputModalitiesEnum&gt;**](#List&lt;InputModalitiesEnum&gt;) |  |  [optional]
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  |  [optional]
 **companions** | **Map&lt;String, String&gt;** |  |  [optional]
 **contextCapacity** | **Integer** |  |  [optional]
 **retainedSessions** | **Integer** |  |  [optional]

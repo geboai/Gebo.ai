@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GDeepseekChatModelChoice } from './gDeepseekChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GDeepseekChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GDeepseekChatModelConfig {
     thinking?: GDeepseekChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GDeepseekChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GDeepseekChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

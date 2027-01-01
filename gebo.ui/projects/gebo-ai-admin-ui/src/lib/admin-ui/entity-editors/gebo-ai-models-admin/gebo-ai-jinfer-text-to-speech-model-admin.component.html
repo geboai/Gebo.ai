@@ -67,6 +67,7 @@
         <gebo-ai-field id="defaultModel" label="set this as default text to speech model" help="If true this will be used as default text to speech model where text to speech model is not indicated">
           <p-checkbox formControlName="defaultModel" id="defaultModel" [binary]="true" [trueValue]="true" [falseValue]="false" gebo-ai-field-element></p-checkbox>
         </gebo-ai-field>
+        <gebo-ai-model-voice-check-component kind="speech" [code]="formGroup.controls['code'].value" [voiceCheck]="entity?.voiceCheck"></gebo-ai-model-voice-check-component>
       </div>
       <div class="col-6">
         <gebo-ai-field id="apiSecretCode" label="Hugging Face token (optional)" help="Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token." placeholder="No token">

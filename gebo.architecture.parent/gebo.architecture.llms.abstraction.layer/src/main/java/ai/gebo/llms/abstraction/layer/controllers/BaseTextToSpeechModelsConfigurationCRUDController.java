@@ -91,7 +91,6 @@ public class BaseTextToSpeechModelsConfigurationCRUDController<TextToSpeechModel
 		LOGGER.info("Begin text to speech model configuration insert");
 		try {
 			out = persistentObjectManager.insert(config);
-			handleDefaultModel(out);
 		} catch (Throwable e) {
 			LOGGER.error("Exception while inserting configuration ", e);
 			return OperationStatus.<TextToSpeechModelConfigType>of(e);
@@ -105,6 +104,15 @@ public class BaseTextToSpeechModelsConfigurationCRUDController<TextToSpeechModel
 			} catch (Throwable th) {
 				LOGGER.error("Cannot delete new text to speech model from mongo ", th);
 			}
+			return OperationStatus.<TextToSpeechModelConfigType>of(e);
+		}
+		try {
+			// what its test call found out about its voice; and only a model that passed it
+			// takes the default role from the others
+			out = persistentObjectManager.update(config);
+			handleDefaultModel(out);
+		} catch (Throwable e) {
+			LOGGER.error("Exception while saving the new text to speech model as tested ", e);
 			return OperationStatus.<TextToSpeechModelConfigType>of(e);
 		}
 		LOGGER.info("End text to speech model configuration insert successfully");

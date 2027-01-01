@@ -9,6 +9,7 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 import { GOpenAIChatModelChoice } from './gOpenAIChatModelChoice';
 
 export interface GOpenAIChatModelConfig { 
@@ -31,6 +32,7 @@ export interface GOpenAIChatModelConfig {
     thinking?: GOpenAIChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GOpenAIChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GOpenAIChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

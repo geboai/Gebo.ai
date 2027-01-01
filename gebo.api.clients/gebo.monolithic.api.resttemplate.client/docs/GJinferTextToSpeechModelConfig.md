@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **choosedModel** | [**GJinferTextToSpeechModelChoice**](GJinferTextToSpeechModelChoice.md) |  |  [optional]
 **baseUrl** | **String** |  |  [optional]
 **contextLength** | **Integer** |  |  [optional]
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  |  [optional]
 **companions** | **Map&lt;String, String&gt;** |  |  [optional]
 **speed** | **Double** |  |  [optional]
 **maxInputChars** | **Integer** |  |  [optional]

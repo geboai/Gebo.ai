@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GBaseTranscriptModelChoice from './GBaseTranscriptModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GBaseTranscriptModelConfig model module.
@@ -63,6 +64,8 @@ export default class GBaseTranscriptModelConfig {
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('contextLength'))
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -127,4 +130,9 @@ GBaseTranscriptModelConfig.prototype.baseUrl = undefined;
  * @member {Number} contextLength
  */
 GBaseTranscriptModelConfig.prototype.contextLength = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GBaseTranscriptModelConfig.prototype.voiceCheck = undefined;
 

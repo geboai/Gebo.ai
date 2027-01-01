@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GJinferTranscriptModelChoice } from './gJinferTranscriptModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GJinferTranscriptModelConfig { 
     code?: string;
@@ -24,5 +25,6 @@ export interface GJinferTranscriptModelConfig {
     choosedModel?: GJinferTranscriptModelChoice;
     baseUrl?: string;
     contextLength?: number;
+    voiceCheck?: GModelVoiceCheck;
     companions?: { [key: string]: string; };
 }

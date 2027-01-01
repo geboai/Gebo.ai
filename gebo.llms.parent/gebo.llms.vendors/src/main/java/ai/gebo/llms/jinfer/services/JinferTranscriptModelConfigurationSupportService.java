@@ -24,6 +24,7 @@ import com.qxotic.jinfer.spring.ai.JinferTranscriptionModel;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.llms.abstraction.layer.model.GTranscriptModelType;
 import ai.gebo.llms.abstraction.layer.services.GAbstractConfigurableTranscriptModel;
+import ai.gebo.llms.abstraction.layer.services.GModelVoiceTests;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSupportService;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
@@ -102,6 +103,12 @@ public class JinferTranscriptModelConfigurationSupportService implements
 				LOGGER.debug("jinfer " + name + " configured, up to " + pipelines.parallelism() + " requests at once");
 			}
 			return model;
+		}
+
+		/** WAV is decoded everywhere, what the browsers record only where ffmpeg is. */
+		@Override
+		public String getRecordingMimeType() {
+			return GModelVoiceTests.WAV;
 		}
 
 		/** The text of a recording in any format jinfer decodes on this node. */

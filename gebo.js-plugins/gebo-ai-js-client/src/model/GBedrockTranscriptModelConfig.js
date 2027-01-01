@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GBedrockTranscriptModelChoice from './GBedrockTranscriptModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GBedrockTranscriptModelConfig model module.
@@ -63,6 +64,8 @@ export default class GBedrockTranscriptModelConfig {
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('contextLength'))
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
       if (data.hasOwnProperty('languageCode'))
         obj.languageCode = ApiClient.convertToType(data['languageCode'], 'String');
       if (data.hasOwnProperty('sampleRateHertz'))
@@ -133,6 +136,11 @@ GBedrockTranscriptModelConfig.prototype.baseUrl = undefined;
  * @member {Number} contextLength
  */
 GBedrockTranscriptModelConfig.prototype.contextLength = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GBedrockTranscriptModelConfig.prototype.voiceCheck = undefined;
 
 /**
  * @member {String} languageCode

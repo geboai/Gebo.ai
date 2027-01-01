@@ -15,4 +15,5 @@ Name | Type | Description | Notes
 **choosedModel** | [**GJinferTranscriptModelChoice**](GJinferTranscriptModelChoice.md) |  | [optional] 
 **baseUrl** | **String** |  | [optional] 
 **contextLength** | **Number** |  | [optional] 
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  | [optional] 
 **companions** | **{String: String}** |  | [optional] 

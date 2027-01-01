@@ -101,7 +101,7 @@
           </div>
         </p-tabpanel>
         <p-tabpanel [value]="1">
-          <gebo-ai-standard-chat-model-settings-component [formGroup]="formGroup"></gebo-ai-standard-chat-model-settings-component>
+          <gebo-ai-standard-chat-model-settings-component [voiceCheck]="entity?.voiceCheck" [formGroup]="formGroup"></gebo-ai-standard-chat-model-settings-component>
           <div class="grid mt-2">
       <div class="col-6">
         <gebo-ai-field id="contextCapacity" label="Context capacity (tokens)" help="Each pipeline's context, in tokens: -1 for the model's maximum (empty: the context length above, else the smaller of 4096 and the model's maximum)">

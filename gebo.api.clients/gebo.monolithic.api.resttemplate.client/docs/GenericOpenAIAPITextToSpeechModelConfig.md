@@ -15,3 +15,4 @@ Name | Type | Description | Notes
 **choosedModel** | [**GenericOpenAIAPITextToSpeechModelChoice**](GenericOpenAIAPITextToSpeechModelChoice.md) |  |  [optional]
 **baseUrl** | **String** |  |  [optional]
 **contextLength** | **Integer** |  |  [optional]
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  |  [optional]

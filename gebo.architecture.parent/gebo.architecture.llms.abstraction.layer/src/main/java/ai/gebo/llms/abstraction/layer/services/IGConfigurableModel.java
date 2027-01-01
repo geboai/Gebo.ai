@@ -11,6 +11,7 @@ package ai.gebo.llms.abstraction.layer.services;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GModelType;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
 import ai.gebo.llms.abstraction.layer.model.GModelPricingConditions;
 
 /**
@@ -90,6 +91,14 @@ public interface IGConfigurableModel<ModelConfig extends GBaseModelConfig, Model
 	 * @throws LLMConfigException when the provider refuses the request
 	 */
 	public default void testCall() throws LLMConfigException {
+	}
+
+	/**
+	 * Tries the voice of this model: whether it hears a recording, or whether it speaks.
+	 * Never fails: what went wrong is in the result. Null for the models that do neither.
+	 */
+	public default GModelVoiceCheck checkVoice() {
+		return null;
 	}
 
 	/* Safetely gets the llm model code from this runtime object */

@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelVoiceCheck from './GModelVoiceCheck';
 import GOllamaChatModelChoice from './GOllamaChatModelChoice';
 
 /**
@@ -77,6 +78,8 @@ export default class GOllamaChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GOllamaChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GOllamaChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GOllamaChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GOllamaChatModelConfig.prototype.voiceCheck = undefined;
 

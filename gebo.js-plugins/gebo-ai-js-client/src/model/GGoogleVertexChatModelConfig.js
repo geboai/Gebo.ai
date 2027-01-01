@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GGoogleVertexChatModelChoice from './GGoogleVertexChatModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GGoogleVertexChatModelConfig model module.
@@ -77,6 +78,8 @@ export default class GGoogleVertexChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GGoogleVertexChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GGoogleVertexChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GGoogleVertexChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GGoogleVertexChatModelConfig.prototype.voiceCheck = undefined;
 

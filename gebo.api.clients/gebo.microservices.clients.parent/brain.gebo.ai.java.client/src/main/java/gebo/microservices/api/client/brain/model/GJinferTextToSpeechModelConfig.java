@@ -18,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import gebo.microservices.api.client.brain.model.GJinferTextToSpeechModelChoice;
+import gebo.microservices.api.client.brain.model.GModelVoiceCheck;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 import java.util.HashMap;
@@ -27,7 +28,7 @@ import java.util.Map;
  * GJinferTextToSpeechModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
 
 public class GJinferTextToSpeechModelConfig {
   @JsonProperty("code")
@@ -65,6 +66,9 @@ public class GJinferTextToSpeechModelConfig {
 
   @JsonProperty("contextLength")
   private Integer contextLength = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   @JsonProperty("companions")
   private Map<String, String> companions = null;
@@ -291,6 +295,24 @@ public class GJinferTextToSpeechModelConfig {
     this.contextLength = contextLength;
   }
 
+  public GJinferTextToSpeechModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
   public GJinferTextToSpeechModelConfig companions(Map<String, String> companions) {
     this.companions = companions;
     return this;
@@ -375,6 +397,7 @@ public class GJinferTextToSpeechModelConfig {
         Objects.equals(this.choosedModel, gjinferTextToSpeechModelConfig.choosedModel) &&
         Objects.equals(this.baseUrl, gjinferTextToSpeechModelConfig.baseUrl) &&
         Objects.equals(this.contextLength, gjinferTextToSpeechModelConfig.contextLength) &&
+        Objects.equals(this.voiceCheck, gjinferTextToSpeechModelConfig.voiceCheck) &&
         Objects.equals(this.companions, gjinferTextToSpeechModelConfig.companions) &&
         Objects.equals(this.speed, gjinferTextToSpeechModelConfig.speed) &&
         Objects.equals(this.maxInputChars, gjinferTextToSpeechModelConfig.maxInputChars);
@@ -382,7 +405,7 @@ public class GJinferTextToSpeechModelConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, companions, speed, maxInputChars);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, voiceCheck, companions, speed, maxInputChars);
   }
 
 
@@ -403,6 +426,7 @@ public class GJinferTextToSpeechModelConfig {
     sb.append("    choosedModel: ").append(toIndentedString(choosedModel)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    contextLength: ").append(toIndentedString(contextLength)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("    companions: ").append(toIndentedString(companions)).append("\n");
     sb.append("    speed: ").append(toIndentedString(speed)).append("\n");
     sb.append("    maxInputChars: ").append(toIndentedString(maxInputChars)).append("\n");

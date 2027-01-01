@@ -1,0 +1,43 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+
+@if (code) {
+  <div class="flex flex-wrap align-items-center gap-2">
+    <span [class]="color">
+      @switch (kind + ' ' + outcome) {
+        @case ('chat PASSED') { <span id="ChatHearsLabel" gebo-ai-text>Hears recordings</span> }
+        @case ('chat FAILED') { <span id="ChatDoesNotHearLabel" gebo-ai-text>Did not hear the test recording</span> }
+        @case ('chat NOT_CARRIED') { <span id="ChatNotCarriedLabel" gebo-ai-text>The connection to this provider carries no recordings to this model</span> }
+        @case ('chat NOT_CHECKED') { <span id="ChatNotCheckedLabel" gebo-ai-text>Whether it hears recordings is not checked</span> }
+        @case ('speech PASSED') { <span id="SpeaksLabel" gebo-ai-text>Speaks</span> }
+        @case ('speech FAILED') { <span id="DoesNotSpeakLabel" gebo-ai-text>Did not speak</span> }
+        @case ('speech NOT_CHECKED') { <span id="SpeechNotCheckedLabel" gebo-ai-text>Whether it speaks is not checked</span> }
+        @case ('transcript PASSED') { <span id="TranscriptHearsLabel" gebo-ai-text>Heard the test recording</span> }
+        @case ('transcript FAILED') { <span id="TranscriptMisheardLabel" gebo-ai-text>Did not hear the test recording well</span> }
+        @case ('transcript NOT_CHECKED') { <span id="TranscriptNotCheckedLabel" gebo-ai-text>Whether it hears recordings is not checked</span> }
+      }
+    </span>
+    @if (voiceCheck?.checkedAt) {
+      <small class="text-muted-color">{{ voiceCheck?.checkedAt | date: 'short' }}</small>
+    }
+    <p-button id="CheckAgainBtn" gebo-ai-label label="Check again" title="Try now what the model does with a short recording or sentence" icon="pi pi-refresh"
+      size="small" [text]="true" [loading]="checking" (onClick)="checkAgain()"></p-button>
+  </div>
+  @if (outcome !== 'PASSED' && voiceCheck?.answer) {
+    <small class="text-muted-color block"><span id="ModelAnsweredLabel" gebo-ai-text>It answered:</span> {{ voiceCheck?.answer }}</small>
+  }
+  @if (outcome !== 'PASSED' && voiceCheck?.reason) {
+    <small class="text-muted-color block"><span id="ProviderSaidLabel" gebo-ai-text>What happened:</span> {{ voiceCheck?.reason }}</small>
+  }
+  @if (failure) {
+    <small class="text-red-600 block"><span id="CheckNotMadeLabel" gebo-ai-text>The check could not be made:</span> {{ failure }}</small>
+  }
+}

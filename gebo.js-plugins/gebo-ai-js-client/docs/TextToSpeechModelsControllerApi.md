@@ -4,8 +4,49 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**checkTextToSpeechModelVoice**](TextToSpeechModelsControllerApi.md#checkTextToSpeechModelVoice) | **POST** /api/admin/TextToSpeechModelsController/checkTextToSpeechModelVoice | Tries again whether a configured text to speech model speaks
 [**getRuntimeConfiguredTextToSpeechModels**](TextToSpeechModelsControllerApi.md#getRuntimeConfiguredTextToSpeechModels) | **GET** /api/admin/TextToSpeechModelsController/getRuntimeConfiguredTextToSpeechModels | 
 [**getTextToSpeechModelTypes**](TextToSpeechModelsControllerApi.md#getTextToSpeechModelTypes) | **GET** /api/admin/TextToSpeechModelsController/getTextToSpeechModelTypes | 
+
+<a name="checkTextToSpeechModelVoice"></a>
+# **checkTextToSpeechModelVoice**
+> OperationStatusGModelVoiceCheck checkTextToSpeechModelVoice(code)
+
+Tries again whether a configured text to speech model speaks
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.TextToSpeechModelsControllerApi();
+let code = "code_example"; // String | 
+
+apiInstance.checkTextToSpeechModelVoice(code).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **code** | **String**|  | 
+
+### Return type
+
+[**OperationStatusGModelVoiceCheck**](OperationStatusGModelVoiceCheck.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="getRuntimeConfiguredTextToSpeechModels"></a>
 # **getRuntimeConfiguredTextToSpeechModels**

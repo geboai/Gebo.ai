@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **functionsTreeList** | [**[ToolCategoriesTree]**](ToolCategoriesTree.md) |  | [optional] 
 **inputModalities** | **[String]** |  | [optional] 
 **inputMimeTypes** | **[String]** |  | [optional] 
+**recordingMimeType** | **String** |  | [optional] 
 
 <a name="[InputModalitiesEnum]"></a>
 ## Enum: [InputModalitiesEnum]

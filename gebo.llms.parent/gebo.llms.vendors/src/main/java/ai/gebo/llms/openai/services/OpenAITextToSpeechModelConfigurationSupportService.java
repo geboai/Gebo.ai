@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.ai.audio.tts.TextToSpeechModel;
 import org.springframework.ai.openai.OpenAiAudioSpeechModel;
 import org.springframework.ai.openai.OpenAiAudioSpeechOptions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,7 +73,7 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 	 * configurable model.
 	 */
 	class OpenAIConfigurableTextToSpeechModel
-			extends GAbstractConfigurableTextToSpeechModel<GOpenAITextToSpeechModelConfig, OpenAiAudioSpeechModel> {
+			extends GAbstractConfigurableTextToSpeechModel<GOpenAITextToSpeechModelConfig, TextToSpeechModel> {
 
 		/**
 		 * Converts text to speech and returns the audio as an InputStream.
@@ -93,11 +94,11 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 		 * 
 		 * @param config The configuration for the model
 		 * @param type   The type of text-to-speech model
-		 * @return Configured OpenAiAudioSpeechModel
+		 * @return Configured speech model
 		 * @throws LLMConfigException If the configuration fails
 		 */
 		@Override
-		protected OpenAiAudioSpeechModel configureModel(GOpenAITextToSpeechModelConfig config,
+		protected TextToSpeechModel configureModel(GOpenAITextToSpeechModelConfig config,
 				GTextToSpeechModelType type) throws LLMConfigException {
 			ApiKeyInfo apiKey;
 
@@ -105,6 +106,10 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 
 			String modelName = config.getChoosedModel() != null && config.getChoosedModel().getCode() != null
 					&& !config.getChoosedModel().getCode().isBlank() ? config.getChoosedModel().getCode() : "tts-1";
+			if (OpenAiAudioChat.isAudioChatModel(modelName)) {
+				return OpenAiAudioChat.speech(apiKey.getApiKey(), modelName,
+						serviceClientsProviderFactory.get(type.getCode()));
+			}
 			OpenAiAudioSpeechOptions speechOptions = OpenAiAudioSpeechOptions.builder().apiKey(apiKey.getApiKey()).model(modelName)
 					.voice(OpenAiAudioSpeechOptions.Voice.ALLOY)
 					.responseFormat(OpenAiAudioSpeechOptions.AudioResponseFormat.MP3).speed(1.0)
@@ -177,13 +182,14 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 	/**
 	 * The OpenAI models listing carries no capability metadata, so the text to speech
 	 * models are recognised by the identifiers OpenAI publishes for them (tts-1,
-	 * tts-1-hd, gpt-4o-mini-tts, ...).
+	 * tts-1-hd, gpt-4o-mini-tts, ...); the audio models (gpt-audio-1.5, ...) speak too, see
+	 * {@link OpenAiAudioChat}.
 	 */
 	private static boolean isTextToSpeechModel(String modelId) {
 		if (modelId == null) {
 			return false;
 		}
-		return modelId.toLowerCase().contains("tts");
+		return modelId.toLowerCase().contains("tts") || OpenAiAudioChat.isAudioChatModel(modelId);
 	}
 
 	/**

@@ -23,6 +23,9 @@ import ai.gebo.architecture.patterns.GAbstractRuntimeConfigurationDao;
 import ai.gebo.architecture.patterns.IGDynamicConfigurationSource;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GModelType;
+import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.llms.abstraction.layer.model.IGVoiceCheckedConfig;
+import ai.gebo.llms.abstraction.layer.services.GModelVoiceTests;
 import ai.gebo.llms.abstraction.layer.model.GProviderDeal;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableModel;
 import ai.gebo.llms.abstraction.layer.services.IGProviderDealPricedModel;
@@ -167,11 +170,16 @@ public abstract class GAbstractClusteredModelRuntimeConfigurationDao<IFacetype e
 	 */
 	@Override
 	public void addRuntimeByConfigClustered(ModelConfig config) throws LLMConfigException {
+		// what the voice of a new model does is found out, never told by who adds it
+		if (config instanceof IGVoiceCheckedConfig voice) {
+			voice.setVoiceCheck(null);
+		}
 		addRuntimeByConfig(config);
 		IFacetype added = findByCode(config.getCode());
 		if (added != null) {
 			try {
 				added.testCall();
+				voiceChecked(config, true);
 			} catch (LLMConfigException | RuntimeException e) {
 				if (LOGGER_TEST_CALLS.isDebugEnabled()) {
 					LOGGER_TEST_CALLS.debug("Model code=" + config.getCode() + " failed its test call, it is removed");
@@ -203,9 +211,19 @@ public abstract class GAbstractClusteredModelRuntimeConfigurationDao<IFacetype e
 		IFacetype handler = findByCode(config.getCode());
 		if (handler != null) {
 			final ModelConfig previous = (ModelConfig) handler.getConfig();
+			if (config instanceof IGVoiceCheckedConfig voice) {
+				// what was found out stands while the model and its address stay the same
+				final GModelVoiceCheck known = previous instanceof IGVoiceCheckedConfig before
+						&& GModelVoiceTests.standsFor(before.getVoiceCheck(), config) ? before.getVoiceCheck() : null;
+				voice.setVoiceCheck(known);
+			}
+			final boolean known = config instanceof IGVoiceCheckedConfig voice && voice.getVoiceCheck() != null;
 			handler.reconfigure(config);
 			try {
 				handler.testCall();
+				if (!known) {
+					voiceChecked(config, false);
+				}
 			} catch (LLMConfigException | RuntimeException e) {
 				if (LOGGER_TEST_CALLS.isDebugEnabled()) {
 					LOGGER_TEST_CALLS.debug("Model code=" + config.getCode()
@@ -226,6 +244,36 @@ public abstract class GAbstractClusteredModelRuntimeConfigurationDao<IFacetype e
 		if (clusterSynchronizer != null) {
 			clusterSynchronizer.broadcastUpdate(getClusterCategory(), config);
 		}
+	}
+
+	/**
+	 * Called when the voice of a model being set was just tried, before its configuration
+	 * goes anywhere.
+	 *
+	 * @param added whether the model is a new one
+	 */
+	protected void voiceChecked(ModelConfig config, boolean added) {
+	}
+
+	/**
+	 * Tries the voice of a running model again, as an administrator asks: the model stays
+	 * as it is whatever comes out, and the other instances get the result.
+	 *
+	 * @return the configuration with the result, for the caller to store; null when no
+	 *         such model is running
+	 */
+	@SuppressWarnings("unchecked")
+	public ModelConfig checkVoiceByCodeClustered(String code) {
+		final IFacetype handler = findByCode(code);
+		if (handler == null || !(handler.getConfig() instanceof IGVoiceCheckedConfig voice)) {
+			return null;
+		}
+		voice.setVoiceCheck(handler.checkVoice());
+		final ModelConfig config = (ModelConfig) handler.getConfig();
+		if (clusterSynchronizer != null) {
+			clusterSynchronizer.broadcastUpdate(getClusterCategory(), config);
+		}
+		return config;
 	}
 
 	/**

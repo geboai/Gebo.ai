@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **thinking** | [**ThinkingEnum**](#ThinkingEnum) |  |  [optional]
 **maxGeneratedTokens** | **Integer** |  |  [optional]
 **inputModalities** | [**List&lt;InputModalitiesEnum&gt;**](#List&lt;InputModalitiesEnum&gt;) |  |  [optional]
+**voiceCheck** | [**GModelVoiceCheck**](GModelVoiceCheck.md) |  |  [optional]
 
 <a name="List<ForUsesEnum>"></a>
 ## Enum: List&lt;ForUsesEnum&gt;

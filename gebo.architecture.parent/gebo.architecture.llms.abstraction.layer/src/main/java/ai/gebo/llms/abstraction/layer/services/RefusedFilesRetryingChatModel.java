@@ -204,7 +204,7 @@ public final class RefusedFilesRetryingChatModel implements ChatModel {
 	 * what its {@code statusCode()} or {@code code()} gives, or what the text of Spring
 	 * AI's error for a refused request ("400 - ...") begins with.
 	 */
-	private static Integer statusOf(Throwable t) {
+	static Integer statusOf(Throwable t) {
 		for (String accessor : STATUS_ACCESSORS) {
 			try {
 				final java.lang.reflect.Method method = t.getClass().getMethod(accessor);

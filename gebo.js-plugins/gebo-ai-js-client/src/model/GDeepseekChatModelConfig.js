@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GDeepseekChatModelChoice from './GDeepseekChatModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GDeepseekChatModelConfig model module.
@@ -77,6 +78,8 @@ export default class GDeepseekChatModelConfig {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('inputModalities'))
         obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
     }
     return obj;
   }
@@ -308,4 +311,9 @@ GDeepseekChatModelConfig.InputModalitiesEnum = {
  * @member {Array.<module:model/GDeepseekChatModelConfig.InputModalitiesEnum>} inputModalities
  */
 GDeepseekChatModelConfig.prototype.inputModalities = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GDeepseekChatModelConfig.prototype.voiceCheck = undefined;
 

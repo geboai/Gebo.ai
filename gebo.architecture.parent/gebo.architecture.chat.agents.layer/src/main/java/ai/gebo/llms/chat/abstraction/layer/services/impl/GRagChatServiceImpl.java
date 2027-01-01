@@ -251,6 +251,9 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 						pipelineToolsTree(pipelineCode), model.getInputModalities(),
 						// the files a request may carry to it: of the kinds the installation sends
 						ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.delivered(model.getEffectiveInputMimeTypes()));
+				if (supportsTranscript) {
+					cap.recordingMimeType = transcriptModelsDao.defaultHandler().getRecordingMimeType();
+				}
 				return cap;
 			}
 		}

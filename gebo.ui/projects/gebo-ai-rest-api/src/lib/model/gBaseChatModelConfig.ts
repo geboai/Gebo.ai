@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GBaseChatModelChoice } from './gBaseChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GBaseChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GBaseChatModelConfig {
     thinking?: GBaseChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GBaseChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GBaseChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

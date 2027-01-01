@@ -15,6 +15,7 @@ package ai.gebo.monolithic.api.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.monolithic.api.client.model.GJinferTranscriptModelChoice;
+import ai.gebo.monolithic.api.client.model.GModelVoiceCheck;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -27,7 +28,7 @@ import java.util.Map;
  * GJinferTranscriptModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:09:06.073649109+01:00[Europe/Rome]")
 
 public class GJinferTranscriptModelConfig {
   @JsonProperty("code")
@@ -65,6 +66,9 @@ public class GJinferTranscriptModelConfig {
 
   @JsonProperty("contextLength")
   private Integer contextLength = null;
+
+  @JsonProperty("voiceCheck")
+  private GModelVoiceCheck voiceCheck = null;
 
   @JsonProperty("companions")
   private Map<String, String> companions = null;
@@ -285,6 +289,24 @@ public class GJinferTranscriptModelConfig {
     this.contextLength = contextLength;
   }
 
+  public GJinferTranscriptModelConfig voiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+    return this;
+  }
+
+   /**
+   * Get voiceCheck
+   * @return voiceCheck
+  **/
+  @Schema(description = "")
+  public GModelVoiceCheck getVoiceCheck() {
+    return voiceCheck;
+  }
+
+  public void setVoiceCheck(GModelVoiceCheck voiceCheck) {
+    this.voiceCheck = voiceCheck;
+  }
+
   public GJinferTranscriptModelConfig companions(Map<String, String> companions) {
     this.companions = companions;
     return this;
@@ -333,12 +355,13 @@ public class GJinferTranscriptModelConfig {
         Objects.equals(this.choosedModel, gjinferTranscriptModelConfig.choosedModel) &&
         Objects.equals(this.baseUrl, gjinferTranscriptModelConfig.baseUrl) &&
         Objects.equals(this.contextLength, gjinferTranscriptModelConfig.contextLength) &&
+        Objects.equals(this.voiceCheck, gjinferTranscriptModelConfig.voiceCheck) &&
         Objects.equals(this.companions, gjinferTranscriptModelConfig.companions);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, companions);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, voiceCheck, companions);
   }
 
 
@@ -359,6 +382,7 @@ public class GJinferTranscriptModelConfig {
     sb.append("    choosedModel: ").append(toIndentedString(choosedModel)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    contextLength: ").append(toIndentedString(contextLength)).append("\n");
+    sb.append("    voiceCheck: ").append(toIndentedString(voiceCheck)).append("\n");
     sb.append("    companions: ").append(toIndentedString(companions)).append("\n");
     sb.append("}");
     return sb.toString();

@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GMistralChatModelChoice } from './gMistralChatModelChoice';
+import { GModelVoiceCheck } from './gModelVoiceCheck';
 
 export interface GMistralChatModelConfig { 
     code?: string;
@@ -31,6 +32,7 @@ export interface GMistralChatModelConfig {
     thinking?: GMistralChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
     inputModalities?: Array<GMistralChatModelConfig.InputModalitiesEnum>;
+    voiceCheck?: GModelVoiceCheck;
 }
 export namespace GMistralChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';

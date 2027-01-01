@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GJinferTextToSpeechModelChoice from './GJinferTextToSpeechModelChoice';
+import GModelVoiceCheck from './GModelVoiceCheck';
 
 /**
  * The GJinferTextToSpeechModelConfig model module.
@@ -63,6 +64,8 @@ export default class GJinferTextToSpeechModelConfig {
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('contextLength'))
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
+      if (data.hasOwnProperty('voiceCheck'))
+        obj.voiceCheck = GModelVoiceCheck.constructFromObject(data['voiceCheck']);
       if (data.hasOwnProperty('companions'))
         obj.companions = ApiClient.convertToType(data['companions'], {'String': 'String'});
       if (data.hasOwnProperty('speed'))
@@ -133,6 +136,11 @@ GJinferTextToSpeechModelConfig.prototype.baseUrl = undefined;
  * @member {Number} contextLength
  */
 GJinferTextToSpeechModelConfig.prototype.contextLength = undefined;
+
+/**
+ * @member {module:model/GModelVoiceCheck} voiceCheck
+ */
+GJinferTextToSpeechModelConfig.prototype.voiceCheck = undefined;
 
 /**
  * @member {Object.<String, String>} companions

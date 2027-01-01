@@ -15,6 +15,7 @@
 import ApiClient from "../ApiClient";
 import ConfigurationEntryGBaseTextToSpeachModelConfig from '../model/ConfigurationEntryGBaseTextToSpeachModelConfig';
 import GTextToSpeechModelType from '../model/GTextToSpeechModelType';
+import OperationStatusGModelVoiceCheck from '../model/OperationStatusGModelVoiceCheck';
 
 /**
 * TextToSpeechModelsController service.
@@ -35,6 +36,57 @@ export default class TextToSpeechModelsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * Tries again whether a configured text to speech model speaks
+     * @param {String} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGModelVoiceCheck} and HTTP response
+     */
+    checkTextToSpeechModelVoiceWithHttpInfo(code) {
+      
+      let postBody = null;
+      // verify the required parameter 'code' is set
+      if (code === undefined || code === null) {
+        throw new Error("Missing the required parameter 'code' when calling checkTextToSpeechModelVoice");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'code': code
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusGModelVoiceCheck;
+
+      return this.apiClient.callApi(
+        '/api/admin/TextToSpeechModelsController/checkTextToSpeechModelVoice', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * Tries again whether a configured text to speech model speaks
+     * @param {<&vendorExtensions.x-jsdoc-type>} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGModelVoiceCheck}
+     */
+    checkTextToSpeechModelVoice(code) {
+      return this.checkTextToSpeechModelVoiceWithHttpInfo(code)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**

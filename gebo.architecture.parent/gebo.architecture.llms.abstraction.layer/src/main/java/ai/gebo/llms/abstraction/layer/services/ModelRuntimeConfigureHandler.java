@@ -61,10 +61,13 @@ public class ModelRuntimeConfigureHandler {
 
 	private <ModelType extends GBaseModelConfig> OperationStatus<ModelType> configureInserted(ModelType model)
 			throws GeboPersistenceException, LLMConfigException {
+		final boolean askedAsDefault = Boolean.TRUE.equals(model.getDefaultModel());
 		if (model instanceof GBaseChatModelConfig chatModel) {
 			IGChatModelRuntimeConfigurationDao dao = runtimeBinder
 					.getImplementationOf(IGChatModelRuntimeConfigurationDao.class);
 			dao.addRuntimeByConfigClustered(chatModel);
+			// what its test call found out about its voice
+			persistentManager.update(chatModel);
 			handleDefaultModel(GBaseChatModelConfig.class, chatModel, dao);
 		}
 		if (model instanceof GBaseEmbeddingModelConfig embeddingModel) {
@@ -89,13 +92,18 @@ public class ModelRuntimeConfigureHandler {
 			IGTextToSpeechModelRuntimeConfigurationDao dao = runtimeBinder
 					.getImplementationOf(IGTextToSpeechModelRuntimeConfigurationDao.class);
 			dao.addRuntimeByConfigClustered(ttsConfig);
+			// what its test call found out about its voice
+			persistentManager.update(ttsConfig);
 			handleDefaultModel(GBaseTextToSpeachModelConfig.class, ttsConfig, dao);
 		}
 		if (model instanceof GBaseTranscriptModelConfig transcriptConfig) {
 			IGTranscriptModelRuntimeConfigurationDao dao = runtimeBinder
 					.getImplementationOf(IGTranscriptModelRuntimeConfigurationDao.class);
 			dao.addRuntimeByConfigClustered(transcriptConfig);
+			// what its test call found out about its voice
+			persistentManager.update(transcriptConfig);
 			handleDefaultModel(GBaseTranscriptModelConfig.class, transcriptConfig, dao);
+			return GModelVoiceTests.saved(model, askedAsDefault);
 		}
 		if (model instanceof GBaseImageModelConfig imageConfig) {
 			IGImageModelRuntimeConfigurationDao dao = runtimeBinder

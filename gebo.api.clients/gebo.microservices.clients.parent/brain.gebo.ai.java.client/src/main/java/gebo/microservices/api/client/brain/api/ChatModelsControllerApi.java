@@ -10,6 +10,7 @@ import gebo.microservices.api.client.brain.model.GChatModelRolesSupport;
 import gebo.microservices.api.client.brain.model.GChatModelRolesSupportRequest;
 import gebo.microservices.api.client.brain.model.GChatModelType;
 import gebo.microservices.api.client.brain.model.GModelCarriedMediaTypes;
+import gebo.microservices.api.client.brain.model.OperationStatusGModelVoiceCheck;
 import gebo.microservices.api.client.brain.model.OperationStatusListChatModelInputs;
 
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
 
 public class ChatModelsControllerApi {
     private ApiClient apiClient;
@@ -86,6 +87,51 @@ public class ChatModelsControllerApi {
         String[] authNames = new String[] {  };
 
         ParameterizedTypeReference<OperationStatusListChatModelInputs> returnType = new ParameterizedTypeReference<OperationStatusListChatModelInputs>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * Tries again whether a configured chat model hears a recording
+     * 
+     * <p><b>200</b> - OK
+     * @param code  (required)
+     * @return OperationStatusGModelVoiceCheck
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public OperationStatusGModelVoiceCheck checkChatModelHearing(String code) throws RestClientException {
+        return checkChatModelHearingWithHttpInfo(code).getBody();
+    }
+
+    /**
+     * Tries again whether a configured chat model hears a recording
+     * 
+     * <p><b>200</b> - OK
+     * @param code  (required)
+     * @return ResponseEntity&lt;OperationStatusGModelVoiceCheck&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<OperationStatusGModelVoiceCheck> checkChatModelHearingWithHttpInfo(String code) throws RestClientException {
+        Object postBody = null;
+        // verify the required parameter 'code' is set
+        if (code == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'code' when calling checkChatModelHearing");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/ChatModelsController/checkChatModelHearing").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "code", code));
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = {  };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<OperationStatusGModelVoiceCheck> returnType = new ParameterizedTypeReference<OperationStatusGModelVoiceCheck>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
