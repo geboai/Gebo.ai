@@ -60,6 +60,8 @@ public class OssConfigurationArchitectConfigurationTest {
 
 		assertEquals(OssConfigurationArchitectPipeline.OSS_CONFIGURATION_ARCHITECT_PIPELINE,
 				pipeline.getPipelineId());
+		assertEquals("AI Implementation Consultant", pipeline.getTitle());
+		assertFalse(pipeline.getSubtitle().isBlank(), "what the administrator is to tell it");
 		assertEquals(1, networks.size());
 		final GAgentsNetwork network = networks.get(0);
 		assertEquals(pipeline.getAgentsNetworkCode(), network.getCode());

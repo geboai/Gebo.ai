@@ -42,6 +42,15 @@ public interface IConfigurationMonsterPipeline extends IPipelineUserMenuProvider
 	/** What the administrator chooses it by. */
 	String getTitle();
 
+	/**
+	 * What the administrator is told under the title: what to tell the assistant and what
+	 * it does with it; null for nothing. The user interface translates the title and the
+	 * subtitle by the code of the pipeline, and shows these texts where it has none.
+	 */
+	default String getSubtitle() {
+		return null;
+	}
+
 	/** The code of the network of agents every request of the pipeline is handed to. */
 	String getAgentsNetworkCode();
 

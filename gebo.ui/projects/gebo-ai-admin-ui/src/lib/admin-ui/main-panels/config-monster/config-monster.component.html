@@ -33,7 +33,10 @@
     @if (pipelineId()) {
       <!-- routed to one assistant: its description, a new conversation with it, its conversations -->
       @if (routedPipeline(); as routed) {
-        <p class="gebo-ai-config-monster__assistant mt-0">{{routed.title}}</p>
+        <p class="gebo-ai-config-monster__assistant mt-0">{{service.title(routed)}}</p>
+        @if (service.subtitle(routed); as subtitle) {
+          <p class="gebo-ai-config-monster__assistant-subtitle">{{subtitle}}</p>
+        }
         <p-button id="ConfigMonsterNewChat" gebo-ai-label label="New conversation" icon="pi pi-plus" [text]="true"
           [disabled]="service.opening()" [attr.data-pipeline]="routed.pipelineId" (onClick)="startChat(routed)"></p-button>
       } @else if (service.pipelines()?.length) {
@@ -45,7 +48,7 @@
       <ul class="gebo-ai-config-monster__list">
         @for (pipeline of service.pipelines(); track pipeline.pipelineId) {
           <li>
-            <p-button [label]="pipeline.title" icon="pi pi-pen-to-square" [text]="true" [disabled]="service.opening()"
+            <p-button [label]="service.title(pipeline)" icon="pi pi-pen-to-square" [text]="true" [disabled]="service.opening()"
               [attr.data-pipeline]="pipeline.pipelineId" (onClick)="startChat(pipeline)"></p-button>
           </li>
         }

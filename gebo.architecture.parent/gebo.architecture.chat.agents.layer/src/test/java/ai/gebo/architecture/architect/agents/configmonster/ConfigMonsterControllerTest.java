@@ -29,7 +29,7 @@ import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 /** The config monster pipelines are offered once the chat model they run on is configured. */
 class ConfigMonsterControllerTest {
 
-	record Declared(String getPipelineId, String getTitle, String getAgentsNetworkCode)
+	record Declared(String getPipelineId, String getTitle, String getSubtitle, String getAgentsNetworkCode)
 			implements IConfigurationMonsterPipeline {
 	}
 
@@ -40,7 +40,7 @@ class ConfigMonsterControllerTest {
 
 	private void declared() {
 		when(pipelines.getPipelines())
-				.thenReturn(List.of(new Declared("models", "Set up the models", "MODELS_NETWORK")));
+				.thenReturn(List.of(new Declared("models", "Set up the models", "Say what you need.", "MODELS_NETWORK")));
 	}
 
 	@Test
@@ -54,6 +54,7 @@ class ConfigMonsterControllerTest {
 		assertEquals(1, offered.size());
 		assertEquals("models", offered.get(0).getPipelineId());
 		assertEquals("Set up the models", offered.get(0).getTitle());
+		assertEquals("Say what you need.", offered.get(0).getSubtitle());
 	}
 
 	@Test

@@ -18,6 +18,11 @@
     font-weight: 600;
   }
 
+  &__assistant-subtitle {
+    margin-top: 0;
+    color: var(--gebo-text-muted, #4b5563);
+  }
+
   &__subtitle {
     margin-top: var(--gebo-space-4, 1rem);
     font-size: 1rem;

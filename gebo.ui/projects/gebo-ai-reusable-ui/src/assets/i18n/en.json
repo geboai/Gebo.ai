@@ -5067,6 +5067,10 @@
         "label": "Config Monster",
         "help": "No configuration assistant is available in this installation"
       },
+      "configMonsterPipeline_oss-configuration-architect": {
+        "label": "AI Implementation Consultant",
+        "subtitle": "Describe your company, its business and the processes you run: the assistant will guide you through configuring the system, all its integrations and its security."
+      },
       "setupMenuItem": {
         "label": "Setup",
         "help": "Setup is incomplete, please consider press here and manage it"

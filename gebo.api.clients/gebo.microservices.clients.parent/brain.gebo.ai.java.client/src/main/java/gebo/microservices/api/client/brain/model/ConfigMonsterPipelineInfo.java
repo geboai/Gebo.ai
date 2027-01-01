@@ -31,6 +31,9 @@ public class ConfigMonsterPipelineInfo {
   @JsonProperty("title")
   private String title = null;
 
+  @JsonProperty("subtitle")
+  private String subtitle = null;
+
   public ConfigMonsterPipelineInfo pipelineId(String pipelineId) {
     this.pipelineId = pipelineId;
     return this;
@@ -67,6 +70,24 @@ public class ConfigMonsterPipelineInfo {
     this.title = title;
   }
 
+  public ConfigMonsterPipelineInfo subtitle(String subtitle) {
+    this.subtitle = subtitle;
+    return this;
+  }
+
+   /**
+   * Get subtitle
+   * @return subtitle
+  **/
+  @Schema(description = "")
+  public String getSubtitle() {
+    return subtitle;
+  }
+
+  public void setSubtitle(String subtitle) {
+    this.subtitle = subtitle;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -78,12 +99,13 @@ public class ConfigMonsterPipelineInfo {
     }
     ConfigMonsterPipelineInfo configMonsterPipelineInfo = (ConfigMonsterPipelineInfo) o;
     return Objects.equals(this.pipelineId, configMonsterPipelineInfo.pipelineId) &&
-        Objects.equals(this.title, configMonsterPipelineInfo.title);
+        Objects.equals(this.title, configMonsterPipelineInfo.title) &&
+        Objects.equals(this.subtitle, configMonsterPipelineInfo.subtitle);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(pipelineId, title);
+    return Objects.hash(pipelineId, title, subtitle);
   }
 
 
@@ -94,6 +116,7 @@ public class ConfigMonsterPipelineInfo {
     
     sb.append("    pipelineId: ").append(toIndentedString(pipelineId)).append("\n");
     sb.append("    title: ").append(toIndentedString(title)).append("\n");
+    sb.append("    subtitle: ").append(toIndentedString(subtitle)).append("\n");
     sb.append("}");
     return sb.toString();
   }

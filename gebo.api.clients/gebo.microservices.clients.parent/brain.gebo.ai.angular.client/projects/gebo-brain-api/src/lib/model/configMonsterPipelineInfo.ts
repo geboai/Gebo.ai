@@ -13,4 +13,5 @@
 export interface ConfigMonsterPipelineInfo { 
     pipelineId: string;
     title: string;
+    subtitle?: string;
 }

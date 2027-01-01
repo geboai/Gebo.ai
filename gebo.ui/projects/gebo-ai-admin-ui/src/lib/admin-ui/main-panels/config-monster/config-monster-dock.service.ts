@@ -9,8 +9,9 @@
 
 import { computed, effect, inject, Injectable, InjectionToken, signal } from "@angular/core";
 import { ConfigMonsterControllerService, ConfigMonsterPipelineInfo, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
-import { GeboAIDesktopDockService } from "@gebo.ai/reusable-ui";
+import { findMatchingTranlations, GeboAIDesktopDockService, GeboAITranslationService, UIExistingText } from "@gebo.ai/reusable-ui";
 import { finalize } from "rxjs";
+import { GEBO_AI_CONFIG_MONSTER_TEXTS_ENTITY, GEBO_AI_CONFIG_MONSTER_TEXTS_MODULE, geboAIConfigMonsterPipelineMenuItemId } from "./config-monster-menu";
 
 /** How the dock of the config monster shows where it is at hand. */
 export type GeboAIConfigMonsterDockMode = "iconified" | "open" | "maximized";
@@ -53,6 +54,7 @@ const FORMER_DEFAULT_WIDTH = 480;
 export class GeboAIConfigMonsterDockService {
     private readonly service = inject(ConfigMonsterControllerService);
     private readonly dock = inject(GeboAIDesktopDockService);
+    private readonly translations = inject(GeboAITranslationService);
 
     /** The assistants to choose from; undefined until they are read. */
     readonly pipelines = signal<ConfigMonsterPipelineInfo[] | undefined>(undefined);
@@ -86,6 +88,9 @@ export class GeboAIConfigMonsterDockService {
     /** The conversations with a control of their own, the assistant of each. */
     readonly heldChats = computed(() => Object.entries(this.currentChats()).map(([pipelineId, chat]) => ({ pipelineId, chat })));
 
+    /** The texts of the assistants in the language of the interface, by their text key; the ones not translated are not here. */
+    private readonly translated = signal<{ [key: string]: string }>({});
+
     private started = false;
     private reading = false;
     private remembered: Remembered = {};
@@ -95,6 +100,21 @@ export class GeboAIConfigMonsterDockService {
         effect(() => {
             const shown = this.atHand() && !!this.pipelines()?.length;
             this.dock.mode.set(shown ? this.mode() : "hidden");
+        });
+        // the titles and the subtitles in the language of the interface, again at each change of it
+        effect(onCleanup => {
+            const texts = (this.pipelines() ?? []).flatMap(pipeline => this.textsOf(pipeline));
+            if (!texts.length) {
+                this.translated.set({});
+                return;
+            }
+            const subscription = this.translations.translateOnActualLanguage(texts).subscribe(resources => {
+                const found = resources ? findMatchingTranlations(texts, resources) ?? [] : [];
+                console.debug("[config-monster] " + found.length + " of " + texts.length + " texts of the assistants translated");
+                this.translated.set(Object.fromEntries(found.filter(x => !!x.translation)
+                    .map(x => [this.textKey(x.componentId!, x.fieldId), x.translation!])));
+            });
+            onCleanup(() => subscription.unsubscribe());
         });
     }
 
@@ -236,7 +256,32 @@ export class GeboAIConfigMonsterDockService {
 
     /** The title of the assistant a conversation is held with; undefined when it is no longer there. */
     titleOf(chat: GUserChatInfo): string | undefined {
-        return this.pipelines()?.find(x => x.pipelineId === chat.pipelineCode)?.title;
+        return this.title(this.pipelines()?.find(x => x.pipelineId === chat.pipelineCode));
+    }
+
+    /** The title of the assistant in the language of the interface, else as the backend gives it. */
+    title(pipeline: ConfigMonsterPipelineInfo | undefined): string | undefined {
+        return pipeline ? this.translated()[this.textKey(geboAIConfigMonsterPipelineMenuItemId(pipeline.pipelineId), "label")] ?? pipeline.title : undefined;
+    }
+
+    /** The subtitle of the assistant in the language of the interface, else as the backend gives it; undefined when it has none. */
+    subtitle(pipeline: ConfigMonsterPipelineInfo | undefined): string | undefined {
+        return pipeline ? this.translated()[this.textKey(geboAIConfigMonsterPipelineMenuItemId(pipeline.pipelineId), "subtitle")]
+            ?? pipeline.subtitle : undefined;
+    }
+
+    private textKey(componentId: string, fieldId: string): string {
+        return componentId + "/" + fieldId;
+    }
+
+    /** The texts of an assistant as they are written, with the ids they are translated by: those of its menu entry. */
+    private textsOf(pipeline: ConfigMonsterPipelineInfo): UIExistingText[] {
+        const text = (fieldId: string, written: string): UIExistingText => ({
+            moduleId: GEBO_AI_CONFIG_MONSTER_TEXTS_MODULE, entityId: GEBO_AI_CONFIG_MONSTER_TEXTS_ENTITY,
+            componentId: geboAIConfigMonsterPipelineMenuItemId(pipeline.pipelineId), fieldId, key: fieldId, text: written
+        });
+        const title = text("label", pipeline.title);
+        return pipeline.subtitle ? [title, text("subtitle", pipeline.subtitle)] : [title];
     }
 
     private show(pipelineId: string, chat: GUserChatInfo): void {

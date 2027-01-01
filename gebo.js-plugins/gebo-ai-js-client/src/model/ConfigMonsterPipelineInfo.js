@@ -46,6 +46,8 @@ export default class ConfigMonsterPipelineInfo {
         obj.pipelineId = ApiClient.convertToType(data['pipelineId'], 'String');
       if (data.hasOwnProperty('title'))
         obj.title = ApiClient.convertToType(data['title'], 'String');
+      if (data.hasOwnProperty('subtitle'))
+        obj.subtitle = ApiClient.convertToType(data['subtitle'], 'String');
     }
     return obj;
   }
@@ -60,4 +62,9 @@ ConfigMonsterPipelineInfo.prototype.pipelineId = undefined;
  * @member {String} title
  */
 ConfigMonsterPipelineInfo.prototype.title = undefined;
+
+/**
+ * @member {String} subtitle
+ */
+ConfigMonsterPipelineInfo.prototype.subtitle = undefined;
 

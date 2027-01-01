@@ -70,7 +70,7 @@ public class ConfigMonsterController {
 			return List.of();
 		}
 		return pipelines.getPipelines().stream()
-				.map(x -> new ConfigMonsterPipelineInfo(x.getPipelineId(), x.getTitle())).toList();
+				.map(x -> new ConfigMonsterPipelineInfo(x.getPipelineId(), x.getTitle(), x.getSubtitle())).toList();
 	}
 
 	/**

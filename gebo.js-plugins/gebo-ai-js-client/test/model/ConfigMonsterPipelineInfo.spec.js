@@ -51,6 +51,12 @@
         // expect(instance.title).to.be(expectedValueLiteral);
       });
 
+      it('should have the property subtitle (base name: "subtitle")', function() {
+        // TODO: update the code to test the property subtitle
+        expect(instance).to.have.property('subtitle');
+        // expect(instance.subtitle).to.be(expectedValueLiteral);
+      });
+
     });
   });
 
