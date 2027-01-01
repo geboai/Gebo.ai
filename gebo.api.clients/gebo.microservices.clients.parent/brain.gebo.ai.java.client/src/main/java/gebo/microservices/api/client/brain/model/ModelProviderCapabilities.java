@@ -25,7 +25,7 @@ import java.util.List;
  * ModelProviderCapabilities
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T15:13:05.504057606+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2027-01-01T20:27:57.407005431+01:00[Europe/Rome]")
 
 public class ModelProviderCapabilities {
   @JsonProperty("configurationCode")
@@ -88,6 +88,12 @@ public class ModelProviderCapabilities {
 
   @JsonProperty("recordingMimeType")
   private String recordingMimeType = null;
+
+  @JsonProperty("listeningModel")
+  private String listeningModel = null;
+
+  @JsonProperty("speakingModel")
+  private String speakingModel = null;
 
   public ModelProviderCapabilities configurationCode(String configurationCode) {
     this.configurationCode = configurationCode;
@@ -275,6 +281,42 @@ public class ModelProviderCapabilities {
     this.recordingMimeType = recordingMimeType;
   }
 
+  public ModelProviderCapabilities listeningModel(String listeningModel) {
+    this.listeningModel = listeningModel;
+    return this;
+  }
+
+   /**
+   * Get listeningModel
+   * @return listeningModel
+  **/
+  @Schema(description = "")
+  public String getListeningModel() {
+    return listeningModel;
+  }
+
+  public void setListeningModel(String listeningModel) {
+    this.listeningModel = listeningModel;
+  }
+
+  public ModelProviderCapabilities speakingModel(String speakingModel) {
+    this.speakingModel = speakingModel;
+    return this;
+  }
+
+   /**
+   * Get speakingModel
+   * @return speakingModel
+  **/
+  @Schema(description = "")
+  public String getSpeakingModel() {
+    return speakingModel;
+  }
+
+  public void setSpeakingModel(String speakingModel) {
+    this.speakingModel = speakingModel;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -293,12 +335,14 @@ public class ModelProviderCapabilities {
         Objects.equals(this.functionsTreeList, modelProviderCapabilities.functionsTreeList) &&
         Objects.equals(this.inputModalities, modelProviderCapabilities.inputModalities) &&
         Objects.equals(this.inputMimeTypes, modelProviderCapabilities.inputMimeTypes) &&
-        Objects.equals(this.recordingMimeType, modelProviderCapabilities.recordingMimeType);
+        Objects.equals(this.recordingMimeType, modelProviderCapabilities.recordingMimeType) &&
+        Objects.equals(this.listeningModel, modelProviderCapabilities.listeningModel) &&
+        Objects.equals(this.speakingModel, modelProviderCapabilities.speakingModel);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(configurationCode, supportsTranscript, supportsSpeech, supportsStructuredOutput, supportsFunctionCalls, functionsTreeList, inputModalities, inputMimeTypes, recordingMimeType);
+    return Objects.hash(configurationCode, supportsTranscript, supportsSpeech, supportsStructuredOutput, supportsFunctionCalls, functionsTreeList, inputModalities, inputMimeTypes, recordingMimeType, listeningModel, speakingModel);
   }
 
 
@@ -316,6 +360,8 @@ public class ModelProviderCapabilities {
     sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
     sb.append("    inputMimeTypes: ").append(toIndentedString(inputMimeTypes)).append("\n");
     sb.append("    recordingMimeType: ").append(toIndentedString(recordingMimeType)).append("\n");
+    sb.append("    listeningModel: ").append(toIndentedString(listeningModel)).append("\n");
+    sb.append("    speakingModel: ").append(toIndentedString(speakingModel)).append("\n");
     sb.append("}");
     return sb.toString();
   }

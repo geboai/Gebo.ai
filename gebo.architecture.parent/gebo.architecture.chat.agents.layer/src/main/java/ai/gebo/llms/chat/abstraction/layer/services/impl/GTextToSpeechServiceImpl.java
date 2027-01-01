@@ -17,6 +17,7 @@ import ai.gebo.llms.abstraction.layer.services.IGConfigurableTextToSpeechModel;
 import ai.gebo.llms.abstraction.layer.services.IGTextToSpeechModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.llms.chat.abstraction.layer.services.IGTextToSpeechService;
+import ai.gebo.llms.chat.abstraction.layer.services.VoiceModels;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
@@ -38,7 +39,7 @@ public class GTextToSpeechServiceImpl implements IGTextToSpeechService {
 
 	@Override
 	public boolean isEnabled() {
-		return ttsModelsDao.defaultHandler() != null;
+		return VoiceModels.speaking(ttsModelsDao) != null;
 	}
 
 	@Override

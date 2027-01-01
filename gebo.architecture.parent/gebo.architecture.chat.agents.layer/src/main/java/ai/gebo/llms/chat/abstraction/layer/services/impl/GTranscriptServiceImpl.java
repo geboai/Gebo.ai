@@ -14,10 +14,14 @@ import java.io.InputStream;
 
 import org.springframework.stereotype.Service;
 
+import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableModel;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.llms.chat.abstraction.layer.services.IGTranscriptService;
+import ai.gebo.llms.chat.abstraction.layer.services.VoiceModels;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
@@ -26,20 +30,21 @@ import lombok.AllArgsConstructor;
 /**
  * Gebo.ai comment agent
  *
- * Default implementation of {@link IGTranscriptService}. It resolves the
- * default transcript model via the runtime configuration DAO and delegates the
- * call to it.
+ * Default implementation of {@link IGTranscriptService}: the model listening to the
+ * spoken questions ({@link VoiceModels}), a transcription one or a chat one, writes
+ * down the recording.
  */
 @Service
 @AllArgsConstructor
 public class GTranscriptServiceImpl implements IGTranscriptService {
 
 	final IGTranscriptModelRuntimeConfigurationDao transcriptModelsDao;
+	final IGChatModelRuntimeConfigurationDao chatModelsDao;
 	final IGSecurityAuditLoggerService securityAuditLoggerService;
 
 	@Override
 	public boolean isEnabled() {
-		return transcriptModelsDao.defaultHandler() != null;
+		return VoiceModels.listening(transcriptModelsDao, chatModelsDao) != null;
 	}
 
 	@Override
@@ -52,15 +57,17 @@ public class GTranscriptServiceImpl implements IGTranscriptService {
 		event.setCategory(SecurityAuditTaxonomy.Category.LLM_INVOCATION);
 		event.setAction(SecurityAuditTaxonomy.Action.LLM_INVOKE_TRANSCRIPT);
 		try {
-			IGConfigurableTranscriptModel model = transcriptModelsDao.defaultHandler();
+			final IGConfigurableModel<?, ?> model = VoiceModels.listening(transcriptModelsDao, chatModelsDao);
 			if (model == null) {
-				throw new LLMConfigException("No default transcript model configured");
+				throw new LLMConfigException(
+						"No model listens to recordings: neither a default transcript model nor a chat model that passed its hearing test");
 			}
 			event.setResourceId(model.getCode());
 			if (model.getType() != null) {
 				event.getDetails().put("provider", model.getType().getCode());
 			}
-			String result = model.call(is);
+			final String result = model instanceof IGConfigurableTranscriptModel<?> transcript ? transcript.call(is)
+					: ((IGConfigurableChatModel<?>) model).writeDown(is.readAllBytes());
 			event.getDetails().put("latencyMs", System.currentTimeMillis() - startMillis);
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.SUCCESS);
 			securityAuditLoggerService.log(event);

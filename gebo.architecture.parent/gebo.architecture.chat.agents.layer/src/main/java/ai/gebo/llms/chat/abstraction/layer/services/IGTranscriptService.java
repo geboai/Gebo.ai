@@ -18,25 +18,25 @@ import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
  * Gebo.ai comment agent
  * 
  * Interface defining the contract for a transcript service. The service
- * transcribes audio to text using the default configured transcript model,
- * decoupled from the chat model architecture.
+ * transcribes audio to text using the model listening to the spoken questions
+ * ({@link VoiceModels}): the default transcript model, or a chat model that
+ * passed its hearing test.
  */
 public interface IGTranscriptService {
 
 	/**
-	 * Checks whether a default transcript model is currently configured and
-	 * available.
+	 * Checks whether a model listens to the recordings.
 	 * 
-	 * @return true if the default transcript model handler is available, false
-	 *         otherwise.
+	 * @return true if one does, false otherwise.
 	 */
 	public boolean isEnabled();
 
 	/**
-	 * Transcribes the audio from the given input stream to text using the default
-	 * configured transcript model.
+	 * Transcribes the audio from the given input stream to text using the model
+	 * listening to the recordings.
 	 *
-	 * @param is the input stream containing the audio to transcribe
+	 * @param is the input stream containing the audio to transcribe, in the format
+	 *           the capabilities of a chat ask for; WAV is taken by every model
 	 * @return a String containing the transcribed text
 	 * @throws LLMConfigException if there is an issue with the model configuration
 	 * @throws IOException         if there is an issue reading the input stream

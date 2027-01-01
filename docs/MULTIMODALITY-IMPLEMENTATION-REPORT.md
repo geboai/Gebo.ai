@@ -73,7 +73,7 @@ The data-flow register names the new movements of data: the files sent as they a
 | `ai.gebo.images.chat-max-image-mb` | `2` | Largest image carried. |
 | `ai.gebo.images.chat-max-total-mb` | `4` | All images of one request or round together. |
 | `ai.gebo.images.chat-estimated-tokens-per-image` | `1500` | Context room kept per image. |
-| `ai.gebo.recordings.chat-enabled` | `false` | The same switch for recordings. |
+| `ai.gebo.recordings.chat-enabled` | `false` | The same switch for attached recordings. Spoken questions follow the voice of the chat: the transcription model, or a chat model that passed its listening test, writes them down. |
 | `ai.gebo.recordings.chat-max-recordings` / `chat-max-recording-mb` / `chat-max-total-mb` / `chat-estimated-tokens-per-recording` | `1` / `5` / `5` / `5000` | The limits of recordings. |
 | `ai.gebo.videos.chat-enabled` | `false` | The same switch for videos. |
 | `ai.gebo.videos.chat-max-videos` / `chat-max-video-mb` / `chat-max-total-mb` / `chat-estimated-tokens-per-video` | `1` / `10` / `10` / `10000` | The limits of videos. |

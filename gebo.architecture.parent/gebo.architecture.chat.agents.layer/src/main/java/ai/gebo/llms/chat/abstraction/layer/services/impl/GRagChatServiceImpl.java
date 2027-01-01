@@ -37,6 +37,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableModel;
 import ai.gebo.llms.abstraction.layer.services.IGTextToSpeechModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.KnowledgeBaseSearchBudget;
@@ -67,6 +68,7 @@ import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityService;
 import jakarta.validation.constraints.NotNull;
 import ai.gebo.llms.chat.abstraction.layer.services.ChatRequestEnding;
+import ai.gebo.llms.chat.abstraction.layer.services.VoiceModels;
 import ai.gebo.security.services.ReactiveIdentityUtil;
 import reactor.core.publisher.Flux;
 
@@ -244,17 +246,13 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 		if (profile.isPresent()) {
 			final IGConfigurableChatModel model = ChatProfileModels.modelOf(profile.get(), chatModelConfigurations);
 			if (model != null) {
-				boolean supportsTranscript = transcriptModelsDao.defaultHandler() != null;
-				boolean supportsSpeech = ttsModelsDao.defaultHandler() != null;
-				ModelProviderCapabilities cap = new ModelProviderCapabilities(model.getCode(), supportsTranscript,
-						supportsSpeech, model.isSupportsStructuredOutput(), model.isSupportsFunctionsCall(),
+				final IGConfigurableModel listening = VoiceModels.listening(transcriptModelsDao, chatModelConfigurations);
+				ModelProviderCapabilities cap = new ModelProviderCapabilities(model.getCode(), listening != null,
+						VoiceModels.speaking(ttsModelsDao) != null, model.isSupportsStructuredOutput(), model.isSupportsFunctionsCall(),
 						pipelineToolsTree(pipelineCode), model.getInputModalities(),
 						// the files a request may carry to it: of the kinds the installation sends
 						ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.delivered(model.getEffectiveInputMimeTypes()));
-				if (supportsTranscript) {
-					cap.recordingMimeType = transcriptModelsDao.defaultHandler().getRecordingMimeType();
-				}
-				return cap;
+				return VoiceModels.withVoice(cap, listening, ttsModelsDao);
 			}
 		}
 		// Return null if the profile was not found or capabilities couldn't be
