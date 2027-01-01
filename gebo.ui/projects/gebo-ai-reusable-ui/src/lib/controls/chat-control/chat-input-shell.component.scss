@@ -27,7 +27,7 @@
       min-height: 3.75rem;
       max-height: 270px;
 
-      padding: 1rem 5rem 1rem 3.75rem;
+      padding: 1rem 8.5rem 1rem 3.75rem;
       border: 1px solid var(--gebo-border-strong, #d1d5db);
       overflow-y: auto;
       overflow-x: hidden;
@@ -61,7 +61,8 @@
     }
   }
 
-  &__pending {
+  &__pending,
+  &__voice {
     display: flex;
     align-items: center;
     gap: var(--gebo-space-1, 0.25rem);

@@ -18,11 +18,17 @@
  * previously recorded or provided audio. The component implements lifecycle hooks
  * to handle initialization, changes to inputs, and cleanup.
  */
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, EventEmitter, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 
 /** Why recording is currently unavailable, so callers can show a specific message instead of a generic error. */
 export type GeboAudioErrorReason = 'permission-denied' | 'no-device' | 'device-busy' | 'insecure-context' | 'unsupported' | 'unknown';
+
+/** How a question is spoken: its answer read aloud once complete, or while it is written. */
+export type VoiceMode = 'walkie-talkie' | 'live';
+
+/** What a voice mode misses to be usable here. */
+export type VoiceUnavailableReason = 'insecure-context' | 'no-transcript-model' | 'no-speech-model';
 
 @Component({
     selector: "gebo-ai-audio-component",
@@ -38,12 +44,16 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
 
     /** Indicates whether audio recording is in progress */
     public recording: boolean = false;
+    /** The voice mode of the recording in progress */
+    public recordingMode?: VoiceMode;
     /** Indicates if there was an error during recording */
     public errorState: boolean = false;
     /** Why errorState is set - lets callers show a specific message instead of a generic one */
     public errorReason?: GeboAudioErrorReason;
     /** MediaRecorder instance used to capture audio */
     private mediaRecorder?: MediaRecorder;
+    /** The recorder answers outside of it: what follows a recording would not refresh the page */
+    private readonly zone = inject(NgZone);
     /** Microphone stream backing mediaRecorder - kept so its tracks can be stopped explicitly, otherwise the mic stays active (OS/browser indicator stays lit) after recording ends */
     private mediaStream?: MediaStream;
     /** Array to store audio data chunks during recording */
@@ -59,6 +69,20 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     @Input() public playAudioTrack?: Blob;
     /** Event emitter that fires when audio recording is completed */
     @Output() public onAudioTrack: EventEmitter<Blob> = new EventEmitter();
+    /** Why the walkie-talkie mode cannot be used, when it cannot */
+    @Input() public recordUnavailable?: VoiceUnavailableReason;
+    /** Why the live mode cannot be used, when it cannot */
+    @Input() public liveUnavailable?: VoiceUnavailableReason;
+    /** The voice mode of the question being answered */
+    @Input() public modeInUse?: VoiceMode;
+    /** An answer is being read aloud live: it can be silenced */
+    @Input() public liveAnswering: boolean = false;
+    /** As onAudioTrack, for a question spoken in the live mode */
+    @Output() public onLiveAudioTrack: EventEmitter<Blob> = new EventEmitter();
+    /** The person starts to speak: emitted from their click */
+    @Output() public recordingStarted: EventEmitter<VoiceMode> = new EventEmitter();
+    /** The person silences the answer being read */
+    @Output() public silence: EventEmitter<void> = new EventEmitter();
 
     /** Ordered by preference - webm/opus (Chrome/Firefox/desktop) then the mp4/aac variants Safari/iOS actually supports */
     private static readonly MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/aac', 'audio/mpeg'];
@@ -170,13 +194,13 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         if (this.mediaRecorder) {
             try {
                 this.mediaRecorder.stop();
-                this.mediaRecorder.onstop = () => {
+                this.mediaRecorder.onstop = () => this.zone.run(() => {
                     this.audioChunks = [];
                     this.recording = false;
                     this.errorState = false;
                     this.errorReason = undefined;
                     this.releaseMediaStream();
-                }
+                });
             } catch (e) { }
         }
     }
@@ -185,7 +209,9 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
      * Begins recording audio from the user's microphone
      * Handles browser permissions and sets up the MediaRecorder
      */
-    startRecording() {
+    startRecording(mode: VoiceMode = 'walkie-talkie') {
+        this.recordingMode = mode;
+        this.recordingStarted.emit(mode);
         this.recording = true;
         this.errorState = false;
         this.errorReason = undefined;
@@ -244,21 +270,22 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
      * and emits the completed audio blob to parent components
      */
     stopRecording() {
+        const track = this.recordingMode === 'live' ? this.onLiveAudioTrack : this.onAudioTrack;
         this.recording = false;
         if (this.mediaRecorder) {
             this.mediaRecorder.stop();
 
-            this.mediaRecorder.onstop = () => {
+            this.mediaRecorder.onstop = () => this.zone.run(() => {
                 const audioBlob = new Blob(this.audioChunks, { type: this.mediaRecorder?.mimeType || 'audio/webm' });
                 this.audioChunks = [];
-                this.onAudioTrack.emit(audioBlob);
+                track.emit(audioBlob);
                 this.errorState = false;
                 this.errorReason = undefined;
                 this.mediaRecorder = undefined;
                 this.releaseMediaStream();
                 // Do something with 'audioBlob', e.g. upload or play.
 
-            };
+            });
         }
     }
 

@@ -326,6 +326,8 @@
         [loading]="loading" [(openSelectDocumentsWindow)]="openSelectDocumentsWindow"
         [(openedUploadDocumentsWindow)]="openedUploadDocumentsWindow"
         (newSessionCreatedOnUpload)="onNewSessionCreatedOnUpload($event)" (speechEvent)="onSpeechEvent($event)"
+        [voiceMode]="voiceMode" [voicePhase]="voicePhase" [liveAnswering]="liveVoice?.active === true"
+        (voiceStarted)="onVoiceStarted($event)" (silenceVoice)="liveVoice?.stop()"
         (messageSubmit)="onSumbit()" (messageSend)="sendMessage()" (loadingChange)="loadingChatResponse=$event"
         (deepSearchChatRequest)="onExternalModuleRequest($event)"
         (deepsearchChatResponse)="onExternalModuleResponse($event)"
