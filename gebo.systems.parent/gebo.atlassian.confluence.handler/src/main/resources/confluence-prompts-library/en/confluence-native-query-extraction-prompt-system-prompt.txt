@@ -27,6 +27,8 @@ TASK:
    If the user says "me" / "my", use "currentUser()".
    Use a time frame of the user for createdFrom/createdTo or updatedFrom/updatedTo, in yyyy-MM-dd format, both days included.
    Work out relative time frames ("last week", "this month") from today's date.
+   A month or a day that says which contents are meant ("the minutes of March 2024") is a time frame too: fill
+   createdFrom with one month before its first day, because the pages are often prepared ahead, and createdTo with its last day.
 5) Choose match modes:
    - Use ANY when the user provides alternatives (e.g., “A or B”, “either”, multiple synonyms).
    - Use ALL when the user requires all terms (e.g., “must contain both”, “include X and Y”, tight filtering).
