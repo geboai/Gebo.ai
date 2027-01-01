@@ -23,7 +23,7 @@ import sys
 
 import yaml
 
-PRESETS = "gebo.llms.parent/gebo.architecture.brain.controllers/src/main/resources/llms-fast-setup-library/library.yml"
+PRESETS = "gebo.architecture.parent/gebo.architecture.brain.controllers/src/main/resources/llms-fast-setup-library/library.yml"
 LIBRARIES = "gebo.llms.parent/*/src/main/resources/bundle-models/*.yml"
 # setup vendor id -> models library provider id, where they differ
 PROVIDER = {"mistral.ai": "mistralai"}

@@ -246,7 +246,9 @@ public class GenericOpenAIAPIEmbeddingModelConfigurationSupportService implement
 		OpenAIApiConfig providerConfig = ProviderModelsLookup.apiConfigOf(config, type.getProviderId(),
 				type.getBaseUrl());
 		if (type.getModelsListProvider() != null && type.getModelsListProvider().trim().length() > 0) {
-			result = this.modelsListProxyService.geModels(type.getModelsListProvider(), config,
+			// These lists tell the kind of each model: filtered by name too, they would lose
+			// the embedding models not named "embed" (bge-m3, voyage-4, multilingual-e5-large).
+			return this.modelsListProxyService.geModels(type.getModelsListProvider(), config,
 					GenericOpenAIAPIEmbeddingModelChoice.class, type);
 		} else
 			result = this.openaiApiUtil.getEmbeddingModels(GenericOpenAIAPIEmbeddingModelChoice.class, providerConfig,
