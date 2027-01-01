@@ -41,10 +41,12 @@ class AnthropicModelsLibrarySegmentTest {
 		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(),
 				List.of(GProviderModelsLibrary.load(AnthropicModelsLibrary.YML, AnthropicModelsLibrary.PREFIX, AnthropicModelsLibrary.class)));
 
-		for (String id : List.of("claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-5", "claude-opus-5")) {
+		for (String id : List.of("claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-6", "claude-opus-5-5",
+				"claude-opus-5")) {
 			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("anthropic", id), id);
 		}
-		for (String id : List.of("claude-sonnet-5-5", "claude-haiku-5-5", "claude-mythos-5", "claude-opus-4-8")) {
+		for (String id : List.of("claude-sonnet-5-6", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-mythos-5",
+				"claude-opus-4-8")) {
 			org.junit.jupiter.api.Assertions.assertFalse(library.isArchitectModel("anthropic", id), id);
 		}
 	}
@@ -54,7 +56,8 @@ class AnthropicModelsLibrarySegmentTest {
 		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(), List.of(GProviderModelsLibrary
 				.load(AnthropicModelsLibrary.YML, AnthropicModelsLibrary.PREFIX, AnthropicModelsLibrary.class)));
 
-		for (String id : List.of("claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1", "claude-mythos-5")) {
+		for (String id : List.of("claude-sonnet-5-6", "claude-opus-5-6", "claude-sonnet-5-5", "claude-opus-5-5",
+				"claude-fable-5-1", "claude-mythos-5")) {
 			ModelParameterRules rules = library.findParameterRules("anthropic", id);
 			assertEquals(Sampling.REJECTED, rules.getSampling(), id);
 			assertFalse(rules.acceptsEffort(ModelParameterRules.NO_REASONING_EFFORT), id);
@@ -79,7 +82,8 @@ class AnthropicModelsLibrarySegmentTest {
 				library.findByProviderIdAndModelId("anthropic", "claude-haiku-4-5-20251001").getContextLength());
 		assertEquals(200000, library.findByProviderIdAndModelId("anthropic", "claude-haiku-4-5").getContextLength());
 		// vision and PDF on every model, no audio or video
-		for (String id : java.util.List.of("claude-opus-5-5", "claude-haiku-5-5", "claude-sonnet-4-5-20250929")) {
+		for (String id : java.util.List.of("claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-haiku-5-5",
+				"claude-sonnet-4-5-20250929")) {
 			assertEquals(java.util.List.of(ai.gebo.llms.abstraction.layer.model.GModelInputModality.TEXT,
 					ai.gebo.llms.abstraction.layer.model.GModelInputModality.IMAGE,
 					ai.gebo.llms.abstraction.layer.model.GModelInputModality.DOCUMENT),

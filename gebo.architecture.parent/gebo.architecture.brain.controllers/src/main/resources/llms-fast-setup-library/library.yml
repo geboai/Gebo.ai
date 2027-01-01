@@ -263,6 +263,18 @@ ai.gebo.llms.vendors.setup.config:
               description: Claude Opus 5.5
               uses: CHAT
               thinking: MEDIUM_THINKING
+            # The 5.6 models, released 2026-12-21 at the prices of the 5.5 ones; "Start with
+            # medium, the default" (effort page, 2027-01-01). Sonnet 5.5 stays the default
+            # choice. Opus 5.6 "requires 30-day data retention unless your organization is
+            # eligible to use it with zero data retention" (its page, 2027-01-01).
+            - code: claude-sonnet-5-6
+              description: Claude Sonnet 5.6
+              uses: CHAT
+              thinking: MEDIUM_THINKING
+            - code: claude-opus-5-6
+              description: Claude Opus 5.6
+              uses: CHAT
+              thinking: MEDIUM_THINKING
             # Fable 5.2 is the Fable of the latest models (5.1 stays active, no sooner than
             # 2027-09-01, models overview and deprecations, 2026-11-27). It thinks on every
             # request: "no thinking" is not accepted by this model. It is also the preset
