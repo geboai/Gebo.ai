@@ -167,6 +167,7 @@ public class ConfluenceSearchService extends
 			OnPremiseConfluenceConnection connection, OnPremiseConfluenceContentApi contentApi,
 			GConfluenceSystem confluenceSystem) throws GeboRestIntegrationException {
 		List<SearchResult> outList = new ArrayList<SearchResult>();
+		GeboRestIntegrationException notRead = null;
 		if (data != null && data.getResults() != null) {
 
 			Set<String> found = new HashSet<String>();
@@ -191,40 +192,49 @@ public class ConfluenceSearchService extends
 											content.getSpace().get_expandable())
 									: null;
 					if (content.getType() != null) {
-						switch (content.getType()) {
-						case "attachment": {
-							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsAttachment(content.getId(), content.getTitle());
-							outList.add(searchResult);
-							// Loading attachment meta data to add content type and other meta informations
+						try {
+							switch (content.getType()) {
+							case "attachment": {
+								searchResult.getNavigationReference().path = ConfluenceNavigationUtil
+										.encodeAsAttachment(content.getId(), content.getTitle());
+								outList.add(searchResult);
+								// Loading attachment meta data to add content type and other meta informations
 
-						}
-							break;
-						case "page": {
-							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(content);
-							searchResult.getResultReference().setContentType(TEXT_HTML);
-							searchResult.getResultReference().setExtension(HTML);
-							outList.add(searchResult);
-							searchResult.getChilds().addAll(encodeOnPremiseChilds(content.getId(),
-									contentApi, searchResult.getNavigationReference(), confluenceSystem));
-						}
-							break;
-						case "blogpost": {
-							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(content);
-							outList.add(searchResult);
-							searchResult.getResultReference().setContentType(TEXT_HTML);
-							searchResult.getResultReference().setExtension(HTML);
-							searchResult.getChilds().addAll(encodeOnPremiseChilds(content.getId(),
-									contentApi, searchResult.getNavigationReference(), confluenceSystem));
+							}
+								break;
+							case "page": {
+								searchResult.getNavigationReference().path = ConfluenceNavigationUtil
+										.encodeAsFolder(content);
+								searchResult.getResultReference().setContentType(TEXT_HTML);
+								searchResult.getResultReference().setExtension(HTML);
+								searchResult.getChilds().addAll(encodeOnPremiseChilds(content.getId(),
+										contentApi, searchResult.getNavigationReference(), confluenceSystem));
+								outList.add(searchResult);
+							}
+								break;
+							case "blogpost": {
+								searchResult.getNavigationReference().path = ConfluenceNavigationUtil
+										.encodeAsFolder(content);
+								searchResult.getResultReference().setContentType(TEXT_HTML);
+								searchResult.getResultReference().setExtension(HTML);
+								searchResult.getChilds().addAll(encodeOnPremiseChilds(content.getId(),
+										contentApi, searchResult.getNavigationReference(), confluenceSystem));
+								outList.add(searchResult);
 
-						}
-							break;
+							}
+								break;
+							}
+						} catch (GeboRestIntegrationException e) {
+							// the other results stay
+							LOGGER.warn("Confluence result not read: " + content.getId() + " " + e.getMessage());
+							notRead = e;
 						}
 					}
 				}
 			}
+		}
+		if (outList.isEmpty() && notRead != null) {
+			throw notRead;
 		}
 		return outList;
 	}
@@ -301,6 +311,7 @@ public class ConfluenceSearchService extends
 			CloudConfluenceConnection connection, CloudConfluenceContentApi contentApi,
 			GConfluenceSystem confluenceSystem) throws GeboRestIntegrationException {
 		List<SearchResult> outList = new ArrayList<SearchResult>();
+		GeboRestIntegrationException notRead = null;
 		if (data != null && data.getResults() != null) {
 
 			Set<String> found = new HashSet<String>();
@@ -325,35 +336,44 @@ public class ConfluenceSearchService extends
 											content.getSpace().get_expandable())
 									: null;
 					if (content.getType() != null) {
-						switch (content.getType()) {
-						case "attachment": {
-							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsAttachment(content.getId(), content.getTitle());
-							outList.add(searchResult);
+						try {
+							switch (content.getType()) {
+							case "attachment": {
+								searchResult.getNavigationReference().path = ConfluenceNavigationUtil
+										.encodeAsAttachment(content.getId(), content.getTitle());
+								outList.add(searchResult);
 
-						}
-							break;
-						case "page": {
-							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(content);
-							outList.add(searchResult);
-							searchResult.getChilds().addAll(encodeCloudChilds(content.getId(), contentApi,
-									searchResult.getNavigationReference(), confluenceSystem));
-						}
-							break;
-						case "blogpost": {
-							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(content);
-							outList.add(searchResult);
-							searchResult.getChilds().addAll(encodeCloudChilds(content.getId(), contentApi,
-									searchResult.getNavigationReference(), confluenceSystem));
+							}
+								break;
+							case "page": {
+								searchResult.getNavigationReference().path = ConfluenceNavigationUtil
+										.encodeAsFolder(content);
+								searchResult.getChilds().addAll(encodeCloudChilds(content.getId(), contentApi,
+										searchResult.getNavigationReference(), confluenceSystem));
+								outList.add(searchResult);
+							}
+								break;
+							case "blogpost": {
+								searchResult.getNavigationReference().path = ConfluenceNavigationUtil
+										.encodeAsFolder(content);
+								searchResult.getChilds().addAll(encodeCloudChilds(content.getId(), contentApi,
+										searchResult.getNavigationReference(), confluenceSystem));
+								outList.add(searchResult);
 
-						}
-							break;
+							}
+								break;
+							}
+						} catch (GeboRestIntegrationException e) {
+							// the other results stay
+							LOGGER.warn("Confluence result not read: " + content.getId() + " " + e.getMessage());
+							notRead = e;
 						}
 					}
 				}
 			}
+		}
+		if (outList.isEmpty() && notRead != null) {
+			throw notRead;
 		}
 		return outList;
 	}

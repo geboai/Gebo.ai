@@ -10,6 +10,7 @@
 package ai.gebo.atlassian.confluence.handler.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
@@ -26,16 +27,20 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.springframework.http.HttpMethod;
+
 import com.sun.net.httpserver.HttpServer;
 
 import ai.gebo.architecture.search.model.SearchCallParameters;
 import ai.gebo.architecture.search.model.SearchResult;
+import ai.gebo.architecture.search.model.SearchServiceException;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceConnection;
 import ai.gebo.atlassian.confluence.handler.ConfluenceVersion;
 import ai.gebo.atlassian.confluence.handler.GConfluenceSystem;
 import ai.gebo.atlassian.confluence.onpremise.client.OnPremiseConfluenceConnection;
 import ai.gebo.atlassian.confluence.search.api.ConfluenceContentSearchFilter;
+import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
 
 /** What a Confluence search finds and what is read of it, on a server answering as Confluence does. */
@@ -53,6 +58,8 @@ class ConfluenceSearchServiceTest {
 	private static final String COMMENTS = "cql=type = comment AND container = 1 ORDER BY created ASC";
 
 	private final Map<String, String> answers = new LinkedHashMap<>();
+	/** The times an address is refused (429) and the Retry-After given, by its start. */
+	private final Map<String, int[]> refusals = new LinkedHashMap<>();
 	private final List<String> asked = Collections.synchronizedList(new ArrayList<>());
 	private final GConfluenceSystem system = new GConfluenceSystem();
 	private HttpServer confluence;
@@ -65,6 +72,14 @@ class ConfluenceSearchServiceTest {
 		confluence.createContext("/", exchange -> {
 			String uri = URLDecoder.decode(exchange.getRequestURI().toString(), StandardCharsets.UTF_8);
 			asked.add(uri);
+			int[] refusal = refusals.entrySet().stream().filter(x -> uri.startsWith(x.getKey())).map(Map.Entry::getValue)
+					.findFirst().orElse(new int[2]);
+			if (refusal[0]-- > 0) {
+				exchange.getResponseHeaders().add("Retry-After", String.valueOf(refusal[1]));
+				exchange.sendResponseHeaders(429, -1);
+				exchange.close();
+				return;
+			}
 			String body = answers.entrySet().stream().filter(x -> uri.startsWith(x.getKey())).map(Map.Entry::getValue)
 					.findFirst().orElse("{\"results\":[]}");
 			byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
@@ -78,15 +93,14 @@ class ConfluenceSearchServiceTest {
 		ConfluenceConnectionFactory connections = new ConfluenceConnectionFactory() {
 			@Override
 			CloudConfluenceConnection getCloudConnection(GConfluenceSystem s, SearchCallParameters parameters) {
-				CloudConfluenceConnection connection = new CloudConfluenceConnection(new RestTemplateWrapperService());
+				CloudConfluenceConnection connection = new CloudConfluenceConnection(client());
 				connection.setBaseUrl(site);
 				return connection;
 			}
 
 			@Override
 			OnPremiseConfluenceConnection getOnPremiseConnection(GConfluenceSystem s, SearchCallParameters parameters) {
-				OnPremiseConfluenceConnection connection = new OnPremiseConfluenceConnection(
-						new RestTemplateWrapperService());
+				OnPremiseConfluenceConnection connection = new OnPremiseConfluenceConnection(client());
 				connection.setBaseUrl(site);
 				return connection;
 			}
@@ -142,6 +156,66 @@ class ConfluenceSearchServiceTest {
 		assertEquals("<p>In August è</p><h2>Comments</h2>"
 				+ "<h3>Ann &lt;A&amp;B&gt;, 2026-10-28T13:49:29.000Z</h3><p>Also in May?</p><h3></h3><p>Yes</p>",
 				new String(search.loadSearchResult(page).getInputStream().readAllBytes(), StandardCharsets.UTF_8));
+	}
+
+	@Test
+	void aPageRefusedForAWhileIsAskedAgain() throws Exception {
+		refusals.put("/wiki/api/v2/pages/1/attachments", new int[] { 1, 1 });
+
+		assertEquals(List.of("Holidays", "Trips"), titles(twoPages("/wiki/rest/api/search?", ConfluenceVersion.CLOUD)));
+		assertEquals(2, asked.stream().filter(x -> x.startsWith("/wiki/api/v2/pages/1/attachments")).count());
+	}
+
+	@Test
+	void aPageThatStaysRefusedLeavesTheOthersFoundOnCloud() throws Exception {
+		refusals.put("/wiki/api/v2/pages/1?", new int[] { 9, 3600 });
+
+		assertEquals(List.of("Trips"), titles(twoPages("/wiki/rest/api/search?", ConfluenceVersion.CLOUD)));
+		assertEquals(1, asked.stream().filter(x -> x.startsWith("/wiki/api/v2/pages/1?")).count());
+	}
+
+	@Test
+	void aPageThatStaysRefusedLeavesTheOthersFoundOnPremise() throws Exception {
+		refusals.put("/rest/api/content/1?", new int[] { 9, 3600 });
+
+		assertEquals(List.of("Trips"), titles(twoPages("/rest/api/search?", ConfluenceVersion.ONPREMISE7X)));
+	}
+
+	@Test
+	void aSearchWithoutAnyPageReadFails() {
+		refusals.put("/wiki/api/v2/pages/", new int[] { 99, 3600 });
+
+		assertThrows(SearchServiceException.class, () -> twoPages("/wiki/rest/api/search?", ConfluenceVersion.CLOUD));
+	}
+
+	@Test
+	void aRefusedWriteIsNotRepeated() {
+		refusals.put("/write", new int[] { 1, 1 });
+
+		assertThrows(GeboRestIntegrationException.class, () -> client().exchange(
+				"http://localhost:" + confluence.getAddress().getPort() + "/write", HttpMethod.POST, null, String.class));
+		assertEquals(List.of("/write"), asked);
+	}
+
+	private List<SearchResult> twoPages(String path, ConfluenceVersion version) throws Exception {
+		system.setConfluenceVersion(version);
+		answers.put(path + "cql=", "{\"results\":[" + PAGE + ","
+				+ PAGE.replace("Holidays", "Trips").replace("\"id\":\"1\"", "\"id\":\"2\"") + "]}");
+		for (String id : List.of("1", "2")) {
+			answers.put("/wiki/api/v2/pages/" + id + "?", "{\"id\":\"" + id + "\",\"status\":\"current\",\"title\":\"P\"}");
+			answers.put("/rest/api/content/" + id + "?", "{\"id\":\"" + id + "\",\"type\":\"page\",\"title\":\"P\"}");
+		}
+		ConfluenceContentSearchFilter filter = new ConfluenceContentSearchFilter();
+		filter.getContentAttributesFilter().setTextTerms(List.of("May"));
+		return search.nativeSearch(filter, searched(), 5);
+	}
+
+	private static List<String> titles(List<SearchResult> found) {
+		return found.stream().map(SearchResult::getDescriptiveText).toList();
+	}
+
+	private static RestTemplateWrapperService client() {
+		return new RestTemplateWrapperService().intercepted(new RefusedCallsRetry());
 	}
 
 	private SearchableSystemMetaData searched() {
