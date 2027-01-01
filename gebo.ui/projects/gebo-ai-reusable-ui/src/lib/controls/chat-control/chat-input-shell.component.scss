@@ -64,6 +64,7 @@
   &__pending,
   &__voice {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--gebo-space-1, 0.25rem);
     margin-top: var(--gebo-space-1, 0.25rem);

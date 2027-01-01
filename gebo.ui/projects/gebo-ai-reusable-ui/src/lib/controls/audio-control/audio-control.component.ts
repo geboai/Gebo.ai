@@ -28,7 +28,7 @@ export type GeboAudioErrorReason = 'permission-denied' | 'no-device' | 'device-b
 export type VoiceMode = 'walkie-talkie' | 'live';
 
 /** What a voice mode misses to be usable here. */
-export type VoiceUnavailableReason = 'insecure-context' | 'no-transcript-model' | 'no-speech-model';
+export type VoiceUnavailableReason = 'insecure-context' | 'no-transcript-model' | 'no-speech-model' | 'speech-model-failed';
 
 @Component({
     selector: "gebo-ai-audio-component",

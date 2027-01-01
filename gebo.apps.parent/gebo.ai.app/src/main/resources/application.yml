@@ -563,7 +563,8 @@ ai:
 # one request, and for one round of tool calls. The estimated tokens are the room kept in
 # the context for each file: an estimate, every provider counts a picture, a recording or a
 # page its own way and none is asked beforehand - raise the limits knowing the context length
-# of the models that answer.
+# of the models that answer. The switch of the recordings is about attached files: a spoken
+# question is written down by the model that listens, a chat one included, whatever it says.
 ai.gebo.images.chat-enabled: false
 ai.gebo.images.chat-max-images: 2
 ai.gebo.images.chat-max-image-mb: 2

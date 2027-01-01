@@ -23,8 +23,8 @@ import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 public interface IGTextToSpeechService {
 
 	/**
-	 * Checks whether a default text to speech model is currently configured and
-	 * available.
+	 * Checks whether a default text to speech model is currently configured and did
+	 * not fail the last test of its voice.
 	 * 
 	 * @return true if the default text to speech model handler is available,
 	 *         false otherwise.

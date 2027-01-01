@@ -21,6 +21,8 @@ export interface ModelProviderCapabilities {
     inputModalities?: Array<ModelProviderCapabilities.InputModalitiesEnum>;
     inputMimeTypes?: Array<string>;
     recordingMimeType?: string;
+    listeningModel?: string;
+    speakingModel?: string;
 }
 export namespace ModelProviderCapabilities {
     export type InputModalitiesEnum = 'TEXT' | 'IMAGE' | 'AUDIO' | 'VIDEO' | 'DOCUMENT';

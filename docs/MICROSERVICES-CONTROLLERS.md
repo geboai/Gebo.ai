@@ -6,6 +6,14 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 1 January 2027, `brain` only, for the choice of the model that hears the spoken
+questions, from its live spec.
+
+- **`brain`: still 111 controllers and 568 endpoints.** `ModelProviderCapabilities` carries
+  `listeningModel` and `speakingModel`, the names of the models of the chat's voice.
+
+The brain clients (Java, Angular, JavaScript) were regenerated in the same pass.
+
 Regenerated on 1 January 2027, `brain` only, for the check of what models do with voice, from its
 live spec.
 

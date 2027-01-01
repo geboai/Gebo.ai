@@ -41,10 +41,10 @@ public interface IGGenericalChatService {
 		/** The configuration code identifying this provider's configuration. */
 		public final String configurationCode;
 
-		/** Indicates if the model supports transcripts of chat sessions. */
+		/** Whether a model listens to the spoken questions, see {@link VoiceModels}. */
 		public final boolean supportsTranscript;
 
-		/** Indicates if the model supports speech synthesis. */
+		/** Whether a model reads the answers aloud, see {@link VoiceModels}. */
 		public final boolean supportsSpeech;
 
 		/** Indicates if the model supports structured output formats. */
@@ -70,10 +70,19 @@ public interface IGGenericalChatService {
 		public final List<String> inputMimeTypes;
 
 		/**
-		 * The format the transcription model needs the spoken questions in, for who
+		 * The format the model listening needs the spoken questions in, for who
 		 * records to convert them; null when it takes them as browsers make them.
 		 */
 		public String recordingMimeType = null;
+
+		/** The name of the model listening to the spoken questions; null when none does. */
+		public String listeningModel = null;
+
+		/**
+		 * The name of the text to speech model, also when it does not read the answers
+		 * ({@link #supportsSpeech}) having failed its last test; null when none is configured.
+		 */
+		public String speakingModel = null;
 
 		/**
 		 * Constructs a ModelProviderCapabilities instance with specified

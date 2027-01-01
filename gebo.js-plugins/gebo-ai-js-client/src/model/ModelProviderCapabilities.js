@@ -57,6 +57,10 @@ export default class ModelProviderCapabilities {
         obj.inputMimeTypes = ApiClient.convertToType(data['inputMimeTypes'], ['String']);
       if (data.hasOwnProperty('recordingMimeType'))
         obj.recordingMimeType = ApiClient.convertToType(data['recordingMimeType'], 'String');
+      if (data.hasOwnProperty('listeningModel'))
+        obj.listeningModel = ApiClient.convertToType(data['listeningModel'], 'String');
+      if (data.hasOwnProperty('speakingModel'))
+        obj.speakingModel = ApiClient.convertToType(data['speakingModel'], 'String');
     }
     return obj;
   }
@@ -142,4 +146,14 @@ ModelProviderCapabilities.prototype.inputMimeTypes = undefined;
  * @member {String} recordingMimeType
  */
 ModelProviderCapabilities.prototype.recordingMimeType = undefined;
+
+/**
+ * @member {String} listeningModel
+ */
+ModelProviderCapabilities.prototype.listeningModel = undefined;
+
+/**
+ * @member {String} speakingModel
+ */
+ModelProviderCapabilities.prototype.speakingModel = undefined;
 

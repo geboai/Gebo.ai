@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **inputModalities** | **[String]** |  | [optional] 
 **inputMimeTypes** | **[String]** |  | [optional] 
 **recordingMimeType** | **String** |  | [optional] 
+**listeningModel** | **String** |  | [optional] 
+**speakingModel** | **String** |  | [optional] 
 
 <a name="[InputModalitiesEnum]"></a>
 ## Enum: [InputModalitiesEnum]

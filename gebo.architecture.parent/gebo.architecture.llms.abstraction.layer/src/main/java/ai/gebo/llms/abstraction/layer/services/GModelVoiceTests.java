@@ -11,6 +11,7 @@ package ai.gebo.llms.abstraction.layer.services;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +26,7 @@ import ai.gebo.model.OperationStatus;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck;
+import ai.gebo.llms.abstraction.layer.model.IGVoiceCheckedConfig;
 import ai.gebo.llms.abstraction.layer.model.GModelVoiceCheck.Outcome;
 
 /**
@@ -60,6 +62,12 @@ public final class GModelVoiceTests {
 		} catch (IOException e) {
 			throw new IllegalStateException("The recording " + resource + " cannot be read", e);
 		}
+	}
+
+	/** Whether the bytes are a WAV file, by how they begin. */
+	static boolean isWav(byte[] audio) {
+		return audio != null && audio.length > 12
+				&& new String(audio, 0, 12, StandardCharsets.ISO_8859_1).matches("(?s)RIFF.{4}WAVE");
 	}
 
 	static boolean heard(String answer, String word) {
@@ -143,6 +151,18 @@ public final class GModelVoiceTests {
 			first++;
 		}
 		return first < audio.length && audio[first] != '{' && audio[first] != '<';
+	}
+
+	/** Whether the model of the configuration passed the test of its voice. */
+	public static boolean passed(GBaseModelConfig<?> config) {
+		return config instanceof IGVoiceCheckedConfig voice && standsFor(voice.getVoiceCheck(), config)
+				&& voice.getVoiceCheck().getOutcome() == Outcome.PASSED;
+	}
+
+	/** Whether the model of the configuration failed the last test of its voice; not when it was never tried. */
+	public static boolean failed(GBaseModelConfig<?> config) {
+		return config instanceof IGVoiceCheckedConfig voice && standsFor(voice.getVoiceCheck(), config)
+				&& voice.getVoiceCheck().getOutcome() == Outcome.FAILED;
 	}
 
 	/**
