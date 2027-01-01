@@ -39,7 +39,7 @@ const menuItemsProtos: MegaMenuItem[] = [
   { icon: "pi pi-user-edit", label: "Human in the loop", routerLink: "ui/human-in-the-loop", id: humanInTheLoopItemId },
   { icon: "pi pi-bell", label: "Notifications", routerLink: "ui/notifications", id: "notificationsMenuItem" },
   { icon: "pi pi-wrench", label: "Setup", routerLink: GEBO_AI_SETUP_HOME_PATH, id: setupItemId },
-  { icon: "pi pi-config-monster", label: "Config Monster", routerLink: GEBO_AI_CONFIG_MONSTER_PATH, id: configMonsterItemId },
+  { icon: "pi pi-config-monster", label: "AI Solution Architects", routerLink: GEBO_AI_CONFIG_MONSTER_PATH, id: configMonsterItemId },
   { icon: "pi pi-cog", label: "Admin", routerLink: 'ui/admin', id: adminItemId },
   { icon: "pi pi-user", label: "edit profile", routerLink: "ui/currentProfile", id: editMyProfileMenuItemId },
   { icon: "pi pi-sign-out", label: "logout", routerLink: 'ui/logout', id: "logoutMenuItem" }

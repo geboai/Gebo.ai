@@ -51,7 +51,7 @@ A content system and an MCP server serve two different needs, and one product ca
 ### A.1 Find the server of the product
 
 1. Look in the documentation of the product for its MCP server: vendors usually have a page named "MCP server" or "AI integrations" with the address of the server and how to sign in.
-2. Or look in the public registry of the MCP servers, `https://registry.modelcontextprotocol.io`, where publishers declare their servers: the Config Monster of Gebo.ai searches it for you by the name of the product or of its vendor and lists the servers Gebo.ai connects to, each with the values of the connection.
+2. Or look in the public registry of the MCP servers, `https://registry.modelcontextprotocol.io`, where publishers declare their servers: the AI Implementation Consultant of Gebo.ai searches it for you by the name of the product or of its vendor and lists the servers Gebo.ai connects to, each with the values of the connection.
 3. Write down four things: the **address** of the server, the **path of its endpoint**, the **transport** (Streamable HTTP or SSE) and **how it is signed in to** (no credential, or a key, and in which header).
 
 ### A.2 Check who publishes it
@@ -99,7 +99,7 @@ curl -i -X POST https://mcp.your-vendor.com/mcp \
 2. Open **Setup > AI Models, agents & interoperability > Configure MCP Servers**: the page *Setup MCP Server Connections* lists the servers already connected.
 3. Press **Add MCP Server**: the form *Editing MCP Client Configuration* opens on its tab **General settings**.
 
-When the Config Monster proposes the connection, the same form opens already filled with what it found: check each value against the documentation of the server.
+When the AI Implementation Consultant proposes the connection, the same form opens already filled with what it found: check each value against the documentation of the server.
 
 ### B.2 Fill the general settings
 

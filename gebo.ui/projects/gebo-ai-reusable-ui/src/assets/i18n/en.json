@@ -5064,7 +5064,7 @@
         "label": "Of every user"
       },
       "configMonsterMenuItem": {
-        "label": "Config Monster",
+        "label": "AI Solution Architects",
         "help": "No configuration assistant is available in this installation"
       },
       "configMonsterPipeline_oss-configuration-architect": {
@@ -8657,7 +8657,7 @@
   },
   "GeboAIConfigMonsterModule": {
     "GeboAIConfigMonsterComponent": {
-      "ConfigMonsterTitle": { "label": "Config Monster" },
+      "ConfigMonsterTitle": { "label": "AI Solution Architects" },
       "ConfigMonsterIntro": { "label": "Choose an assistant to start a conversation: it helps you to configure the platform." },
       "ConfigMonsterFailed": { "label": "The request could not be completed, try again later." },
       "ConfigMonsterNone": { "label": "No configuration assistant is available in this installation." },

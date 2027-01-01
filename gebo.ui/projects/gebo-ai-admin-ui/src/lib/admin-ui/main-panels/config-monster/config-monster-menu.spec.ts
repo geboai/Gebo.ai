@@ -11,7 +11,7 @@ import { MegaMenuItem, MenuItem } from "@openng/optimus-ui/api";
 import { geboAIConfigMonsterMenuItem, GEBO_AI_CONFIG_MONSTER_NONE_HELP } from "./config-monster-menu";
 
 describe("the Config Monster menu entry", () => {
-    const entry: MegaMenuItem = { id: "configMonsterMenuItem", label: "Config Monster", routerLink: "ui/config-monster" };
+    const entry: MegaMenuItem = { id: "configMonsterMenuItem", label: "AI Solution Architects", routerLink: "ui/config-monster" };
 
     it("opens one assistant per sub-entry, labelled with its description", () => {
         const item = geboAIConfigMonsterMenuItem(entry, [{ pipelineId: "models", title: "Set up the models" }, { pipelineId: "kb", title: "Build a knowledge base" }]);
