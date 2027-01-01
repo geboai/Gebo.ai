@@ -71,8 +71,11 @@ class ProviderModelsLibrariesWiringTest {
 							.getSpeechFormat()).isEqualTo("pcm");
 					assertThat(library.findByProviderIdAndModelId("nvidia", "bigcode/starcoder2-15b")).isNotNull();
 					// the system architect role: the GLM 5 models where they are served with a context
-					// of about a million tokens, and nowhere else; their flash variants, the only ones
-					// NVidia and OpenRouter.ai list, are not frontier models
+					// of about a million tokens; their flash variants are not frontier models.
+					// On OpenRouter.ai it is Gemini 4 Hydrogen, as on google-vertex
+					assertThat(library.isArchitectModel("openrouter.ai", "google/gemini-4-hydrogen")).isTrue();
+					assertThat(library.findParameterRules("openrouter.ai", "google/gemini-4-hydrogen")
+							.samplingAllowed(false)).isFalse();
 					assertThat(library.isArchitectModel("nvidia", "z-ai/glm-5.3-flash")).isFalse();
 					assertThat(library.isArchitectModel("openrouter.ai", "z-ai/glm-5.3-flash")).isFalse();
 					assertThat(library.isArchitectModel("openrouter.ai", "z-ai/glm-5.3-flashx")).isFalse();
