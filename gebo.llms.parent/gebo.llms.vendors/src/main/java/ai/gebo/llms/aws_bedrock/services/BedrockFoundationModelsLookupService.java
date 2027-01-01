@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
+import ai.gebo.llms.models.metainfos.IGModelsLibraryDao;
 import ai.gebo.llms.models.metainfos.ModelMetaInfo;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.OperationStatus;
@@ -48,6 +49,9 @@ import software.amazon.awssdk.services.bedrock.model.ModelModality;
  * and a request naming the bare model id is refused. Models offered only with
  * provisioned throughput cannot be invoked without a purchased provisioning and are
  * not listed.
+ * <p>
+ * Bedrock lists no context window: it comes from the models library, where a model is
+ * by its foundation model id whatever profile invokes it.
  */
 @Service
 public class BedrockFoundationModelsLookupService {
@@ -60,6 +64,9 @@ public class BedrockFoundationModelsLookupService {
 
 	@Autowired
 	private BedrockCredentialsResolver credentialsResolver;
+
+	@Autowired
+	private IGModelsLibraryDao modelsLibrary;
 
 	public <C extends GBaseModelChoice> OperationStatus<List<C>> listModels(String apiSecretCode,
 			ModelModality requiredOutputModality, Supplier<C> choiceFactory) {
@@ -83,7 +90,8 @@ public class BedrockFoundationModelsLookupService {
 							"The inference profiles cannot be listed (" + t.getMessage()
 									+ "): the models invoked only through a profile are not offered"));
 				}
-				return OperationStatus.of(toChoices(response.modelSummaries(), profiles, choiceFactory), messages);
+				return OperationStatus.of(toChoices(response.modelSummaries(), profiles, choiceFactory, modelsLibrary),
+						messages);
 			}
 		} catch (LLMConfigException e) {
 			LOGGER.error("AWS Bedrock credentials/region configuration error during model lookup", e);
@@ -99,20 +107,23 @@ public class BedrockFoundationModelsLookupService {
 	 * demand ones, the id of every active inference profile routing to a model.
 	 */
 	static <C extends GBaseModelChoice> List<C> toChoices(List<FoundationModelSummary> models,
-			List<InferenceProfileSummary> profiles, Supplier<C> choiceFactory) {
+			List<InferenceProfileSummary> profiles, Supplier<C> choiceFactory, IGModelsLibraryDao modelsLibrary) {
 		List<C> choices = new ArrayList<>();
 		for (FoundationModelSummary summary : models) {
 			List<String> types = summary.inferenceTypesSupportedAsStrings();
 			String provider = summary.providerName() != null ? summary.providerName() : "AWS";
 			String name = summary.modelName() != null ? summary.modelName() : summary.modelId();
+			ModelMetaInfo library = modelsLibrary.findByProviderIdAndModelId(PROVIDER_ID, summary.modelId());
 			if (types.contains(ON_DEMAND)) {
-				choices.add(choice(choiceFactory, summary.modelId(), name + " (" + provider + ")", summary));
+				choices.add(choice(choiceFactory, summary.modelId(), name + " (" + provider + ")", summary,
+						library));
 			}
 			if (types.contains(INFERENCE_PROFILE)) {
 				for (InferenceProfileSummary profile : profiles) {
 					if (routesTo(profile, summary.modelId()) && !"INACTIVE".equals(profile.statusAsString())) {
 						choices.add(choice(choiceFactory, profile.inferenceProfileId(),
-								name + " (" + provider + ", " + profileScope(profile) + ")", summary));
+								name + " (" + provider + ", " + profileScope(profile) + ")", summary,
+								library));
 					}
 				}
 			}
@@ -144,7 +155,7 @@ public class BedrockFoundationModelsLookupService {
 	}
 
 	private static <C extends GBaseModelChoice> C choice(Supplier<C> choiceFactory, String code, String description,
-			FoundationModelSummary summary) {
+			FoundationModelSummary summary, ModelMetaInfo library) {
 		C choice = choiceFactory.get();
 		choice.setCode(code);
 		ModelMetaInfo meta = new ModelMetaInfo();
@@ -174,6 +185,9 @@ public class BedrockFoundationModelsLookupService {
 					: " (legacy)";
 		}
 		meta.setDescription(description);
+		// what Bedrock told wins, the library fills what it did not
+		meta.fillMissingFrom(library);
+		choice.setContextLength(meta.getContextLength());
 		choice.setDescription(description);
 		choice.setInformativeUrl(INFORMATIVE_URL);
 		choice.setMetaInfos(meta);
