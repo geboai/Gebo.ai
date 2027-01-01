@@ -11,6 +11,12 @@ on:
       - develop
       - master
 
+# A newer commit of the same branch or pull request cancels the build of the older one,
+# which would say nothing about the code as it is now.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
