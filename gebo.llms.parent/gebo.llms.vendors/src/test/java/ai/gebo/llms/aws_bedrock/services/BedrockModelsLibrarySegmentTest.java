@@ -54,6 +54,7 @@ class BedrockModelsLibrarySegmentTest {
 
 		for (String id : List.of("anthropic.claude-sonnet-5-5", "us.anthropic.claude-sonnet-5-5",
 				"global.anthropic.claude-haiku-5-5", "jp.anthropic.claude-haiku-5-5", "eu.anthropic.claude-opus-5-5",
+				"global.anthropic.claude-opus-5-6", "us.anthropic.claude-sonnet-5-6",
 				"anthropic.claude-opus-4-7", "us.anthropic.claude-fable-5-1")) {
 			assertEquals(Sampling.REJECTED, library.findParameterRules("aws-bedrock", id).getSampling(), id);
 		}

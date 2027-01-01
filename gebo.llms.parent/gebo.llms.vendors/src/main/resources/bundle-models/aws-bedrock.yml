@@ -695,10 +695,11 @@ ai.gebo.models.providers.aws-bedrock:
       reasoningEfforts: [low, medium, high, xhigh, max]
       source: docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html, 2026-10-11
     - providerId: aws-bedrock
-      models: ["*anthropic.claude-opus-5-5*", "*anthropic.claude-sonnet-5-5*"]
+      models: ["*anthropic.claude-opus-5-5*", "*anthropic.claude-sonnet-5-5*", "*anthropic.claude-opus-5-6*",
+        "*anthropic.claude-sonnet-5-6*"]
       sampling: REJECTED
       reasoningEfforts: [low, medium, high, xhigh, max]
-      source: the Bedrock model cards of Claude Opus 5.5 and Sonnet 5.5, 2026-10-11
+      source: the Bedrock model cards of Claude Opus 5.5 and Sonnet 5.5, 2026-10-11, of Opus 5.6 and Sonnet 5.6, 2027-01-01
     - providerId: aws-bedrock
       models: ["*anthropic.claude-haiku-5-5*", "*anthropic.claude-opus-5*"]
       sampling: REJECTED
