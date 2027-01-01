@@ -3956,6 +3956,8 @@
       "VoiceWaiting": { "label": "waiting for the current answer to end…" },
       "VoiceAnswering": { "label": "preparing the answer…" },
       "VoiceSpeaking": { "label": "reading the answer aloud" },
+      "VoiceHeardBy": { "label": "heard by" },
+      "VoiceReadBy": { "label": "read by" },
       "QueryControl": { "placeholder": "Write a message for the chat bot" },
       "PendingSendHint": {
         "label": "The message will be sent as soon as the chat is ready…"
@@ -4042,9 +4044,10 @@
     "GeboAIAudioControlComponent": {
       "SilenceBtn": { "help": "Silence the voice" },
       "RecordInsecureBtn": { "help": "Speaking needs a secure (HTTPS) connection" },
-      "RecordNoTranscriptBtn": { "help": "Speaking needs a speech to text model: none is configured" },
+      "RecordNoTranscriptBtn": { "help": "Speaking needs a speech to text model, or a chat model that passed the listening test" },
       "LiveInsecureBtn": { "help": "Live voice needs a secure (HTTPS) connection" },
-      "LiveNoTranscriptBtn": { "help": "Live voice needs a speech to text model: none is configured" },
+      "LiveNoTranscriptBtn": { "help": "Live voice needs a speech to text model, or a chat model that passed the listening test" },
+      "LiveSpeechFailedBtn": { "help": "Live voice needs a working text to speech model: the configured one failed its last test" },
       "LiveNoSpeechBtn": { "help": "Live voice needs a text to speech model: none is configured" },
       "LiveBtn": { "help": "Live voice: ask by voice, the answer is read aloud while it is written" },
       "RecordBtn": {

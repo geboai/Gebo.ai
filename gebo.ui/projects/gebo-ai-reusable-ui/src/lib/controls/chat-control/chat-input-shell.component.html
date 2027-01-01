@@ -87,6 +87,12 @@
             <span id="VoiceSpeaking" gebo-ai-text>reading the answer aloud</span>
           }
         }
+        @if (capabilities?.listeningModel) {
+          <span class="chat-input-shell__voice-model">· <span id="VoiceHeardBy" gebo-ai-text>heard by</span> {{ capabilities.listeningModel }}</span>
+        }
+        @if (capabilities?.supportsSpeech && capabilities.speakingModel) {
+          <span class="chat-input-shell__voice-model">· <span id="VoiceReadBy" gebo-ai-text>read by</span> {{ capabilities.speakingModel }}</span>
+        }
       </div>
     }
     <div class="chat-input-shell__frame_chip card flex items-center gap-2 flex-wrap">

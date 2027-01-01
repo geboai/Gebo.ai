@@ -130,6 +130,21 @@ class ModelVoiceCheckTest {
 	}
 
 	@Test
+	void aChatModelWritesDownARecordingWithoutAnsweringIt() throws LLMConfigException {
+		byte[] wav = GModelVoiceTests.recording("umbrella", true);
+		HearingModel model = new HearingModel(AUDIO, m -> " What is the capital of France? ");
+		assertEquals("What is the capital of France?", model.writeDown(wav));
+		assertTrue(Arrays.equals(wav, model.recordings.get(0).getDataAsByteArray()));
+		assertEquals("audio/wav", model.recordings.get(0).getMimeType().toString());
+
+		assertEquals("", new HearingModel(AUDIO, m -> "NO_SPEECH.").writeDown(wav), "a recording without words");
+		assertEquals("", new HearingModel(AUDIO, m -> null).writeDown(wav));
+		assertThrows(LLMConfigException.class, () -> model.writeDown(GModelVoiceTests.recording("umbrella", false)),
+				"what browsers record is converted before");
+		assertEquals(1, model.recordings.size());
+	}
+
+	@Test
 	void aChatModelThatTellsTheWordHears() {
 		GModelVoiceCheck check = savedChat(AUDIO, m -> wordOf(m.getDataAsByteArray(), true).toUpperCase() + ".");
 		assertEquals(Outcome.PASSED, check.getOutcome());

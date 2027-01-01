@@ -505,7 +505,9 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
 
   /** What the live voice misses here: as speaking, and a voice to answer with. */
   protected get liveUnavailable(): VoiceUnavailableReason | undefined {
-    return this.recordUnavailable ?? (this.capabilities && this.capabilities.supportsSpeech !== true ? 'no-speech-model' : undefined);
+    if (this.recordUnavailable || !this.capabilities || this.capabilities.supportsSpeech === true) return this.recordUnavailable;
+    // a voice that is configured and does not speak failed its last test
+    return this.capabilities.speakingModel ? 'speech-model-failed' : 'no-speech-model';
   }
 
   onSpeechEventInternal(data: any, mode: VoiceMode = 'walkie-talkie') {

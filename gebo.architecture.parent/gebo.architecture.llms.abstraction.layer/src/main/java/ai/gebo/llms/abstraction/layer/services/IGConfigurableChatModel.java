@@ -232,6 +232,16 @@ public interface IGConfigurableChatModel<ModelConfig extends GBaseChatModelConfi
 			IChatRequestContext chatContext, ReactiveIdentityUtil runAs, GeboToolCalling toolCalling)
 			throws LLMConfigException;
 
+	/**
+	 * Has the model write down a spoken recording instead of answering it, for a model
+	 * that passed its hearing test ({@link #checkVoice()}).
+	 *
+	 * @param recording the recording, as WAV
+	 * @return the words said, empty when there are none
+	 * @throws LLMConfigException when the recording is not WAV or the model is not usable
+	 */
+	public String writeDown(byte[] recording) throws LLMConfigException;
+
 	@FunctionalInterface
 	public static interface UseChatModel<T> {
 		public T call(ChatModel client);

@@ -26,9 +26,13 @@ import ai.gebo.application.messaging.model.GDataFlowMetaInfos;
 import ai.gebo.application.messaging.model.MetaEndpointType;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
+import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableModel;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableTranscriptModel;
 import ai.gebo.llms.abstraction.layer.services.IGImageModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGTextToSpeechModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelRuntimeConfigurationDao;
+import ai.gebo.llms.chat.abstraction.layer.services.VoiceModels;
 import ai.gebo.model.base.GeboComponentInfo;
 
 /**
@@ -43,7 +47,9 @@ import ai.gebo.model.base.GeboComponentInfo;
  * model, a prompt to an image model, text to a voice. For a GDPR Art. 30 / Art.
  * 44 review those are third parties that see user content and must appear in the
  * register too, so this component reports each configured default media model as
- * its own endpoint, located by the base URL the content is actually sent to.
+ * its own endpoint, located by the base URL the content is actually sent to. The
+ * recorded voice goes to the model that really listens ({@link VoiceModels}), which
+ * may be a chat one.
  * </p>
  *
  * <p>
@@ -64,14 +70,17 @@ public class GMediaModelsDataFlowComponent implements IGMessageEmitter {
 	private final ObjectProvider<IGTranscriptModelRuntimeConfigurationDao> transcriptModelsDaoProvider;
 	private final ObjectProvider<IGTextToSpeechModelRuntimeConfigurationDao> textToSpeechModelsDaoProvider;
 	private final ObjectProvider<IGImageModelRuntimeConfigurationDao> imageModelsDaoProvider;
+	private final ObjectProvider<IGChatModelRuntimeConfigurationDao> chatModelsDaoProvider;
 
 	public GMediaModelsDataFlowComponent(
 			@Autowired ObjectProvider<IGTranscriptModelRuntimeConfigurationDao> transcriptModelsDaoProvider,
 			@Autowired ObjectProvider<IGTextToSpeechModelRuntimeConfigurationDao> textToSpeechModelsDaoProvider,
-			@Autowired ObjectProvider<IGImageModelRuntimeConfigurationDao> imageModelsDaoProvider) {
+			@Autowired ObjectProvider<IGImageModelRuntimeConfigurationDao> imageModelsDaoProvider,
+			@Autowired ObjectProvider<IGChatModelRuntimeConfigurationDao> chatModelsDaoProvider) {
 		this.transcriptModelsDaoProvider = transcriptModelsDaoProvider;
 		this.textToSpeechModelsDaoProvider = textToSpeechModelsDaoProvider;
 		this.imageModelsDaoProvider = imageModelsDaoProvider;
+		this.chatModelsDaoProvider = chatModelsDaoProvider;
 	}
 
 	@Override
@@ -102,8 +111,11 @@ public class GMediaModelsDataFlowComponent implements IGMessageEmitter {
 		flow.setDescription("Speech, transcription and image models");
 
 		boolean any = false;
-		any |= addMediaFlow(flow, "transcript", "Audio transcription request (user speech)", "Speech-to-text model",
-				"Speech-to-text", defaultConfig(transcriptModelsDaoProvider));
+		final IGConfigurableModel<?, ?> listening = listeningModel();
+		any |= addMediaFlow(flow, "transcript", "Audio transcription request (user speech)",
+				listening == null || listening instanceof IGConfigurableTranscriptModel ? "Speech-to-text model"
+						: "Chat model listening to the spoken questions",
+				"Speech-to-text", listening != null ? listening.getConfig() : null);
 		any |= addMediaFlow(flow, "tts", "Speech synthesis request (text)", "Text-to-speech model", "Text-to-speech",
 				defaultConfig(textToSpeechModelsDaoProvider));
 		any |= addMediaFlow(flow, "image", "Image generation prompt", "Image generation model", "Image generation",
@@ -116,6 +128,15 @@ public class GMediaModelsDataFlowComponent implements IGMessageEmitter {
 	 * Resolves the default model configuration for one media use, tolerating both an
 	 * absent DAO (provider disabled) and a repository that has no default yet.
 	 */
+	private IGConfigurableModel<?, ?> listeningModel() {
+		try {
+			return VoiceModels.listening(transcriptModelsDaoProvider.getIfAvailable(),
+					chatModelsDaoProvider.getIfAvailable());
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
 	private GBaseModelConfig defaultConfig(ObjectProvider<? extends ai.gebo.llms.abstraction.layer.services.IGRuntimeModelConfigurationDao<?, ?>> daoProvider) {
 		ai.gebo.llms.abstraction.layer.services.IGRuntimeModelConfigurationDao<?, ?> dao = daoProvider.getIfAvailable();
 		if (dao == null) {
