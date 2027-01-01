@@ -137,11 +137,15 @@
           }
           <markdown lineNumbers lineHighlight mermaid clipboard [mermaidOptions]="options"
           [data]="localizedAnswer(interaction?.response, $safeNavigationMigration(interaction?.response?.queryResponse))"></markdown>
-          @for (message of unansweredMessages(interaction?.response); track $index) {
+          @for (message of unansweredMessages(interaction?.response, interaction?.interrupted); track $index) {
             <div class="gebo-ai-reusable-chat__interaction-unanswered" role="status">
               <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
               <div>
-                <span id="UnansweredLabel" class="gebo-ai-reusable-chat__interaction-unanswered-label" gebo-ai-text>This question got no answer</span>
+                @if (interaction?.interrupted) {
+                  <span id="InterruptedLabel" class="gebo-ai-reusable-chat__interaction-unanswered-label" gebo-ai-text>This answer was interrupted</span>
+                } @else {
+                  <span id="UnansweredLabel" class="gebo-ai-reusable-chat__interaction-unanswered-label" gebo-ai-text>This question got no answer</span>
+                }
                 <div>{{message.summary}}</div>
                 @if (message.detail && message.detail !== message.summary) {
                   <div class="gebo-ai-reusable-chat__interaction-unanswered-detail">{{message.detail}}</div>

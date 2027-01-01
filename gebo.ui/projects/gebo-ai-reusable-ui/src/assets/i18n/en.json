@@ -3838,6 +3838,7 @@
       "NoUrlSetYet": { "label": "No url set yet" },
       "PreviewGeboTitle": { "label": "Displaying content" },
       "UnansweredLabel": { "label": "This question got no answer" },
+      "InterruptedLabel": { "label": "This answer was interrupted" },
       "ReceivedResponsesBadge": {
         "help": "Chat responses received while streaming this answer"
       }
