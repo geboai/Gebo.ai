@@ -22,6 +22,7 @@ import org.apache.hc.core5.http.HttpHost;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch._types.FieldValue;
@@ -46,6 +47,7 @@ import ai.gebo.model.DocumentMetaInfos;
  * ACL filter of the searches ({@code terms} on {@code acl_aliases}). Skipped where
  * docker is not available.
  */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 class FullTextAclOnARealIndexTest {
 	private static final String INDEX = "kb_chunks";

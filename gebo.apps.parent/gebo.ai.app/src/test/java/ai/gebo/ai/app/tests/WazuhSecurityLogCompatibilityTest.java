@@ -103,6 +103,7 @@ import tools.jackson.databind.ObjectMapper;
  * is {@code docs/wazuh-integration.md} and {@code deploy/wazuh/}.
  * </p>
  */
+@Tag("containers")
 @Tag("wazuh-log-compatibility")
 public class WazuhSecurityLogCompatibilityTest {
 

@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -31,6 +32,7 @@ import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract;
  * Changes the ACL of vectors stored as Spring AI stores them for Atlas, on an ordinary
  * MongoDB: only the searches need Atlas. Skipped where docker is not available.
  */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 class AclOfDocumentsOnMongoTest {
 	@Container

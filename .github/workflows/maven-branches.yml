@@ -1,0 +1,28 @@
+# Build and tests of the pushes on the branches, without the tests that start containers
+# (JUnit tag "containers"): those take more than two hours, all the others a few minutes.
+# The full suite runs on the pull requests and on develop (maven.yml), and on master
+# (maven-publish.yml).
+
+name: Maven Compile & Test without containers
+
+on:
+  push:
+    branches-ignore:
+      - develop
+      - master
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up JDK 25
+      uses: actions/setup-java@v4
+      with:
+        java-version: '25'
+        distribution: 'temurin'
+        cache: maven
+    - name: Build with Maven, no tests on containers
+      run: mvn -B package --file pom.xml -DexcludedGroups=containers

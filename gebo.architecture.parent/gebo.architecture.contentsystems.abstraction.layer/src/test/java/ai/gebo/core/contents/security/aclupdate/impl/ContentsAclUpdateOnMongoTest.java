@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -73,6 +74,7 @@ import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
  * Updates the ACL of ingested contents on a real MongoDB, with stores of chunks in
  * memory. Skipped where docker is not available.
  */
+@Tag("containers")
 @Testcontainers(disabledWithoutDocker = true)
 @SuppressWarnings({ "unchecked", "rawtypes" })
 class ContentsAclUpdateOnMongoTest {
