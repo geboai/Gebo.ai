@@ -194,12 +194,19 @@ ai.gebo.llms.vendors.setup.config:
               description: GPT Image 2.5 Flare (fast image generation)
             - code: gpt-image-2.5-sunburst
               description: GPT Image 2.5 Sunburst (highest quality)
-        # No TTS preset: "The tts-1, tts-1-hd, and gpt-4o-mini-tts models are deprecated
-        # and will shut down on January 6, 2027. Migrate to gpt-realtime-2.1-mini using the
-        # Realtime API", and "gpt-realtime-2.1-mini isn't a supported model for
-        # /v1/audio/speech" (developers.openai.com/api/docs/guides/text-to-speech,
-        # 2026-11-27): no current OpenAI model takes the speech endpoint the openai-tts
-        # handler calls. A text to speech model of another vendor serves instead.
+        # tts-1, tts-1-hd and gpt-4o-mini-tts shut down on 2027-01-06
+        # (developers.openai.com/api/docs/deprecations, 2027-01-01). gpt-audio-1.5 speaks
+        # through Chat Completions, "The best voice model for audio in, audio out with Chat
+        # Completions" (its page, 2027-01-01): the openai-tts handler calls it there and has
+        # it read the text (OpenAiAudioChat). gpt-realtime-2.1-mini takes the Realtime API
+        # only.
+        - type: TTS
+          serviceHandler: openai-tts
+          doModelsLookup: true
+          choices:
+            - code: gpt-audio-1.5
+              description: GPT Audio 1.5 (text to speech)
+              defaultChoice: true
         - type: TRANSCRIPT
           serviceHandler: openai-transcript
           doModelsLookup: true

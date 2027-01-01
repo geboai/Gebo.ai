@@ -193,6 +193,24 @@ class PresetChoiceDefaultsTest {
 	}
 
 	@Test
+	void openAIPresetsTheVoiceModelItsSpeechHandlerCalls() throws Exception {
+		StandardEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources().addFirst(new GeboYamlPropertySourceFactory().createPropertySource(null,
+				new EncodedResource(new ClassPathResource("llms-fast-setup-library/library.yml"))));
+		LLMSVendorsSetupConfig library = Binder.get(environment)
+				.bind("ai.gebo.llms.vendors.setup.config", LLMSVendorsSetupConfig.class).get();
+
+		List<LLMModelPresetChoice> voices = library.getVendors().stream()
+				.filter(v -> "openai".equals(v.getVendorInfo().getVendorId()))
+				.flatMap(v -> v.getPresets().stream()).filter(p -> p.getType() == ModelType.TTS)
+				.peek(p -> assertEquals("openai-tts", p.getServiceHandler())).flatMap(p -> p.getChoices().stream())
+				.toList();
+		assertEquals(List.of("gpt-audio-1.5"), voices.stream().map(LLMModelPresetChoice::getCode).toList(),
+				"tts-1, tts-1-hd and gpt-4o-mini-tts shut down on 2027-01-06");
+		assertTrue(voices.get(0).isDefaultChoice());
+	}
+
+	@Test
 	void theCloudVendorsDeclareTheCredentialsTheyTake() throws Exception {
 		StandardEnvironment environment = new StandardEnvironment();
 		environment.getPropertySources().addFirst(new GeboYamlPropertySourceFactory().createPropertySource(null,
