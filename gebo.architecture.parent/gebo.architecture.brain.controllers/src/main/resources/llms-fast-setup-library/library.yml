@@ -659,10 +659,17 @@ ai.gebo.llms.vendors.setup.config:
               uses: CHAT
               defaultChoice: true
               thinking: MEDIUM_THINKING
-            # Kept as an option but no longer the default: gpt-oss-120b is unreliable at
-            # function calling, which a chat that dispatches tools depends on.
-            - code: openai/gpt-oss-120b
-              description: OpenAI Gpt OSS 120b
+            # The stronger chat models offered beside the default, both with tools, pictures
+            # and a context of about a million tokens (openrouter.ai/api/v1/models,
+            # 2027-01-01). They replace gpt-oss-120b, unreliable at function calling, which a
+            # chat that dispatches tools depends on.
+            - code: anthropic/claude-sonnet-5.6
+              description: Anthropic Claude Sonnet 5.6
+              uses: CHAT
+              thinking: MEDIUM_THINKING
+            # Its efforts are high and none: MEDIUM_THINKING is sent as high.
+            - code: mistralai/mistral-large-4-0
+              description: Mistral Large 4
               uses: CHAT
               thinking: MEDIUM_THINKING
             # DeepSeek retired V4 Flash ("The previous-generation models V4 Flash and V4
@@ -672,12 +679,20 @@ ai.gebo.llms.vendors.setup.config:
               description: DeepSeek V4.1 Flash
               uses: CHAT
               thinking: MEDIUM_THINKING
-            # LOW_THINKING is sent as reasoning_effort "low", which openrouter.ai documents
-            # among its request parameters: the same choice as regolo.ai's gpt-oss-20b.
-            - code: openai/gpt-oss-20b
-              description: OpenAI Gpt OSS 20b
+            # The internal services' model, the same as the openai vendor's: its reasoning is
+            # not mandatory and its efforts list none, which NO_THINKING sends
+            # (openrouter.ai/api/v1/models, 2027-01-01).
+            - code: openai/gpt-6-luna
+              description: OpenAI GPT-6 Luna
               uses: INTERNAL_SERVICES
-              thinking: LOW_THINKING
+              thinking: NO_THINKING
+            # The system architect model, the same as the google-vertex vendor's: a context of
+            # 1,048,576 tokens, tools, effort medium among its own
+            # (openrouter.ai/api/v1/models, 2027-01-01).
+            - code: google/gemini-4-hydrogen
+              description: Google Gemini 4 Hydrogen
+              uses: ARCHITECT
+              thinking: MEDIUM_THINKING
         - type: EMBEDDING
           serviceHandler: embedding-openrouter.ai
           choices:
@@ -689,8 +704,10 @@ ai.gebo.llms.vendors.setup.config:
           serviceHandler: ranker-openrouter.ai
           doModelsLookup: true
           choices:
-            - code: cohere/rerank-4-pro
-              description: Chohere Rerank 4 pro
+            # "the higher-accuracy tier of Cohere's Rerank 5 family", served at the same
+            # /api/v1/rerank (openrouter.ai/api/v1/models, 2027-01-01).
+            - code: cohere/rerank-5-pro
+              description: Cohere Rerank 5 Pro
               defaultChoice: true
         # Image generation was the one model type openrouter.ai had a handler for -
         # images-openrouter.ai, which resolves its choices by the image output modality -
@@ -752,7 +769,10 @@ ai.gebo.llms.vendors.setup.config:
               description: MiniMax Speech 2.8 Turbo (multilanguage)
             # microsoft/mai-voice-2 is no longer in OpenRouter's speech models list, only 2.1 and
             # 2.1-flash are (openrouter.ai/api/v1/audio/speech/models, 2027-01-01), whose voices
-            # are named by language ("it-IT-Rosa:MAI-Voice-2.1").
+            # are named by language ("it-IT-Rosa:MAI-Voice-2.1"): the speech
+            # handler takes one of the listener's language. It answers in mp3 and pcm.
+            - code: microsoft/mai-voice-2.1
+              description: Microsoft MAI Voice 2.1 (23 languages)
             # Replaces google/gemini-3.1-flash-tts-preview: OpenRouter's speech models list
             # calls it "the successor to [Gemini 3.1 Flash TTS Preview]", with the same 30
             # voices and the same pcm and wav output (openrouter.ai/api/v1/audio/speech/models,

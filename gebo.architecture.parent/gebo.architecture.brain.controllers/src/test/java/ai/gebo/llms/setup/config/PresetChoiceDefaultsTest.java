@@ -162,11 +162,34 @@ class PresetChoiceDefaultsTest {
 						preset.getCode() + ": a frontier model is not the service model");
 			}
 		}
-		// the vendors serving a model the models library tells fit for the role: NVidia and
-		// OpenRouter.ai serve the flash variant of GLM 5.3 only, which is not a frontier model
+		// the vendors presetting a model the models library tells fit for the role: NVidia
+		// serves the flash variant of GLM 5.3 only, which is not a frontier model
 		assertEquals(java.util.Map.of("openai", "gpt-6.3-astra", "anthropic", "claude-fable-5-2", "aws-bedrock",
 				"global.anthropic.claude-opus-5-5", "google-vertex", "gemini-4-hydrogen", "mistral.ai", "zai-glm-5-3",
-				"regolo.ai", "glm5.3"), architects);
+				"regolo.ai", "glm5.3", "openrouter.ai", "google/gemini-4-hydrogen"), architects);
+	}
+
+	@Test
+	void openRouterPresetsAModelForEveryRoleOfTheChatModels() throws Exception {
+		StandardEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources().addFirst(new GeboYamlPropertySourceFactory().createPropertySource(null,
+				new EncodedResource(new ClassPathResource("llms-fast-setup-library/library.yml"))));
+		LLMSVendorsSetupConfig library = Binder.get(environment)
+				.bind("ai.gebo.llms.vendors.setup.config", LLMSVendorsSetupConfig.class).get();
+
+		List<LLMModelPresetChoice> chat = library.getVendors().stream()
+				.filter(v -> "openrouter.ai".equals(v.getVendorInfo().getVendorId()))
+				.flatMap(v -> v.getPresets().stream()).filter(p -> p.getType() == ModelType.CHAT)
+				.flatMap(p -> p.getChoices().stream()).toList();
+
+		assertEquals(List.of("z-ai/glm-5.3-flash", "anthropic/claude-sonnet-5.6", "mistralai/mistral-large-4-0",
+				"deepseek/deepseek-v4.1-flash", "openai/gpt-6-luna", "google/gemini-4-hydrogen"),
+				chat.stream().map(LLMModelPresetChoice::getCode).toList());
+		assertEquals(List.of("z-ai/glm-5.3-flash"),
+				chat.stream().filter(LLMModelPresetChoice::isDefaultChoice).map(LLMModelPresetChoice::getCode).toList());
+		LLMModelPresetChoice services = chat.get(4);
+		assertEquals(List.of(ChatModelsUses.INTERNAL_SERVICES), services.getUses());
+		assertEquals(ChatModelThinkingOption.NO_THINKING, services.thinkingFor(services.getUses()));
 	}
 
 	@Test

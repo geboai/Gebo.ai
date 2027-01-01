@@ -58,6 +58,39 @@ ai.gebo.models.providers.openrouter:
       maxOutputToken: 117964
       description: GPT-OSS 20B
       informativeUrl: https://openrouter.ai/openai/gpt-oss-20b
+    # Read on the same list 2027-01-01.
+    - providerId: openrouter.ai
+      modelId: anthropic/claude-sonnet-5.6
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1000000
+      maxOutputToken: 128000
+      description: Claude Sonnet 5.6
+      informativeUrl: https://openrouter.ai/anthropic/claude-sonnet-5.6
+    - providerId: openrouter.ai
+      modelId: mistralai/mistral-large-4-0
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1048576
+      maxOutputToken: 262144
+      description: Mistral Large 4
+      informativeUrl: https://openrouter.ai/mistralai/mistral-large-4-0
+    - providerId: openrouter.ai
+      modelId: openai/gpt-6-luna
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1050000
+      maxOutputToken: 128000
+      description: GPT-6 Luna
+      informativeUrl: https://openrouter.ai/openai/gpt-6-luna
+    - providerId: openrouter.ai
+      modelId: google/gemini-4-hydrogen
+      chatModel: true
+      embeddingModel: false
+      contextLength: 1048576
+      maxOutputToken: 943718
+      description: Gemini 4 Hydrogen
+      informativeUrl: https://openrouter.ai/google/gemini-4-hydrogen
     - providerId: openrouter.ai
       modelId: qwen/qwen3-embedding-8b
       chatModel: false
@@ -79,6 +112,20 @@ ai.gebo.models.providers.openrouter:
       models: ["minimax/speech-*"]
       speechVoice: alloy
       source: tried with a live key, recorded in the setup library presets
+    # Gemini 4 through OpenRouter: "For Gemini 3.6 Flash and later, custom values for
+    # sampling parameters (temperature, topP, and topK) aren't supported and are ignored if
+    # set" (the google-vertex rule of the same models): not sent.
+    - providerId: openrouter.ai
+      models: ["google/gemini-4*"]
+      sampling: IGNORED
+      source: docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference, 2026-11-27
+    # The system architect role (ChatModelsUses.ARCHITECT): the model the google-vertex
+    # vendor presets for it, served here with the same context of 1,048,576 tokens. A choice
+    # of the platform, not a provider's statement (2027-01-01).
+    - providerId: openrouter.ai
+      models: ["google/gemini-4-hydrogen*"]
+      architect: true
+      source: platform choice of the architect models, 2027-01-01; context length as in modelsInfo of this file
     # Gemini 3 through OpenRouter: Google strongly recommends keeping its default
     # temperature 1.0, lower ones may loop or degrade reasoning
     # (docs.cloud.google.com/vertex-ai/generative-ai/docs/start/get-started-with-gemini-3,
