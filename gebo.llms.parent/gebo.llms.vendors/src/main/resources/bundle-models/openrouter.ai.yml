@@ -73,6 +73,12 @@ ai.gebo.models.providers.openrouter:
       models: ["google/gemini-*tts*"]
       speechFormat: pcm
       source: live 400 from openrouter.ai, recorded in the setup library presets
+    # MiniMax "accepts arbitrary MiniMax voice IDs" (openrouter.ai/api/v1/models, 2027-01-01)
+    # and publishes English ones only: it keeps the voice it was tried with end to end.
+    - providerId: openrouter.ai
+      models: ["minimax/speech-*"]
+      speechVoice: alloy
+      source: tried with a live key, recorded in the setup library presets
     # Gemini 3 through OpenRouter: Google strongly recommends keeping its default
     # temperature 1.0, lower ones may loop or degrade reasoning
     # (docs.cloud.google.com/vertex-ai/generative-ai/docs/start/get-started-with-gemini-3,

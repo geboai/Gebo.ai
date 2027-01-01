@@ -61,7 +61,8 @@ def parameter_rule(rules, provider_id, model_id):
         if rule.get("providerId") != provider_id:
             continue
         if not (rule.get("sampling") or rule.get("reasoningEfforts") or rule.get("queryInputType")
-                or rule.get("documentInputType") or rule.get("speechFormat")):
+                or rule.get("documentInputType") or rule.get("speechFormat")
+                or rule.get("speechVoice")):
             continue
         if any(matches(p, model_id) for p in rule.get("models") or []):
             return rule

@@ -51,6 +51,7 @@ import ai.gebo.llms.openai_compat.services.GenericOpenAIAPIRankerModelConfigurat
 import ai.gebo.llms.openai_compat.services.GenericOpenAIAPIDecisionModelConfigurationSupportService;
 import ai.gebo.llms.openai_compat.services.ModelsListProviderProxyService;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.llms.models.metainfos.IGModelsLibraryDao;
 import io.micrometer.observation.ObservationRegistry;
 import jakarta.annotation.PostConstruct;
@@ -117,6 +118,8 @@ public class GenericOpenAIProvidersAssembler {
 	final IChatModelUsageAdvisorFactory usageAdvisorFactory;
 	final ObservationRegistry observationRegistry;
 	final IGModelsLibraryDao modelsLibrary;
+	/** Tells the language of the person a text is spoken to. */
+	final IGSecurityService securityService;
 
 	/**
 	 * Initializes and registers all configured OpenAI-compatible providers. This
@@ -157,7 +160,7 @@ public class GenericOpenAIProvidersAssembler {
 			for (GenericOpenAITextToSpeechModelType pc : config.getTextToSpeechModelProviders()) {
 				GenericOpenAIAPITextToSpeechModelConfigurationSupportService service = new GenericOpenAIAPITextToSpeechModelConfigurationSupportService(
 						pc, secretService, openaiApiUtil, modelsListProxyService, serviceClientsProviderFactory,
-						configureHandler, modelsLibrary);
+						configureHandler, modelsLibrary, securityService);
 				textToSpeechProvidersRepo.addImplementation(service);
 			}
 		}

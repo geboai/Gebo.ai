@@ -77,4 +77,8 @@ public class OpenRouterModel {
 	/** The date (yyyy-MM-dd) the model leaves OpenRouter, null while none is planned. */
 	@JsonProperty("expiration_date")
 	private String expirationDate;
+
+	/** The voices a speech model is published with, as its requests name them. */
+	@JsonProperty("supported_voices")
+	private List<String> supportedVoices;
 }

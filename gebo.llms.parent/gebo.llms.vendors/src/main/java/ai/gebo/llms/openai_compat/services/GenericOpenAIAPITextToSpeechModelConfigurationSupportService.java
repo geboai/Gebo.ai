@@ -16,6 +16,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.model.NoopApiKey;
+import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 import org.springframework.ai.openai.OpenAiAudioSpeechModel;
 import org.springframework.ai.openai.OpenAiAudioSpeechOptions;
 
@@ -39,7 +40,9 @@ import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboSecretType;
 import ai.gebo.secrets.model.GeboTokenContent;
+import ai.gebo.openrouter.client.model.OpenRouterModel;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.services.IGSecurityService;
 import lombok.AllArgsConstructor;
 
 /**
@@ -81,6 +84,9 @@ public class GenericOpenAIAPITextToSpeechModelConfigurationSupportService implem
 	/** The library the parameter rules of the speech models are read from, may be null. */
 	final IGModelsLibraryDao modelsLibrary;
 
+	/** Tells the language of the person a text is spoken to. */
+	final IGSecurityService securityService;
+
 	/**
 	 * Implementation of OpenAI's text-to-speech model that extends the abstract
 	 * configurable model.
@@ -93,6 +99,11 @@ public class GenericOpenAIAPITextToSpeechModelConfigurationSupportService implem
 		 * header to be playable.
 		 */
 		private volatile boolean pcmOnly = false;
+		/**
+		 * The voices the provider publishes for the model, null when it publishes none or
+		 * the model's parameter rules name the one to ask for.
+		 */
+		private volatile List<String> voices = null;
 
 		/**
 		 * Converts text to speech and returns the audio as an InputStream.
@@ -103,7 +114,16 @@ public class GenericOpenAIAPITextToSpeechModelConfigurationSupportService implem
 		 */
 		@Override
 		public InputStream call(String text) {
-			byte buffer[] = model.call(text);
+			final String voice = voices == null || voices.isEmpty() ? null
+					: SpeechVoices.choose(voices, SpeechVoices.languageOfTheListener(securityService));
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Speech of model {} asked with the voice {}", getCode(),
+						voice != null ? voice : model.getOptions().getVoice());
+			}
+			byte buffer[] = voice == null ? model.call(text)
+					: model.call(new TextToSpeechPrompt(text,
+							OpenAiAudioSpeechOptions.builder().from(model.getOptions()).voice(voice).build()))
+							.getResult().getOutput();
 			if (pcmOnly) {
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("Speech of model {}: {} bytes of pcm wrapped as WAV", getCode(),
@@ -153,9 +173,14 @@ public class GenericOpenAIAPITextToSpeechModelConfigurationSupportService implem
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Speech model {} ({}) asks for {}", config.getCode(), modelName, pcmOnly ? "pcm" : "mp3");
 			}
+			final String ruledVoice = rules != null ? rules.getSpeechVoice() : null;
+			final OpenRouterModel listed = config.getChoosedModel() != null
+					? OpenRouterLiveParameterRules.asModel(config.getChoosedModel().getNativeModelMetaInfos())
+					: null;
+			voices = ruledVoice == null && listed != null ? listed.getSupportedVoices() : null;
 			OpenAiAudioSpeechOptions.Builder optionsBuilder = OpenAiAudioSpeechOptions.builder()
 					.model(modelName)
-					.voice(OpenAiAudioSpeechOptions.Voice.ALLOY)
+					.voice(ruledVoice != null ? ruledVoice : OpenAiAudioSpeechOptions.Voice.ALLOY.getValue())
 					.responseFormat(pcmOnly ? OpenAiAudioSpeechOptions.AudioResponseFormat.PCM
 							: OpenAiAudioSpeechOptions.AudioResponseFormat.MP3)
 					.speed(1.0);

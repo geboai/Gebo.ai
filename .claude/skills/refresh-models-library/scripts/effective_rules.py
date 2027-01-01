@@ -46,7 +46,8 @@ def covers(rule, provider_id, model_id):
 
 def states_parameters(rule):
     return bool(rule.get("sampling") or rule.get("reasoningEfforts") or rule.get("queryInputType")
-                or rule.get("documentInputType") or rule.get("speechFormat"))
+                or rule.get("documentInputType") or rule.get("speechFormat")
+                or rule.get("speechVoice"))
 
 
 def first(rules, provider_id, model_id, telling):
