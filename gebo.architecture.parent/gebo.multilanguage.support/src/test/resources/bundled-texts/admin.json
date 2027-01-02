@@ -1,0 +1,4 @@
+{
+  "Setup": { "Wizard": { "Title": { "label": "Wizard" } } },
+  "Chat": { "Panel": { "Title": { "label": "Chat of the administration" } } }
+}

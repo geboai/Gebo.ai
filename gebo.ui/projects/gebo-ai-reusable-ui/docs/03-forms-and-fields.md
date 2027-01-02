@@ -43,6 +43,35 @@ providers: [
 `fieldHostComponentName(entityName: string)` is a shortcut when you don't need dynamic host
 resolution: `{ provide: GEBO_AI_FIELD_HOST, useValue: fieldHostComponentName("MyEntity") }`.
 
+### Where the texts are, and how your application adds its own
+
+Each library ships the texts of its own screens, one `<lang>.json` per language in `src/assets/i18n`:
+`@gebo.ai/reusable-ui` (the shared controls, the chat, the shell) and `@gebo.ai/admin-ui` (the
+administration and the setup). An application copies the folders of the libraries it uses, and its own,
+each under a path of its own, and lists them for ngx-translate, which merges them in that order:
+
+```jsonc
+// angular.json, "assets"; the texts of reusable-ui come with the rest of its assets
+{ "glob": "**/*", "input": "node_modules/@gebo.ai/reusable-ui/src/assets", "output": "/assets/" },
+{ "glob": "**/*", "input": "node_modules/@gebo.ai/admin-ui/src/assets/i18n", "output": "/assets/i18n-admin/" },
+{ "glob": "**/*", "input": "src/i18n", "output": "/assets/i18n-myapp/" }
+```
+```ts
+// app.module.ts
+{
+  provide: TRANSLATE_HTTP_LOADER_CONFIG,
+  useValue: { resources: [
+    { prefix: "/assets/i18n/", suffix: ".json" },
+    { prefix: "/assets/i18n-admin/", suffix: ".json" },  // only with @gebo.ai/admin-ui
+    { prefix: "/assets/i18n-myapp/", suffix: ".json" }   // wins over the others on the same text
+  ] }
+}
+```
+
+A file missing for a language is not an error: its texts stay in English. An application with
+`@gebo.ai/admin-ui` that lists `/assets/i18n/` alone shows the whole administration in English. With a
+Gebo.ai backend, extend `BundledTextResourcesDao` with the same files, so that its catalogue of texts has them too.
+
 Language switcher: `<gebo-ai-language-choice-component>` (CVA, value = language code string).
 App-header variant: `<gebo-ai-main-language-choice [menuItem]="langMenuItem">` (persists to
 `localStorage['gebo.ai.lang']`, defaults to browser language if supported).

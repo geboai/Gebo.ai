@@ -1,36 +1,15 @@
 package ai.gebo.ui;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.LinkedHashMap;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import tools.jackson.databind.ObjectMapper;
+import ai.gebo.multilanguage.support.services.BundledTextResourcesDao;
 
-import ai.gebo.multilanguage.support.services.IExistingBundledTextResourcesDao;
-
+/** The English texts of this UI: those of the reusable library and those of the administration. */
 @Service
-public class ExistingBundledTextResourcesDaoImpl implements IExistingBundledTextResourcesDao {
-	private final static String EN_FILE = "/static/assets/i18n/en.json";
-	private final static Logger LOGGER = LoggerFactory.getLogger(ExistingBundledTextResourcesDaoImpl.class);
+public class ExistingBundledTextResourcesDaoImpl extends BundledTextResourcesDao {
 
 	public ExistingBundledTextResourcesDaoImpl() {
-
-	}
-
-	@Override
-	public LinkedHashMap getAllEnglishResources() {
-		LOGGER.info("Calling getAllEnglishResources()");
-		ObjectMapper objectMapper = new ObjectMapper();
-		InputStream is = getClass().getResourceAsStream(EN_FILE);
-		if (is == null)
-			throw new RuntimeException("Cannot load " + EN_FILE);
-
-		return objectMapper.readValue(is, LinkedHashMap.class);
-
+		super("/static/assets/i18n/en.json", "/static/assets/i18n-admin/en.json");
 	}
 
 }

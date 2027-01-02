@@ -1,6 +1,6 @@
 ---
 name: i18n-component-resources
-description: Add or refresh the multilanguage resources of an Angular component in gebo.ui/projects/gebo-ai-reusable-ui/src/assets/i18n/en.json (and optionally a translated <lang>.json), by reading the component's template/providers and deriving the module/entity/component/field keys the gebo.multilanguage.support system expects. Use when asked to "make a component multilanguage", "add the i18n resources for X", "translate component X", "update en.json for X", or when a new control's labels/tooltips are still hardcoded English on screen.
+description: Add or refresh the multilanguage resources of an Angular component in the en.json of its library, gebo.ui/projects/gebo-ai-admin-ui/src/assets/i18n or gebo.ui/projects/gebo-ai-reusable-ui/src/assets/i18n (and optionally a translated <lang>.json), by reading the component's template/providers and deriving the module/entity/component/field keys the gebo.multilanguage.support system expects. Use when asked to "make a component multilanguage", "add the i18n resources for X", "translate component X", "update en.json for X", or when a new control's labels/tooltips are still hardcoded English on screen.
 user-invocable: true
 allowed-tools:
   - Read
@@ -143,9 +143,17 @@ descriptions). Those are data, not UI chrome, and have no stable id.
 
 ## 4. Editing `en.json` safely
 
-Path: `gebo.ui/projects/gebo-ai-reusable-ui/src/assets/i18n/en.json`
-(shipped to the backend as `/static/assets/i18n/en.json`, loaded by
-`gebo.ui/src/main/java/ai/gebo/ui/ExistingBundledTextResourcesDaoImpl.java`).
+Each library keeps the texts of its own screens, so the file follows the component:
+
+| The component is in | File | Served as |
+|---|---|---|
+| `gebo-ai-admin-ui` | `gebo.ui/projects/gebo-ai-admin-ui/src/assets/i18n/en.json` | `/assets/i18n-admin/en.json` |
+| `gebo-ai-reusable-ui`, `gebo-ai-chat-ui`, the app shell | `gebo.ui/projects/gebo-ai-reusable-ui/src/assets/i18n/en.json` | `/assets/i18n/en.json` |
+
+An entity lives in one file only, also when both hold its module (`SetupWizardPanelModule`:
+the panel in the reusable library, the wizards in the administration). The app merges the two,
+and so does the backend (`gebo.ui/src/main/java/ai/gebo/ui/ExistingBundledTextResourcesDaoImpl.java`).
+The commands below name the reusable library's folder: use the one of your component.
 
 Its own formatting: **2-space indent, `": "` separators, LF**, top-level keys in insertion
 order, and a field object with a single entry written on one line (`"Foo": { "label": "…" }`)
@@ -226,7 +234,7 @@ npx ng build gebo-ai-reusable-ui        # only if the template/providers changed
 To see it actually applied, the whole chain has to be alive — the resource file is the
 last link, not the first. In order:
 
-1. `assets/i18n/<lang>.json` is fetched (check `performance.getEntriesByType('resource')`
+1. `assets/i18n/<lang>.json` and `assets/i18n-admin/<lang>.json` are fetched (check `performance.getEntriesByType('resource')`
    in the page — if nothing i18n-shaped appears, the loader is misconfigured, not your JSON);
 2. `assets/languages-choice.json` is fetched, or the language dropdown is empty;
 3. a language component is mounted somewhere (`<gebo-ai-main-language-choice>` in the
