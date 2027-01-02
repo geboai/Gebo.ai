@@ -153,6 +153,20 @@ class ModelVoiceCheckTest {
 	}
 
 	@Test
+	void anIntegrationWithItsOwnWayForTheRecordingsIsTriedToo() {
+		HearingModel model = new HearingModel(GModelCarriedMediaTypes.none(),
+				m -> wordOf(m.getDataAsByteArray(), true)) {
+			@Override
+			protected boolean isRecordingDeliverable() {
+				return true;
+			}
+		};
+		assertDoesNotThrow(model::testCall);
+		assertEquals(Outcome.PASSED, model.getConfig().getVoiceCheck().getOutcome());
+		assertTrue(!model.acceptsMedia("audio/wav"), "the attached recordings are another matter");
+	}
+
+	@Test
 	void aChatModelThatIgnoresTheRecordingAndGuessesDoesNotHear() {
 		GModelVoiceCheck check = savedChat(AUDIO, m -> "The word is apple");
 		assertEquals(Outcome.FAILED, check.getOutcome());

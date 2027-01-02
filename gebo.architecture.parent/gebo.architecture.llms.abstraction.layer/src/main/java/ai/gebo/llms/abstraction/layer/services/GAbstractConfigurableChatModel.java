@@ -643,6 +643,15 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 		}
 	}
 
+	/**
+	 * Whether the provider's integration can give the model a recording to listen to, its
+	 * listening test and the spoken questions: when it carries them among the attached
+	 * files, or has a way of its own for them.
+	 */
+	protected boolean isRecordingDeliverable() {
+		return getCarriedMediaTypes().carries(GModelVoiceTests.WAV);
+	}
+
 	/** How long the answer to the recording is waited for. */
 	private static final long HEARING_TIMEOUT_SECONDS = 45;
 
@@ -654,7 +663,7 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 	 */
 	@Override
 	public GModelVoiceCheck checkVoice() {
-		if (!getCarriedMediaTypes().carries(GModelVoiceTests.WAV)) {
+		if (!isRecordingDeliverable()) {
 			return GModelVoiceTests.result(config, GModelVoiceCheck.Outcome.NOT_CARRIED, null, null);
 		}
 		final String word = GModelVoiceTests.anyWord();
