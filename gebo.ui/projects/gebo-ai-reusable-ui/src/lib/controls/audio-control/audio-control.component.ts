@@ -190,11 +190,11 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             }));
             if (this.mediaStream === microphone) {
                 this.stopMeasuring = stop;
-                this.endsAtPause = true;
             } else {
                 stop();
             }
         } catch (error) {
+            this.endsAtPause = false;
             console.warn("The pauses cannot be heard on this browser: the question is sent with stop", error);
         }
     }
@@ -300,7 +300,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             GeboAIAudioControlComponent.inUse = this;
         }
         this.recordingMode = mode;
-        this.endsAtPause = false;
+        this.endsAtPause = mode === 'live';
         this.recordingStarted.emit(mode);
         this.recording = true;
         this.errorState = false;

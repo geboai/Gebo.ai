@@ -43,6 +43,13 @@ describe("the pause that ends a question", () => {
         expect(hear([1, -65], [3, words(-20, -65)], [10, -40])?.[0]).toBe("said");
     });
 
+    it("is heard over somebody typing or speaking further away", () => {
+        const typing = (millis: number) => millis % 200 < 50 ? -42 : -60;
+        expect(hear([1, typing], [4, words(-25, -60)], [10, typing])).toEqual(["said", 6.9]);
+        expect(hear([1, words(-45, -60)], [4, words(-25, -45)], [10, words(-45, -60)])).toEqual(["said", 6.9]);
+        expect(hear([29, typing])).toBeUndefined();
+    });
+
     it("is not looked for before the words: a knock is no question, and nobody is waited for forever", () => {
         expect(hear([2, -60], [0.1, -10], [10, -60])).toBeUndefined();
         expect(hear([40, -60])).toEqual(["nothing-said", 30]);

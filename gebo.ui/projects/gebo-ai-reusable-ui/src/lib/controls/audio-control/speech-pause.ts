@@ -11,10 +11,12 @@
 const PAUSE_MILLIS = 2000;
 /** How long the person is waited for when nothing is said. */
 const NOTHING_SAID_MILLIS = 30000;
-/** The words of a question last at least this much: a click or a knock is shorter. */
+/** A question has a sound at least this long in it: the noise of a key or a knock is shorter. */
 const MIN_SPEECH_MILLIS = 200;
 /** How much louder than the room a voice is. */
 const OVER_THE_ROOM_DB = 10;
+/** How much lower than the person who speaks the sounds not theirs are: typing, people further away. */
+const UNDER_THE_VOICE_DB = 12;
 /** The quietest room considered: microphones that clean their sound give no noise at all between the words. */
 const QUIETEST_ROOM_DB = -65;
 /** The room is as loud as the quietest moment of this time: who speaks has shorter breaks between the words. */
@@ -31,8 +33,11 @@ export class SpeechPause {
     private quietest: [number, number][] = [];
     private start?: number;
     private last = 0;
+    /** How long the sound heard now lasts, until it is long enough to be a voice. */
     private spoken = 0;
     private lastVoice = 0;
+    /** The loudest levels heard, as many as the shortest voice has: the lowest of them is no single knock. */
+    private loudest: number[] = [];
 
     /** The loudness measured at a moment, in milliseconds and decibels; gives what it tells, if anything. */
     heard(now: number, level: number): SpeechEnd | undefined {
@@ -47,11 +52,11 @@ export class SpeechPause {
         while (this.quietest[0][0] < now - ROOM_MILLIS) {
             this.quietest.shift();
         }
-        if (level > this.quietest[0][1] + OVER_THE_ROOM_DB) {
+        this.loudest = [...this.loudest, level].sort((a, b) => b - a).slice(0, MIN_SPEECH_MILLIS / MEASURE_MILLIS);
+        if (level > Math.max(this.quietest[0][1] + OVER_THE_ROOM_DB, this.loudest[this.loudest.length - 1] - UNDER_THE_VOICE_DB)) {
             this.spoken += elapsed;
             this.lastVoice = now;
-        } else if (this.spoken < MIN_SPEECH_MILLIS && now - this.lastVoice > PAUSE_MILLIS) {
-            // a noise, not the beginning of a question
+        } else if (this.spoken < MIN_SPEECH_MILLIS) {
             this.spoken = 0;
         }
         if (this.spoken >= MIN_SPEECH_MILLIS) {
