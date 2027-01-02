@@ -12,7 +12,7 @@ import { TestBed } from "@angular/core/testing";
 import { GeboAIAudioControlComponent } from "./audio-control.component";
 
 describe("a recording that ends", () => {
-    const record = (mode?: "live") => {
+    const record = async (mode?: "live") => {
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({ providers: [{ provide: ElementRef, useValue: new ElementRef(document.createElement("div")) }] });
         const control: any = TestBed.runInInjectionContext(() => new GeboAIAudioControlComponent());
@@ -24,15 +24,16 @@ describe("a recording that ends", () => {
         control.mediaRecorder = recorder;
         control.stopRecording();
         TestBed.inject(NgZone).runOutsideAngular(() => recorder.onstop());
+        await new Promise(done => setTimeout(done));
         control.ngOnDestroy();
         return given;
     };
 
     beforeEach(() => spyOn(navigator.mediaDevices, "getUserMedia").and.returnValue(new Promise(() => { })));
 
-    it("is given to the mode it was spoken in, inside the zone that refreshes the page", () => {
-        expect(record()).toEqual(["walkie-talkie true"]);
-        expect(record("live")).toEqual(["live true"]);
+    it("is given to the mode it was spoken in, inside the zone that refreshes the page", async () => {
+        expect(await record()).toEqual(["walkie-talkie true"]);
+        expect(await record("live")).toEqual(["live true"]);
     });
 });
 
@@ -86,6 +87,36 @@ describe("a live conversation", () => {
         await ready(true);
         expect(control.recording).toBeFalse();
         expect(ended).toBe(1);
+    });
+
+    it("gives the phrases as they end, then what is left, in their order and only once", async () => {
+        const given: string[] = [];
+        control.onLivePhrase.subscribe((data: Blob) => given.push("phrase " + (data instanceof Blob)));
+        control.onLiveAudioTrack.subscribe((data?: Blob) => given.push("end " + (data instanceof Blob)));
+        const speak = async (unsent: boolean) => {
+            const silence = new AudioContext().createMediaStreamDestination().stream;
+            await ready(true);
+            microphone(silence);
+            await later();
+            control.pause = { unsent };
+            control.givePhrase(silence);
+        };
+        await speak(false);
+        control.stopRecording();
+        await new Promise(done => setTimeout(done, 200));
+        expect(given.splice(0)).toEqual(["phrase true", "end false"]);
+        // the chat stayed ready: nothing was there to be sent
+        expect(control.recording).toBeTrue();
+        await ready(false);
+        await speak(true);
+        control.stopRecording();
+        await new Promise(done => setTimeout(done, 200));
+        expect(given.splice(0)).toEqual(["phrase true", "end true"]);
+        await ready(false);
+        await speak(true);
+        control.endConversation();
+        await new Promise(done => setTimeout(done, 200));
+        expect(given).toEqual([]);
     });
 
     it("ends when its chat is no longer shown", async () => {

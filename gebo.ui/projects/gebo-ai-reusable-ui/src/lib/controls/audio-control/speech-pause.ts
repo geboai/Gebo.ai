@@ -9,6 +9,12 @@
 
 /** The silence after the words that ends a question. */
 const PAUSE_MILLIS = 2000;
+/** The silence that ends a phrase of a question: longer than the breaks between its words. */
+const PHRASE_PAUSE_MILLIS = 700;
+/** A shorter phrase goes together with the next one: few words alone are written down worse. */
+const MIN_PHRASE_MILLIS = 1500;
+/** The shortest sound after a phrase that is a word more. */
+const MIN_WORD_MILLIS = 100;
 /** How long the person is waited for when nothing is said. */
 const NOTHING_SAID_MILLIS = 30000;
 /** A question has a sound at least this long in it: the noise of a key or a knock is shorter. */
@@ -26,20 +32,25 @@ const MEASURE_MILLIS = 50;
 /** How long the browser is waited for to start measuring. */
 const START_MILLIS = 1000;
 
-/** What the loudness of a recording tells: the words ended, or there were none. */
-export type SpeechEnd = "said" | "nothing-said";
+/** What the loudness of a recording tells: a phrase ended, the whole question ended, or nothing was said. */
+export type SpeechEnd = "phrase" | "said" | "nothing-said";
 
-/** Tells when a person ended to speak, by how louder than the room the recording is. */
+/** Tells when a person ended a phrase and a question, by how louder than the room the recording is. */
 export class SpeechPause {
     /** The quietest levels of the last moments, as [time, level], from the quietest to the newest. */
     private quietest: [number, number][] = [];
     private start?: number;
     private last = 0;
-    /** How long the sound heard now lasts, until it is long enough to be a voice. */
+    /** How long the sound heard now lasts. */
     private spoken = 0;
+    /** The person began to speak. */
+    private begun = false;
     private lastVoice = 0;
     /** The loudest levels heard, as many as the shortest voice has: the lowest of them is no single knock. */
     private loudest: number[] = [];
+    /** Whether something was said after the last phrase that ended. */
+    unsent = true;
+    private phraseStart?: number;
 
     /** The loudness measured at a moment, in milliseconds and decibels; gives what it tells, if anything. */
     heard(now: number, level: number): SpeechEnd | undefined {
@@ -58,11 +69,22 @@ export class SpeechPause {
         if (level > Math.max(this.quietest[0][1] + OVER_THE_ROOM_DB, this.loudest[this.loudest.length - 1] - UNDER_THE_VOICE_DB)) {
             this.spoken += elapsed;
             this.lastVoice = now;
-        } else if (this.spoken < MIN_SPEECH_MILLIS) {
+            if (this.spoken >= (this.begun ? MIN_WORD_MILLIS : MIN_SPEECH_MILLIS)) {
+                this.begun = this.unsent = true;
+                this.phraseStart ??= now - this.spoken;
+            }
+        } else {
             this.spoken = 0;
         }
-        if (this.spoken >= MIN_SPEECH_MILLIS) {
-            return now - this.lastVoice >= PAUSE_MILLIS ? "said" : undefined;
+        if (this.begun) {
+            if (now - this.lastVoice >= PAUSE_MILLIS) return "said";
+            if (this.phraseStart !== undefined && now - this.lastVoice >= PHRASE_PAUSE_MILLIS
+                && this.lastVoice - this.phraseStart >= MIN_PHRASE_MILLIS) {
+                this.unsent = false;
+                this.phraseStart = undefined;
+                return "phrase";
+            }
+            return undefined;
         }
         return now - this.start >= NOTHING_SAID_MILLIS ? "nothing-said" : undefined;
     }

@@ -115,6 +115,71 @@ describe("a spoken message", () => {
         expect(messages).toContain("SPEECH_NOT_WRITTEN");
     });
 
+    describe("phrase by phrase", () => {
+        let answers: Subject<{ text?: string }>[];
+        const say = async (words: boolean, last: boolean) => {
+            component.onSpeechEvent({ data: words ? new Blob(["audio"]) : undefined, url: "noUrl", mode: "live", last });
+            await new Promise(done => setTimeout(done, 20));
+        };
+        const hear = (index: number, text?: string) => {
+            if (text !== undefined) answers[index].next({ text });
+            answers[index].complete();
+        };
+        beforeEach(() => {
+            answers = [];
+            component.httpClient = { post: () => { answers.push(new Subject()); return answers[answers.length - 1]; } };
+            component.onVoiceStarted("live");
+            component.formGroup.controls.query.setValue("Please");
+        });
+        const written = () => component.formGroup.value.query;
+
+        it("shows its words in their order while it is spoken, then is sent once", async () => {
+            await say(true, false);
+            await say(true, false);
+            expect(component.voiceListening).toBeTrue();
+            hear(1, "to the group Sales");
+            expect(written()).toBe("Please");
+            hear(0, "add Anna");
+            expect(written()).toBe("Please add Anna to the group Sales");
+            expect(sent).toEqual([]);
+            await say(false, true);
+            expect(sent).toEqual([{ query: "Please add Anna to the group Sales", voice: "live" }]);
+            expect(component.loading).toBeFalse();
+        });
+
+        it("waits at its end for what is still being written down", async () => {
+            await say(true, false);
+            await say(true, true);
+            hear(1, "to Sales");
+            expect(component.voicePhase).toBe("transcribing");
+            expect(sent).toEqual([]);
+            hear(0, "add Anna");
+            expect(sent.map(x => x.query)).toEqual(["Please add Anna to Sales"]);
+        });
+
+        it("is not sent when the person ends the conversation: its words leave the input, what was written stays", async () => {
+            await say(true, false);
+            await say(true, false);
+            hear(0, "add Anna");
+            component.dropVoiceConversation();
+            expect(written()).toBe("Please");
+            hear(1, "to Sales");
+            expect(written()).toBe("Please");
+            expect(sent).toEqual([]);
+            expect(component.voiceListening).toBeFalse();
+        });
+
+        it("is not sent with a phrase missing: the words heard stay in the input", async () => {
+            await say(true, false);
+            await say(true, false);
+            hear(0, "add Anna");
+            hear(1);
+            expect(messages).toEqual(["SPEECH_NOT_WRITTEN"]);
+            expect(written()).toBe("Please add Anna");
+            expect(component.voiceListening).toBeFalse();
+        });
+    });
+
     it("of a live conversation is followed by the next one, once its answer is ended and read", async () => {
         component.onVoiceStarted("live");
         expect(component.voiceListening).toBeTrue();

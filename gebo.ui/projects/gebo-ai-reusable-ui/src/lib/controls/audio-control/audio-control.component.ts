@@ -92,6 +92,12 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     /** The question being recorded is sent when the person pauses */
     public endsAtPause: boolean = false;
     private stopMeasuring?: () => void;
+    /** The pauses of the recording, where they can be heard */
+    private pause?: SpeechPause;
+    /** The last phrase that ended was given: they are given in their order */
+    private phraseGiven: Promise<void> = Promise.resolve();
+    /** Tells the recording going on from the ones thrown away */
+    private turn: number = 0;
     private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
     /** The chat that is listening: another one starting to listen takes its place */
     private static inUse?: GeboAIAudioControlComponent;
@@ -99,8 +105,10 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     @Input() public modeInUse?: VoiceMode;
     /** An answer is being read aloud live: it can be silenced */
     @Input() public liveAnswering: boolean = false;
-    /** As onAudioTrack, for a question spoken in the live mode */
-    @Output() public onLiveAudioTrack: EventEmitter<Blob> = new EventEmitter();
+    /** A phrase of a question spoken in the live mode, which goes on */
+    @Output() public onLivePhrase: EventEmitter<Blob> = new EventEmitter();
+    /** As onAudioTrack, for a question spoken in the live mode: what was said after its last phrase, if anything */
+    @Output() public onLiveAudioTrack: EventEmitter<Blob | undefined> = new EventEmitter();
     /** The person starts to speak: emitted from their click */
     @Output() public recordingStarted: EventEmitter<VoiceMode> = new EventEmitter();
     /** The person silences the answer being read */
@@ -139,11 +147,11 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         if (this.playAudioTrack && changes["playAudioTrack"]) {
             this.play();
         }
-        if (changes["listening"]) {
-            if (this.listening) {
-                this.listenAgain();
-            } else if (this.recording && this.recordingMode === 'live') {
-                // a question was written while listening: the microphone waits for its answer
+        if (changes["listening"] && this.listening) {
+            this.listenAgain();
+        } else if ((changes["listening"] || changes["conversation"]) && this.recording && this.recordingMode === 'live') {
+            if (!this.conversation || changes["listening"]) {
+                // the conversation ended, or a question was written while listening: the microphone waits for its answer
                 this.discardRecording();
             }
         }
@@ -169,6 +177,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
 
     private discardRecording(): void {
         if (!this.recording) return;
+        this.turn++;
         this.abortRecording();
         this.recording = false;
     }
@@ -185,11 +194,13 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             const stop = await this.zone.runOutsideAngular(() => measureLoudness(microphone, level => {
                 const end: SpeechEnd | undefined = this.hidden ? "nothing-said" : pause.heard(performance.now(), level);
                 if (end && this.mediaStream === microphone && this.recording) {
-                    this.zone.run(() => end === "said" ? this.stopRecording() : this.endConversation());
+                    this.zone.run(() => end === "phrase" ? this.givePhrase(microphone)
+                        : end === "said" ? this.stopRecording() : this.endConversation());
                 }
             }));
             if (this.mediaStream === microphone) {
                 this.stopMeasuring = stop;
+                this.pause = pause;
             } else {
                 stop();
             }
@@ -338,7 +349,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
                 }
 
                 try {
-                    this.mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+                    this.record(stream, mimeType);
                 } catch (e) {
                     console.error('Unable to create a MediaRecorder on this browser', e);
                     this.setError('unsupported');
@@ -346,13 +357,6 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
                     return;
                 }
 
-                this.mediaRecorder.ondataavailable = event => {
-                    if (event.data.size > 0) {
-                        this.audioChunks.push(event.data);
-                    }
-                };
-
-                this.mediaRecorder.start();
                 if (mode === 'live') {
                     void this.waitForPause(stream);
                 }
@@ -363,12 +367,47 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             });
     }
 
+    /** Records the microphone from now on. */
+    private record(microphone: MediaStream, mimeType?: string): MediaRecorder {
+        const recorder = new MediaRecorder(microphone, mimeType ? { mimeType } : undefined);
+        const chunks: BlobPart[] = [];
+        recorder.ondataavailable = event => {
+            if (event.data.size > 0) {
+                chunks.push(event.data);
+            }
+        };
+        recorder.start();
+        this.mediaRecorder = recorder;
+        this.audioChunks = chunks;
+        return recorder;
+    }
+
+    /** Gives the phrase that ended, as a recording of its own, while the question goes on. */
+    private givePhrase(microphone: MediaStream): void {
+        const recorder = this.mediaRecorder, chunks = this.audioChunks, turn = this.turn;
+        if (!recorder) return;
+        const next = this.record(microphone, recorder.mimeType);
+        this.phraseGiven = new Promise(given => recorder.onstop = () => this.zone.run(() => {
+            if (turn === this.turn) {
+                this.onLivePhrase.emit(new Blob(chunks, { type: recorder.mimeType }));
+            }
+            given();
+        }));
+        // not before the other one records: the person may be going on
+        next.onstart = () => {
+            if (recorder.state !== 'inactive') {
+                recorder.stop();
+            }
+        };
+    }
+
     /**
      * Stops the current recording, processes the audio data,
      * and emits the completed audio blob to parent components
      */
     stopRecording() {
-        const track = this.recordingMode === 'live' ? this.onLiveAudioTrack : this.onAudioTrack;
+        const live = this.recordingMode === 'live';
+        const unsent = this.pause?.unsent !== false;
         this.recording = false;
         if (this.mediaRecorder) {
             this.mediaRecorder.stop();
@@ -376,7 +415,15 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             this.mediaRecorder.onstop = () => this.zone.run(() => {
                 const audioBlob = new Blob(this.audioChunks, { type: this.mediaRecorder?.mimeType || 'audio/webm' });
                 this.audioChunks = [];
-                track.emit(audioBlob);
+                if (live) {
+                    this.phraseGiven.then(() => {
+                        this.onLiveAudioTrack.emit(unsent ? audioBlob : undefined);
+                        // a question without words leaves the chat ready as it was: no change tells it
+                        this.listenAgain();
+                    });
+                } else {
+                    this.onAudioTrack.emit(audioBlob);
+                }
                 this.errorState = false;
                 this.errorReason = undefined;
                 this.mediaRecorder = undefined;
@@ -399,6 +446,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     private releaseMediaStream(): void {
         this.stopMeasuring?.();
         this.stopMeasuring = undefined;
+        this.pause = undefined;
         this.mediaStream?.getTracks().forEach(track => track.stop());
         this.mediaStream = undefined;
     }

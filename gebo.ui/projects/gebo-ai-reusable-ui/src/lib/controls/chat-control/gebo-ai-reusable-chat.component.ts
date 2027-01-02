@@ -48,6 +48,14 @@ const loading_vocal_answer: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER", 
 const loading_vocal_answer_received: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER_RECEIVED", severity: "info", summary: "Vocal answer received" };
 const your_speech_is_uploading: ToastMessageOptions = { id: "YOUR_SPEECH_IS_UPLOADING", severity: "info", summary: "Your speech is uploading" };
 const no_speech_recognized: ToastMessageOptions = { id: "NO_SPEECH_RECOGNIZED", severity: "warn", summary: "No words were recognized in the recording" };
+/** A question spoken: its phrases not yet in the input, in their order, and the words that are. */
+interface SpokenQuestion {
+    phrases: { text?: string }[];
+    words: string;
+    /** Nothing more is said: how it was spoken. */
+    ended?: VoiceMode;
+}
+
 const speech_not_written: ToastMessageOptions = { id: "SPEECH_NOT_WRITTEN", severity: "error", summary: "Your recording could not be written down", detail: "The question was not sent: record it again or write it" };
 const answer_not_read: ToastMessageOptions = { id: "ANSWER_NOT_READ", severity: "error", summary: "The answer could not be read aloud", detail: "You can read it in the chat" };
 const chat_history_loaded: ToastMessageOptions = { id: "CHAT_HISTORY_LOADED", summary: "Chat history loaded", detail: "Chat history loaded successfully", severity: "success" };
@@ -252,6 +260,8 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     protected voiceConversation: boolean = false;
     /** The voice failed in this conversation: it goes on with its answers written. */
     private voiceFailed: boolean = false;
+    /** The question being spoken, or written down. */
+    private spokenQuestion?: SpokenQuestion;
     /** The recordings without words, one after the other, of this conversation. */
     private wordless: number = 0;
 
@@ -1254,7 +1264,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         }
         if (changes["chatInfo"] && this.chatInfo?.code !== this.userChatContextCode) {
             // another conversation: the answer of the one left is not read in it
-            this.endVoiceConversation();
+            this.dropVoiceConversation();
         }
         if (this.chatInfo && changes["chatInfo"]) {
             this.formGroup.patchValue(this.chatInfo);
@@ -2137,6 +2147,8 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      */
     sendMessage(voice: VoiceMode | undefined = this.voiceConversation ? "live" : undefined) {
         this.voiceMode = voice;
+        // sent before its end: what is still being written down is no longer waited for
+        this.spokenQuestion = undefined;
         if (this.pendingSuspension && this.isMandatorySuspension(this.pendingSuspension)) {
             this.voiceMode = undefined;
             this.lastInteractionMessages = [{ severity: "warn", summary: "The agents are waiting for your answer", detail: "Answer the question above before going on" }];
@@ -2285,52 +2297,80 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * 
      * @param event Event containing the audio data to transcribe
      */
-    onSpeechEvent(event: { data: Blob; url: string; mode: VoiceMode; }) {
-        if (this.capabilities?.supportsTranscript === true) {
-            this.messageService.addMessage(moduleId, entityId, your_speech_is_uploading);
-
-
-            const url: string = this.basePath + "/api/users/GeboTranscriptController/transcriptText";
+    onSpeechEvent(event: { data?: Blob; url: string; mode: VoiceMode; last?: boolean }) {
+        if (this.capabilities?.supportsTranscript !== true) return;
+        const question: SpokenQuestion = this.spokenQuestion ??= { phrases: [], words: "" };
+        this.voiceMode = event.mode;
+        if (event.last !== false) {
+            question.ended = event.mode;
+            this.waitingForTranscript = true;
             if (event.data) {
-
-                this.waitingForTranscript = true;
-                this.voiceMode = event.mode;
-                let transcribed = false;
-                const transcriptionEnded = () => {
-                    this.waitingForTranscript = false;
-                    // a refused request ends without an answer and without an error (see AuthInterceptor)
-                    if (!transcribed) {
-                        this.voiceMode = undefined;
-                        this.endVoiceConversation();
-                        this.messageService.addMessage(moduleId, entityId, speech_not_written);
-                    }
-                };
-                // in the format the transcription model needs, when it takes not every one
-                const recording: Promise<Blob> = this.capabilities.recordingMimeType === "audio/wav"
-                    ? recordingToWav(event.data) : Promise.resolve(event.data);
-                recording.then(data => data.arrayBuffer()).then((value: ArrayBuffer) => {
-                    this.httpClient.post(url, value, {
-                        responseType: 'json',
-                        withCredentials: true
-                    }).subscribe({
-                        next: (value: TranscriptResponse) => {
-                            transcribed = true;
-                            this.onTranscript(event.mode, value?.text);
-                        },
-                        error: transcriptionEnded,
-                        complete: transcriptionEnded
-                    });
-                }).catch((reason) => {
-                    console.error(reason);
-                    transcriptionEnded();
-                });
+                this.messageService.addMessage(moduleId, entityId, your_speech_is_uploading);
             }
+        }
+        if (event.data) {
+            this.writeDown(event.data, question);
+        } else {
+            this.onTranscript(question);
         }
     }
 
-    /** The words of a recording are sent after what the input holds already, as soon as no answer is streaming. */
-    private onTranscript(mode: VoiceMode, text?: string): void {
-        if (!text?.trim()) {
+    /** Has a phrase of a spoken question written down. */
+    private writeDown(data: Blob, question: SpokenQuestion): void {
+        const url: string = this.basePath + "/api/users/GeboTranscriptController/transcriptText";
+        const phrase: { text?: string } = {};
+        question.phrases.push(phrase);
+        const transcriptionEnded = () => {
+            // a refused request ends without an answer and without an error (see AuthInterceptor)
+            if (phrase.text === undefined && this.spokenQuestion === question) {
+                // the words of the other phrases stay in the input
+                this.spokenQuestion = undefined;
+                this.waitingForTranscript = false;
+                this.voiceMode = undefined;
+                this.endVoiceConversation();
+                this.messageService.addMessage(moduleId, entityId, speech_not_written);
+            }
+        };
+        // in the format the transcription model needs, when it takes not every one
+        const recording: Promise<Blob> = this.capabilities?.recordingMimeType === "audio/wav"
+            ? recordingToWav(data) : Promise.resolve(data);
+        recording.then(data => data.arrayBuffer()).then((value: ArrayBuffer) => {
+            this.httpClient.post(url, value, {
+                responseType: 'json',
+                withCredentials: true
+            }).subscribe({
+                next: (value: TranscriptResponse) => {
+                    phrase.text = value?.text?.trim() ?? "";
+                    this.onTranscript(question);
+                },
+                error: transcriptionEnded,
+                complete: transcriptionEnded
+            });
+        }).catch((reason) => {
+            console.error(reason);
+            transcriptionEnded();
+        });
+    }
+
+    /**
+     * The words of a spoken question go after what the input holds already, in the order they were
+     * said; once it ended and they are all there, it is sent as soon as no answer is streaming.
+     */
+    private onTranscript(question: SpokenQuestion): void {
+        if (this.spokenQuestion !== question) return;
+        const query = this.formGroup.controls["query"];
+        while (question.phrases[0]?.text !== undefined) {
+            const text = question.phrases.shift()?.text;
+            if (text) {
+                const written: string = query.value?.trim();
+                query.setValue(written ? written + " " + text : text);
+                question.words = question.words ? question.words + " " + text : text;
+            }
+        }
+        if (!question.ended || question.phrases.length) return;
+        this.spokenQuestion = undefined;
+        this.waitingForTranscript = false;
+        if (!question.words) {
             this.voiceMode = undefined;
             this.messageService.addMessage(moduleId, entityId, no_speech_recognized);
             if (++this.wordless > 1) {
@@ -2340,14 +2380,27 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             return;
         }
         this.wordless = 0;
-        const written: string = this.formGroup.controls["query"].value?.trim();
-        this.formGroup.controls["query"].setValue(written ? written + " " + text.trim() : text.trim());
         if (this.chatStreaming) {
-            this.spokenMessageWaiting = mode;
+            this.spokenMessageWaiting = question.ended;
             this.chatInputShell?.onSendClick();
             return;
         }
-        this.sendMessage(mode);
+        this.sendMessage(question.ended);
+    }
+
+    /** The person ends the live conversation: the question being spoken is not sent, its words leave the input. */
+    protected dropVoiceConversation(): void {
+        const words = this.spokenQuestion?.words;
+        const query = this.formGroup.controls["query"];
+        if (words && query.value?.endsWith(words)) {
+            query.setValue(query.value.slice(0, -words.length).trim() || null);
+        }
+        if (this.spokenQuestion) {
+            this.spokenQuestion = undefined;
+            this.waitingForTranscript = false;
+            this.voiceMode = undefined;
+        }
+        this.endVoiceConversation();
     }
 
 }

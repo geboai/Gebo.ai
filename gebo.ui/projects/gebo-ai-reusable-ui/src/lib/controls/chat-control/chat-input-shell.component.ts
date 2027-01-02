@@ -133,7 +133,7 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
   @Output() openedUploadDocumentsWindowChange = new EventEmitter<boolean>();
   // Eventi verso il parent
   @Output() newSessionCreatedOnUpload = new EventEmitter<any>();
-  @Output() speechEvent = new EventEmitter<{ data: any; url: string; mode: VoiceMode }>();
+  @Output() speechEvent = new EventEmitter<{ data: any; url: string; mode: VoiceMode; last: boolean }>();
   /** The person starts to speak: emitted from their click. */
   @Output() voiceStarted = new EventEmitter<VoiceMode>();
   @Output() silenceVoice = new EventEmitter<void>();
@@ -520,8 +520,8 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
     return this.capabilities.speakingModel ? 'speech-model-failed' : 'no-speech-model';
   }
 
-  onSpeechEventInternal(data: any, mode: VoiceMode = 'walkie-talkie') {
-    this.speechEvent.emit({ data, url: 'noUrl', mode });
+  onSpeechEventInternal(data: any, mode: VoiceMode = 'walkie-talkie', last: boolean = true) {
+    this.speechEvent.emit({ data, url: 'noUrl', mode, last });
   }
 
   openUploadDialog() {
