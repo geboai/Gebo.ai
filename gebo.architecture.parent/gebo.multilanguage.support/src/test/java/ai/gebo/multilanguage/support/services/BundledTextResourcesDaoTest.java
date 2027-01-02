@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,14 +20,18 @@ class BundledTextResourcesDaoTest {
 
 	private static class Texts extends BundledTextResourcesDao {
 		Texts(String mainFile, String... otherFiles) {
-			super(mainFile, otherFiles);
+			super(file(mainFile), Stream.of(otherFiles).map(Texts::file).toArray(TextsFile[]::new));
+		}
+
+		private static TextsFile file(String resource) {
+			return new TextsFile(resource, "sources" + resource);
 		}
 	}
 
 	@Test
 	void mergesTheFilesOfTheLibrariesInsideTheSameModule() {
 		Map<?, ?> texts = new Texts("/bundled-texts/shared.json", "/bundled-texts/admin.json").getAllEnglishResources();
-		assertEquals(Map.of("Setup", Map.of("Panel", Map.of("Title", Map.of("label", "Setup")), "Wizard",
+		assertEquals(Map.of("Tools", Map.of("Panel", Map.of("Title", Map.of("label", "Tools"))), "Setup", Map.of("Panel", Map.of("Title", Map.of("label", "Setup")), "Wizard",
 				Map.of("Title", Map.of("label", "Wizard"))), "Chat",
 				Map.of("Panel", Map.of("Title", Map.of("label", "Chat of the administration", "help", "Shared help")))), texts);
 	}

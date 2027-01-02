@@ -20,7 +20,7 @@ export class GeboAILanguageResourcesDownloadComponent {
         const blob=this.translationService.download();
         this.doDownload(blob);
     }
-    private doDownload(blob$: Observable<Blob>, filename = 'en.json') {
+    private doDownload(blob$: Observable<Blob>, filename = 'language-files.zip') {
         return blob$.pipe(take(1)).subscribe(blob => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
