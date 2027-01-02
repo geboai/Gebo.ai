@@ -11,6 +11,8 @@ package ai.gebo.llms.abstraction.layer.services;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
@@ -45,6 +47,12 @@ public final class GModelVoiceTests {
 	static final String SPOKEN_TEXT = "What is the capital of France?";
 	/** The least size of a spoken sentence, in any format: less is no speech. */
 	private static final int LEAST_AUDIO_BYTES = 500;
+	/**
+	 * The highest 16 bit sample of a recording without sound. A muted microphone records
+	 * zeros and the conversions may add a rounding; speech a thousand times quieter than the
+	 * loudest one still reaches 32.
+	 */
+	private static final int SILENCE_PEAK = 3;
 
 	private GModelVoiceTests() {
 	}
@@ -68,6 +76,38 @@ public final class GModelVoiceTests {
 	static boolean isWav(byte[] audio) {
 		return audio != null && audio.length > 12
 				&& new String(audio, 0, 12, StandardCharsets.ISO_8859_1).matches("(?s)RIFF.{4}WAVE");
+	}
+
+	/**
+	 * Whether a WAV recording has any sound. Only 16 bit PCM is judged, the format the chat
+	 * converts to: the others are taken as having some.
+	 */
+	static boolean hasSound(byte[] wav) {
+		final ByteBuffer file = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN);
+		boolean pcm16 = false;
+		// after "RIFF", size and "WAVE", a list of chunks: name, size and content, padded to even
+		for (long at = 12; at + 8 <= wav.length;) {
+			final int content = (int) at + 8;
+			final String name = new String(wav, (int) at, 4, StandardCharsets.ISO_8859_1);
+			final long size = Integer.toUnsignedLong(file.getInt((int) at + 4));
+			if ("fmt ".equals(name) && content + 16 <= wav.length) {
+				pcm16 = file.getShort(content) == 1 && file.getShort(content + 14) == 16;
+			} else if ("data".equals(name)) {
+				if (!pcm16) {
+					return true;
+				}
+				// a recording written while it was made may not tell its size
+				final long end = size == 0 ? wav.length : Math.min(wav.length, content + size);
+				for (int sample = content; sample + 2 <= end; sample += 2) {
+					if (Math.abs(file.getShort(sample)) > SILENCE_PEAK) {
+						return true;
+					}
+				}
+				return false;
+			}
+			at = content + size + (size & 1);
+		}
+		return true;
 	}
 
 	static boolean heard(String answer, String word) {
