@@ -9,7 +9,7 @@
 */
 -->
 <!-- The conversations are held in the dock the shell keeps over every page: this page chooses among them. -->
-<div class="gebo-ai-config-monster">
+<div class="gebo-ai-config-monster" [style.--gebo-ai-config-monster-window]="windowRoom()">
   <aside class="gebo-ai-config-monster__side">
     <h2 class="gebo-ai-config-monster__title">
       <i class="pi pi-config-monster" aria-hidden="true"></i>
@@ -58,7 +58,7 @@
       <h3 class="gebo-ai-config-monster__subtitle">
         <span id="ConfigMonsterChats" gebo-ai-text>Your conversations</span>
       </h3>
-      <ul class="gebo-ai-config-monster__list gebo-ai-config-monster__list--chats">
+      <ul class="gebo-ai-config-monster__list">
         @for (chat of shownChats(); track chat.code) {
           <li>
             <button type="button" class="gebo-ai-config-monster__chat" [attr.data-chat]="chat.code"
