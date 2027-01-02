@@ -28,12 +28,18 @@
         }
         <a class="gebo-app-brand" href="https://gebo.ai" target="_blank" rel="noopener noreferrer"
             aria-label="Gebo.ai website">
-            <img src="assets/Gebo.png" alt="Gebo.ai">
+            <img [src]="nightMode.on() ? 'assets/gebo-logo-white-transparent.svg' : 'assets/Gebo.png'" alt="Gebo.ai">
         </a>
 
         <div class="gebo-app-tools" #serviceMenuArea aria-label="Language tools">
             @if (userLogged) {
                 <gebo-ai-notifications-bell></gebo-ai-notifications-bell>
+            }
+            @if (nightMode.supported()) {
+                <button type="button" id="NightModeSwitch" gebo-ai-label class="gebo-app-burger" role="switch" title="Night mode"
+                    [attr.aria-checked]="nightMode.on()" (click)="nightMode.toggle()">
+                    <span [class]="nightMode.on() ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></span>
+                </button>
             }
             <gebo-ai-language-resource-download></gebo-ai-language-resource-download>
             <gebo-ai-main-language-choice [profile]="userInfo"></gebo-ai-main-language-choice>

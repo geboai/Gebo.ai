@@ -218,7 +218,7 @@
     z-index: 10;
     padding: 0.125rem 0.375rem;
     border-radius: 0.25rem;
-    background: rgba(255, 255, 255, 0.92);
+    background: color-mix(in srgb, var(--gebo-white, #fff) 92%, transparent);
     color: var(--gebo-text-subtle, #6b7280);
     font-size: var(--gebo-font-size-2xs, 0.6875rem);
     line-height: 1.4;
@@ -279,5 +279,19 @@
 @media (max-width: 30rem) {
     .gebo-app-brand {
         display: none;
+    }
+
+    /* the language gives way, so the last icon stays in the bar down to 320px */
+    .gebo-app-tools {
+        min-width: 0;
+    }
+
+    .gebo-app-tools > * {
+        flex: none;
+    }
+
+    .gebo-app-tools > gebo-ai-main-language-choice {
+        flex: 0 1 auto;
+        min-width: 0;
     }
 }

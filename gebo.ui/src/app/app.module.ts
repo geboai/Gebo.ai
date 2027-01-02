@@ -20,7 +20,7 @@ import { BASE_PATH, ApiModule as GeboAiChatApiModule } from '@gebo.ai/gebo-ai-re
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ConfirmDialogModule } from "@openng/optimus-ui/confirmdialog";
 import { MegaMenuModule } from '@openng/optimus-ui/megamenu';
-import { AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule, GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService, GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService, GeboUIActionRoutingService, adminRoleGuard, geboAISetupHomeRedirect } from "@gebo.ai/reusable-ui";
+import { AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule, GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService, GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService, GeboUIActionRoutingService, adminRoleGuard, geboAISetupHomeRedirect, GEBO_AI_NIGHT_MODE_SELECTOR } from "@gebo.ai/reusable-ui";
 import { LoginModule } from "@gebo.ai/reusable-ui";
 import { FastSetupModule } from "@gebo.ai/reusable-ui";
 import { GeboAIUserProfileModule, GeboAIUserIntegrationsModule } from "@gebo.ai/reusable-ui";
@@ -240,8 +240,7 @@ const GeboAIPreset = definePreset(Aura, {
       theme: {
         preset: GeboAIPreset,
         options: {
-          darkModeSelector: false || 'none',
-
+          darkModeSelector: GEBO_AI_NIGHT_MODE_SELECTOR
         }
       }
     }),

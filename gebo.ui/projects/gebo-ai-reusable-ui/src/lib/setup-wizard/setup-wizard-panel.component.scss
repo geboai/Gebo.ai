@@ -75,15 +75,15 @@
 }
 
 .gebo-setup-group-status-full {
-  color: green;
+  color: var(--gebo-status-ok, green);
 }
 
 .gebo-setup-group-status-complete {
-  color: orange;
+  color: var(--gebo-status-attention, orange);
 }
 
 .gebo-setup-group-status-incomplete {
-  color: red;
+  color: var(--gebo-status-missing, red);
 }
 
 .gebo-setup-group-label {

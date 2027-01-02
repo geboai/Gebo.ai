@@ -8693,7 +8693,8 @@
   },
   "GeboUIArchitectureModule": {
     "GeboAIDesktopComponent": {
-      "geboSideMenuToggle": { "label": "Main menu" }
+      "geboSideMenuToggle": { "label": "Main menu" },
+      "NightModeSwitch": { "help": "Night mode" }
     },
     "GeboAISideMenuComponent": {
       "SideMenuResizeText": { "label": "Drag to change the width of the menu, double click to restore it" },

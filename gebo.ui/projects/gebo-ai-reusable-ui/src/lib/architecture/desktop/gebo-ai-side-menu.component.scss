@@ -383,7 +383,7 @@
 @keyframes gebo-side-menu-setup-blink {
     50% {
         background-color: transparent;
-        color: #146084;
+        color: var(--gebo-primary-600, #146084);
     }
 }
 
@@ -391,17 +391,17 @@
 /* the status stays visible on the active entry too */
 .gebo-side-menu-icon.gebo-menu-icon-success,
 .gebo-side-menu-active .gebo-side-menu-icon.gebo-menu-icon-success {
-    color: green;
+    color: var(--gebo-status-ok, green);
 }
 
 .gebo-side-menu-icon.gebo-menu-icon-warning,
 .gebo-side-menu-active .gebo-side-menu-icon.gebo-menu-icon-warning {
-    color: orange;
+    color: var(--gebo-status-attention, orange);
 }
 
 .gebo-side-menu-icon.gebo-menu-icon-danger,
 .gebo-side-menu-active .gebo-side-menu-icon.gebo-menu-icon-danger {
-    color: red;
+    color: var(--gebo-status-missing, red);
 }
 
 .gebo-ai-setup-incomplete,

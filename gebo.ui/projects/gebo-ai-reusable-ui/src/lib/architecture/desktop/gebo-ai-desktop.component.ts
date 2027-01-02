@@ -21,6 +21,7 @@ import { ApplicationMenuProviderService } from './application-menu-provider.serv
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from '../../controls/field-host-component-iface/field-host-component-iface';
 import { geboAIMenuItemPath } from './gebo-ai-side-menu.component';
 import { GEBO_AI_DESKTOP_DOCK, GeboAIDesktopDockService } from './gebo-ai-desktop-dock';
+import { GeboAINightModeService } from './gebo-ai-night-mode.service';
 
 /** The menu entries the shell shows in its top bar, next to the language, and not in the side menu. */
 const PROFILE_MENU_ITEM_ID: string = "editMyProfileMenuItem";
@@ -74,6 +75,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
     private router: Router,
     /** How the dock is laid out, as its component says. */
     public dock: GeboAIDesktopDockService,
+    public nightMode: GeboAINightModeService,
     @Optional() private applicationMenuProviderService?: ApplicationMenuProviderService,
     /** The component kept over the routed pages, when the application provides one. */
     @Optional() @Inject(GEBO_AI_DESKTOP_DOCK) public dockComponent?: Type<any> | null

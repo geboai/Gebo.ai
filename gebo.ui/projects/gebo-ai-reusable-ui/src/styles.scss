@@ -58,7 +58,7 @@ p-block-ui {
 
 .p-progressbar-determinate {
   .p-progressbar-value {
-    background-color: #136084;
+    background-color: var(--gebo-primary-600);
   }
 
   .p-progressbar-label {
@@ -67,7 +67,7 @@ p-block-ui {
 }
 
 .p-megamenu-item-label {
-  color: #146084;
+  color: var(--gebo-primary-600);
   background-color: transparent;
   ;
 }
@@ -79,7 +79,7 @@ p-block-ui {
 @keyframes gebo-ai-setup-blink {
   50% {
     background-color: transparent;
-    color: #146084;
+    color: var(--gebo-primary-600);
   }
 }
 
@@ -96,7 +96,7 @@ p-block-ui {
 }
 
 .p-fieldset .p-fieldset-legend {
-  color: #146084;
+  color: var(--gebo-primary-600);
   text-align: left;
   border: 0px;
   background: transparent;
@@ -104,7 +104,7 @@ p-block-ui {
 }
 
 .pi.p-contextmenu-item-icon {
-  color: #136084
+  color: var(--gebo-primary-600)
 }
 
 .pi.pi-git,
@@ -312,30 +312,53 @@ p-block-ui {
   background-image: url("assets/oauth2/oauth-svgrepo-com.svg");
 }
 
+/* Night mode: the logos drawn in black turn white, the AWS one keeps its orange */
+html.gebo-night-mode {
+  .pi.pi-facebook,
+  .pi.pi-github,
+  .pi.pi-linkedin,
+  .pi.pi-apple,
+  .pi.pi-x,
+  .pi.pi-amazon,
+  .pi.pi-slack {
+    filter: invert(1);
+  }
+
+  .pi.pi-git,
+  .pi.pi-github-repo,
+  .pi.pi-aws-s3 {
+    filter: grayscale(100%) invert(1);
+  }
+
+  .pi.pi-aws_cognito {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
 // Buttons
 .custom-blue-btn .pi {
-  color: #136084;
+  color: var(--gebo-primary-600);
 }
 
 .custom-blue-btn {
-  color: #136084;
+  color: var(--gebo-primary-600);
 
   .p-button-text {
     font-size: 12px;
-    color: #136084;
+    color: var(--gebo-primary-600);
 
     &:not(:disabled):hover {
-      color: #136084;
+      color: var(--gebo-primary-600);
     }
   }
 }
 
 .custom-bg-blue-btn .p-button {
-  background-color: #136084;
+  background-color: var(--gebo-primary-600);
   border: 1px solid transparent;
 
   &:not(:disabled):hover {
-    background-color: #136084cf;
+    background-color: color-mix(in srgb, var(--gebo-primary-600) 81%, transparent);
     border: 1px solid transparent;
   }
 }

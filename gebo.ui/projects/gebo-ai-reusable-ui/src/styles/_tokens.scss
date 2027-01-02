@@ -41,6 +41,12 @@
   --gebo-primary-700: #124f6d;
   --gebo-primary-800: #123f57;
   --gebo-primary-900: #123649;
+  /* what is written over a primary background */
+  --gebo-on-primary: #ffffff;
+  /* the setup status, of a group and of its menu entry */
+  --gebo-status-ok: green;
+  --gebo-status-attention: orange;
+  --gebo-status-missing: red;
   --gebo-success: #16794a;
   --gebo-success-bg: #edf8f2;
   --gebo-warning: #9a6700;
@@ -84,4 +90,52 @@
   --surface-ground: var(--gebo-white);
   --surface-card: var(--gebo-white);
   --surface-border: var(--gebo-border-subtle);
+}
+
+/* The night mode (GeboAINightModeService sets the class): the same names with the night
+   values, the neutral ones from the zinc palette of the dark Aura theme. The names keep
+   their role, not their colour: --gebo-white is the canvas, and the primary scale runs
+   from the darkest tint to the lightest text. */
+html.gebo-night-mode {
+  /* what light-dark() reads, in PrimeFlex too */
+  color-scheme: dark;
+
+  --gebo-white: #18181b;
+  --gebo-surface-subtle: #1e1e21;
+  --gebo-surface-muted: #222225;
+  --gebo-surface-hover: #2a2a2e;
+  --gebo-surface-selected: #17303b;
+  --gebo-border-subtle: #3f3f46;
+  --gebo-border-strong: #5a5a63;
+  --gebo-text: #e4e4e7;
+  --gebo-text-strong: #fafafa;
+  --gebo-text-muted: #c4c4cc;
+  --gebo-text-subtle: #a1a1aa;
+  --gebo-text-disabled: #85858f;
+
+  --gebo-primary-50: #11262f;
+  --gebo-primary-100: #15323f;
+  --gebo-primary-200: #1b4a5d;
+  --gebo-primary-300: #2f7690;
+  --gebo-primary-400: #4e9eb8;
+  --gebo-primary-500: #4e9eb8;
+  --gebo-primary-600: #62afc8;
+  --gebo-primary-700: #86c1d2;
+  --gebo-primary-800: #b9dce7;
+  --gebo-primary-900: #dceef3;
+  --gebo-on-primary: #0a222f;
+  --gebo-status-ok: #4ade80;
+  --gebo-status-attention: #fbbf24;
+  --gebo-status-missing: #f87171;
+  --gebo-success: #4ade80;
+  --gebo-success-bg: #12291c;
+  --gebo-warning: #fbbf24;
+  --gebo-warning-bg: #2e2410;
+  --gebo-danger: #f87171;
+  --gebo-danger-bg: #331614;
+  --gebo-info: #7ab2fb;
+  --gebo-info-bg: #14233d;
+
+  --gebo-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --gebo-shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.55);
 }

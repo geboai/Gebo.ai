@@ -721,7 +721,7 @@ p-panel.gebo-setup-group-page {
 .p-steps .p-steps-item.p-steps-item-active .p-steps-item-number {
   background: var(--gebo-primary-600);
   border-color: var(--gebo-primary-600);
-  color: var(--gebo-white);
+  color: var(--gebo-on-primary);
   font-weight: var(--gebo-font-weight-semibold);
   box-shadow: 0 0 0 4px var(--gebo-primary-100);
 }
@@ -1096,7 +1096,7 @@ body:has(.p-dialog-mask, .p-drawer-mask) :is(
 .p-progressbar-value { background: var(--gebo-primary-600); }
 .p-progressbar-label { font-size: var(--gebo-font-size-2xs); }
 
-.p-blockui { background: rgba(255, 255, 255, 0.82); color: var(--gebo-primary-700); backdrop-filter: none; }
+.p-blockui { background: color-mix(in srgb, var(--gebo-white) 82%, transparent); color: var(--gebo-primary-700); backdrop-filter: none; }
 .p-blockui .pi { font-size: 1.5rem !important; }
 
 .gebo-status-title { color: var(--gebo-text-strong); font-weight: var(--gebo-font-weight-semibold); }
@@ -1661,7 +1661,7 @@ gebo-ai-schedule-sentence {
 .geboSegmented__option--on,
 .geboSegmented__option--on:hover {
   background: var(--gebo-primary-500);
-  color: var(--gebo-white);
+  color: var(--gebo-on-primary);
 }
 
 /* --- Days of the week ----------------------------------------------------- */
@@ -1692,7 +1692,7 @@ gebo-ai-schedule-sentence {
 .geboDays__day--on:hover {
   border-color: var(--gebo-primary-600);
   background: var(--gebo-primary-500);
-  color: var(--gebo-white);
+  color: var(--gebo-on-primary);
 }
 
 /* --- Times and dates, as chips ------------------------------------------- */

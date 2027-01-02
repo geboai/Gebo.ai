@@ -5,7 +5,7 @@
     font-size: 13px;
     line-height: 1.5em;
     font-style: italic;
-    color: #64748b;
+    color: var(--gebo-text-subtle, #6b7280);
   }
 }
 .INFO {
@@ -13,9 +13,9 @@
 }
 
 .DEBUG {
-  color: #A0A0A0;
+  color: var(--gebo-text-disabled, #9ca3af);
   opacity: 0.75;
 }
 .ERROR{
-  color: #A10000
+  color: var(--gebo-danger, #b42318);
 }
