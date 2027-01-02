@@ -34,7 +34,8 @@
       <div class="chat-input-shell__frame-buttons button-right">
         <gebo-ai-audio-component #voice class="flex align-items-center"
           [disabled]="capabilities?.supportsTranscript !== true || loading"
-          [recordUnavailable]="recordUnavailable" [liveUnavailable]="liveUnavailable"
+          [recordUnavailable]="recordUnavailable" [liveUnavailable]="liveUnavailable" [liveWrittenOnly]="liveWrittenOnly"
+          [conversation]="voiceConversation" [listening]="voiceListening" (conversationEnded)="voiceConversationEnded.emit()"
           [modeInUse]="voicePhase ? voiceMode : undefined" [liveAnswering]="liveAnswering"
           (recordingStarted)="voiceStarted.emit($event)" (silence)="silenceVoice.emit()"
           (onLiveAudioTrack)="onSpeechEventInternal($event, 'live')"
@@ -72,7 +73,11 @@
         }
         @switch (voice.recording ? 'listening' : voice.playMode ? 'speaking' : voicePhase) {
           @case ('listening') {
-            <span id="VoiceListening" gebo-ai-text>listening: press stop to send</span>
+            @if (voice.endsAtPause) {
+              <span id="VoiceListeningUntilPause" gebo-ai-text>listening: the question is sent when you pause</span>
+            } @else {
+              <span id="VoiceListening" gebo-ai-text>listening: press stop to send</span>
+            }
           }
           @case ('transcribing') {
             <span id="VoiceTranscribing" gebo-ai-text>writing down what you said…</span>

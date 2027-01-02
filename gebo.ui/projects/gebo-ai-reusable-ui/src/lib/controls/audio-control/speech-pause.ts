@@ -1,0 +1,106 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+/** The silence after the words that ends a question. */
+const PAUSE_MILLIS = 2000;
+/** How long the person is waited for when nothing is said. */
+const NOTHING_SAID_MILLIS = 30000;
+/** The words of a question last at least this much: a click or a knock is shorter. */
+const MIN_SPEECH_MILLIS = 200;
+/** How much louder than the room a voice is. */
+const OVER_THE_ROOM_DB = 10;
+/** The quietest room considered: microphones that clean their sound give no noise at all between the words. */
+const QUIETEST_ROOM_DB = -65;
+/** The room is as loud as the quietest moment of this time: who speaks has shorter breaks between the words. */
+const ROOM_MILLIS = 3000;
+/** The loudness is measured over this time. */
+const MEASURE_MILLIS = 50;
+
+/** What the loudness of a recording tells: the words ended, or there were none. */
+export type SpeechEnd = "said" | "nothing-said";
+
+/** Tells when a person ended to speak, by how louder than the room the recording is. */
+export class SpeechPause {
+    /** The quietest levels of the last moments, as [time, level], from the quietest to the newest. */
+    private quietest: [number, number][] = [];
+    private start?: number;
+    private last = 0;
+    private spoken = 0;
+    private lastVoice = 0;
+
+    /** The loudness measured at a moment, in milliseconds and decibels; gives what it tells, if anything. */
+    heard(now: number, level: number): SpeechEnd | undefined {
+        this.start ??= now;
+        const elapsed = this.last ? now - this.last : 0;
+        this.last = now;
+        level = Math.max(level, QUIETEST_ROOM_DB);
+        while (this.quietest.length && this.quietest[this.quietest.length - 1][1] >= level) {
+            this.quietest.pop();
+        }
+        this.quietest.push([now, level]);
+        while (this.quietest[0][0] < now - ROOM_MILLIS) {
+            this.quietest.shift();
+        }
+        if (level > this.quietest[0][1] + OVER_THE_ROOM_DB) {
+            this.spoken += elapsed;
+            this.lastVoice = now;
+        } else if (this.spoken < MIN_SPEECH_MILLIS && now - this.lastVoice > PAUSE_MILLIS) {
+            // a noise, not the beginning of a question
+            this.spoken = 0;
+        }
+        if (this.spoken >= MIN_SPEECH_MILLIS) {
+            return now - this.lastVoice >= PAUSE_MILLIS ? "said" : undefined;
+        }
+        return now - this.start >= NOTHING_SAID_MILLIS ? "nothing-said" : undefined;
+    }
+}
+
+/** Measures in the audio thread: the timers of a page that is not in front are slowed down. */
+const METER = `registerProcessor("gebo-ai-loudness", class extends AudioWorkletProcessor {
+    constructor() { super(); this.sum = 0; this.count = 0; }
+    process(inputs) {
+        const channel = inputs[0][0];
+        if (channel) {
+            for (const sample of channel) this.sum += sample * sample;
+            this.count += channel.length;
+            if (this.count >= sampleRate * ${MEASURE_MILLIS / 1000}) {
+                this.port.postMessage(10 * Math.log10(this.sum / this.count + 1e-12));
+                this.sum = 0; this.count = 0;
+            }
+        }
+        return true;
+    }
+});`;
+
+/**
+ * Gives the loudness of a microphone, in decibels, many times a second.
+ *
+ * @returns how to stop it; rejected where the browser cannot measure it
+ */
+export async function measureLoudness(microphone: MediaStream, loudness: (level: number) => void): Promise<() => void> {
+    const context = new AudioContext();
+    const meter = URL.createObjectURL(new Blob([METER], { type: "text/javascript" }));
+    try {
+        // a browser that wants a click first leaves it waiting: no pause is heard
+        await context.resume();
+        await context.audioWorklet.addModule(meter);
+        const node = new AudioWorkletNode(context, "gebo-ai-loudness", { numberOfOutputs: 0 });
+        node.port.onmessage = (event) => loudness(event.data);
+        context.createMediaStreamSource(microphone).connect(node);
+        return () => {
+            node.port.onmessage = null;
+            context.close();
+        };
+    } catch (error) {
+        context.close();
+        throw error;
+    } finally {
+        URL.revokeObjectURL(meter);
+    }
+}
