@@ -57,6 +57,7 @@ describe("a spoken message", () => {
         transcription.error(new Error("refused"));
         expect(component.loading).toBeFalse();
         expect(sent).toEqual([]);
+        expect(messages.filter(id => id === "SPEECH_NOT_WRITTEN").length).toBe(1);
     });
 
     it("goes after what is written in the input", async () => {
@@ -73,6 +74,7 @@ describe("a spoken message", () => {
         expect(sent).toEqual([]);
         expect(component.formGroup.value.query).toBe("My draft");
         expect(messages).toContain("NO_SPEECH_RECOGNIZED");
+        expect(messages).not.toContain("SPEECH_NOT_WRITTEN");
     });
 
     it("waits for the answer streaming now, then is sent as a spoken one", async () => {
@@ -106,8 +108,10 @@ describe("a spoken message", () => {
     it("leaves no mode in use when the transcription fails", async () => {
         component.chatStreaming = true;
         await record("live");
+        // as a refused request ends, after the interceptor
         transcription.complete();
         expect(component.voicePhase).toBeUndefined();
+        expect(messages).toContain("SPEECH_NOT_WRITTEN");
     });
 
     it("goes to the transcription as the browser made it, or as WAV when its model needs that", async () => {
@@ -131,5 +135,27 @@ describe("a spoken message", () => {
         await new Promise(done => setTimeout(done, 200));
         expect(component.waitingForTranscript).toBeFalse();
         expect(component.voiceMode).toBeUndefined();
+        expect(messages).toContain("SPEECH_NOT_WRITTEN");
+    });
+
+    it("is told when its answer cannot be read aloud, and only then", () => {
+        component.capabilities.supportsSpeech = true;
+        for (const end of ["complete", "error"] as const) {
+            const voice = new Subject<Blob>();
+            component.textToSpeechService = { speechText: () => voice };
+            messages.length = 0;
+            component.speechPlay("The answer");
+            expect(component.waitingForAudiocontent).toBeTrue();
+            voice[end](undefined);
+            expect(component.waitingForAudiocontent).toBeFalse();
+            expect(messages).toEqual(["LOADING_VOCAL_ANSWER", "ANSWER_NOT_READ"]);
+        }
+        const voice = new Subject<Blob>();
+        component.textToSpeechService = { speechText: () => voice };
+        component.speechPlay("The answer");
+        voice.next(new Blob(["audio"]));
+        voice.complete();
+        expect(messages.filter(id => id === "ANSWER_NOT_READ").length).toBe(1);
+        expect(component.waitingForAudiocontent).toBeFalse();
     });
 });
