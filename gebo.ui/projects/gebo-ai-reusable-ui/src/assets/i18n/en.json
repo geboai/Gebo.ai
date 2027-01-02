@@ -213,16 +213,16 @@
         "description": "Choose how the people who did not choose on their own page are notified: in the platform only, or by e-mail too."
       },
       "adminUserSetupSection": {
-        "label": "Administrator & others account setup",
-        "description": "At least an administration account is required to grant that this gebo.ai installation is properly managed, add other users if necessary"
+        "label": "Users & Groups",
+        "description": "At least an administration account is required to ensure that this gebo.ai installation is properly managed, add other users if necessary"
       },
       "geboWorkDirectorySetupSection": {
         "label": "Gebo.ai work directory",
-        "description": "Configure a work directory, it will be the folder where configurations and all working files of this installation will be stored. It's also a great idea to backup it periodically."
+        "description": "Configure a work directory, it will be the folder where configurations and all working files of this installation will be stored. It's also a great idea to back it up periodically."
       },
       "VectorStoreSetupSection": {
         "label": "Vector database configuration",
-        "description": "A vector database have to be configured for Gebo.ai to provide retrieve augmented generation services, you can choose between a local vector database, Qdrant or Mongo Atlas"
+        "description": "A vector database has to be configured for Gebo.ai to provide retrieval-augmented generation services, you can choose between a local vector database, Qdrant or Mongo Atlas"
       },
       "oauth2SetupSection": {
         "label": "Single signon, oauth2 authentication",
@@ -231,15 +231,15 @@
       },
       "adminLLMSSetupSection": {
         "label": "Large language models setup",
-        "description": "Configure various llms with cloud or local/lan infrastructure backend services, at least one chat model and one embedding models are to be configured to let the software work properly."
+        "description": "Configure various llms with cloud or local/lan infrastructure backend services, at least one chat model and one embedding model is to be configured to let the software work properly."
       },
       "graphRagBaseSetupSection": {
-        "label": "Graph rag/Knowledge extraction stup",
+        "label": "Graph rag/Knowledge extraction setup",
         "description": "Configure graph rag and knowledge extraction subsystem"
       },
       "sharedFileSystemSetupSection": {
         "label": "Shared filesystems paths setup",
-        "description": "Configure the company shared filesystems paths to be used as retrieve augmented generation documents area in various knowledge bases",
+        "description": "Configure the company shared filesystems paths to be used as retrieval-augmented generation documents area in various knowledge bases",
         "disabledReason": "Turned off in the installation's configuration: ai.gebo.filesystem.allowFilesystemSharesUI"
       },
       "atlassianConfluenceSystemSetupSection": {
@@ -256,11 +256,11 @@
       },
       "firstKnowledgeBaseSetupSection": {
         "label": "Configure at least a knowledge base",
-        "description": "Configure at least a knowledge base to let your users enjoy the retrieve augmented generations services of Gebo.ai"
+        "description": "Configure at least a knowledge base to let your users enjoy the retrieval-augmented generation services of Gebo.ai"
       },
       "firstChatProfileBaseSetupSection": {
         "label": "Configure at least a \"R.A.G.\" chat profile",
-        "description": "Configure at least a retrieve augmented chat profile for your users based on one of your configured knowledge bases"
+        "description": "Configure at least a retrieval-augmented chat profile for your users based on one of your configured knowledge bases"
       },
       "mandatory-done": {
         "summary": "Gebo.ai setup mandatory steps done...",
@@ -285,16 +285,16 @@
       },
       "ragAutotuneSetupSection": {
         "label": "R.a.g. autotune",
-        "description": "Automatic retrieve augmented generation parameters tuning"
+        "description": "Automatic retrieval-augmented generation parameters tuning"
       },
       "Description": { "label": "Description" },
       "LastAutotunedDate": { "label": "Last tuning update" },
       "Code": { "label": "Embedding model/VectorStore code" },
-      "ComputedThreashold": { "label": "Computed threashold" },
+      "ComputedThreashold": { "label": "Computed threshold" },
       "Autotuned": { "label": "Autotuned" },
       "SETUP-DONE_DO_MORE": {
         "summary": "Gebo.ai setup mandatory steps done...",
-        "detail": "Mandatory setup steps have been completed but some missing steps prevents your organization from experiencing the most from this software"
+        "detail": "Mandatory setup steps have been completed but some missing steps prevent your organization from getting the most out of this software"
       },
       "SETUP-MISSING_SOME": {
         "summary": "Gebo.ai setup is missing some mandatory step",
@@ -925,7 +925,7 @@
       "SERVICE_LEVEL_DETECTED": { "label": "Service level is: QA" },
       "USER_CHOOSED_AGENT": { "label": "Executing your selected agent" },
       "PureSearchProcessingDocument": { "label": "Processing document:" },
-      "StreamingResults": { "label": "Generating analisys.." }
+      "StreamingResults": { "label": "Generating analysis.." }
     },
       "ChatPipelinesMenu": {
       "UploadFileMenuItem": { "label": "Upload file(s)" },
@@ -959,7 +959,12 @@
       "ResourceHeader": { "label": "Resource" },
       "ResourceKindHeader": { "label": "Kind" },
       "DownloadResourceBtn": { "label": "Download" },
-      "NoResourcesText": { "label": "This library holds no resource." }
+      "NoResourcesText": { "label": "This library holds no resource." },
+      "WrittenInRequestsText": { "label": "Written by the tools in request" },
+      "WrittenInRequestText": { "label": "request" },
+      "WrittenChangedSinceText": { "label": "changed since by something else than the tools" },
+      "WrittenWithinText": { "label": "Written here by the tools, part of the library's whole download:" },
+      "WrittenWithinChangedText": { "label": "changed since by something else than the tools" }
     },
       "GeboAIChatInputShellComponent": {
       "VoiceModeLive": { "label": "Live voice" },
@@ -1052,6 +1057,12 @@
       "NoForm": { "label": "There is no form for this entity here: you can only skip it" },
       "openEntityFormBtn": { "label": "Open the form" },
       "skipEntityOperationBtn": { "label": "Skip it" }
+    },
+    "GeboAIChatWrittenFilesComponent": {
+      "WrittenFilesCtl": { "label": "Files written" },
+      "WrittenFileChangedText": { "label": "changed since" },
+      "WrittenFileGoneText": { "label": "no longer there" },
+      "DownloadWrittenFileBtn": { "help": "Download" }
     }
   },
   "GeboAIAudioControlModule": {
@@ -1095,7 +1106,7 @@
   },
   "GeboAIContentReindexModule": {
     "GeboAIContentReindexScheduleComponent": {
-      "EditBtn": { "label": "Edit schedule", "help": "Edit scheduling" },
+      "EditBtn": { "label": "Edit schedule", "help": "Change when this source is re-checked" },
       "NotScheduledMsg": {
         "label": "Not scheduled: this source is re-read only when it is published by hand"
       },
@@ -1161,7 +1172,15 @@
     "GeboAIUserProfileComponent": {
       "ChangePasswdBtn": { "label": "Change password" },
       "YourUserName": { "label": "Your user name" },
-      "YourEmail": { "label": "Your e-mail" }
+      "YourEmail": { "label": "Your e-mail" },
+      "NotificationPreferenceTitle": { "label": "How you are notified" },
+      "NotificationPreferenceIntro": { "label": "Every notification is in your notifications, whatever you choose here." },
+      "NotificationChoiceDefaultText": { "label": "As the platform does" },
+      "NotificationChoiceEmailText": { "label": "By e-mail too" },
+      "NotificationChoicePlatformText": { "label": "Only in the platform" },
+      "NotificationNoAddressText": { "label": "You have no e-mail address: you find your notifications in the platform only." },
+      "NotificationNoMailText": { "label": "The platform cannot send e-mails now: you find your notifications in the platform only." },
+      "NotificationPreferenceFailedText": { "label": "Your choice could not be read or kept: try again." }
     },
     "GeboAIChangePasswordComponent": {
       "oldPassword": {
@@ -2141,6 +2160,17 @@
   "GeboAINotificationsModule": {
     "GeboAISystemMessagesComponent": {
       "SystemMessagesTitle": { "label": "System messages" }
+    }
+  },
+  "GeboAINotificationsPageModule": {
+    "GeboAINotificationsPageComponent": {
+      "NotificationsPanel": { "label": "My notifications" },
+      "NotificationsRequestsTitle": { "label": "What waits for you" },
+      "NotificationsRequestsIntro": { "label": "What a process asks of you: a choice to make, an action to allow. The questions of the agents are in the human in the loop requests." },
+      "NotificationsListTitle": { "label": "What you were told" },
+      "MarkAllNotificationsReadBtn": { "label": "Mark all read" },
+      "NoNotificationsText": { "label": "You have no notifications." },
+      "NotificationNotEmailedText": { "label": "Not e-mailed:" }
     }
   }
 }
