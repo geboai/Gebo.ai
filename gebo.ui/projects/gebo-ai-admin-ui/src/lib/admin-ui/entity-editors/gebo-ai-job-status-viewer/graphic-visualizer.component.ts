@@ -1,7 +1,7 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy, computed, inject } from "@angular/core";
 import { ComputedWorkflowStatus } from "@gebo.ai/gebo-ai-rest-api";
 import { NGPieChart, renderData, StatusRendering } from "./graphic-rendering";
-import { findMatchingTranlations, GeboAITranslationService, UIExistingText } from "@gebo.ai/reusable-ui";
+import { findMatchingTranlations, GeboAITranslationService, UIExistingText, geboAIChartColors, GeboAINightModeService } from "@gebo.ai/reusable-ui";
 import { map, Observable, of, Subscription } from "rxjs";
 const moduleId: string = "GeboAIJobStatsVisualizerModule";
 const entityId: string = "GeboAIJobGraphicVisualizerComponent";
@@ -18,63 +18,90 @@ export class GeboAIJobGraphicVisualizerComponent implements OnInit, OnChanges {
 
   @Input() rendered?: StatusRendering;
   protected viewed?: StatusRendering;
-  pieOptions = {
-    plugins: {
-      legend: {
-        labels: {
-          usePointStyle: true,
-          color: "black"
+  private readonly nightMode = inject(GeboAINightModeService);
+  /** Black on the light theme; others when the night mode is turned on or off, which draws the charts again. */
+  private readonly colors = computed(() => geboAIChartColors(this.nightMode.on(), { text: "black", grid: "black" }));
+  /** The options of the bar charts. */
+  private readonly themedPieOptions = computed(() => {
+    const colors = this.colors();
+    // on the light theme the colours the charts have by default
+    const axes = geboAIChartColors(this.nightMode.on(), { text: "#666", grid: "rgba(0,0,0,0.1)" });
+    const axis = { ticks: { color: axes.text }, grid: { color: axes.grid } };
+    return {
+      plugins: {
+        legend: {
+          labels: {
+            usePointStyle: true,
+            color: colors.text
+          }
         }
-      }
-    }
-  };
+      },
+      scales: { x: axis, y: axis }
+    };
+  });
+  get pieOptions() {
+    return this.themedPieOptions();
+  }
   /**
    * The pie chart's own options: sharing pieOptions with the bar charts gave the pie their
    * x/y axes, whose labels left the pie no room (a dot with longer translations)
    */
-  pieChartOptions = {
-    plugins: {
-      legend: {
-        labels: {
-          usePointStyle: true,
-          color: "black",
-          boxWidth: 8
+  private readonly themedPieChartOptions = computed(() => {
+    const colors = this.colors();
+    return {
+      elements: { arc: { borderColor: colors.canvas } },
+      plugins: {
+        legend: {
+          labels: {
+            usePointStyle: true,
+            color: colors.text,
+            boxWidth: 8
+          }
         }
+      },
+      scales: {
+        x: { display: false },
+        y: { display: false }
       }
-    },
-    scales: {
-      x: { display: false },
-      y: { display: false }
-    }
-  };
-  basicOptions = {
-    plugins: {
-      legend: {
-        labels: {
-          color: "black",
+    };
+  });
+  get pieChartOptions() {
+    return this.themedPieChartOptions();
+  }
+  private readonly themedBasicOptions = computed(() => {
+    const colors = this.colors();
+    return {
+      plugins: {
+        legend: {
+          labels: {
+            color: colors.text,
+          },
         },
       },
-    },
-    scales: {
-      x: {
-        ticks: {
-          color: "black",
+      scales: {
+        x: {
+          ticks: {
+            color: colors.text,
+          },
+          grid: {
+            color: colors.grid,
+          },
         },
-        grid: {
-          color: "black",
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: colors.text,
+          },
+          grid: {
+            color: colors.grid,
+          },
         },
       },
-      y: {
-        beginAtZero: true,
-        ticks: {
-          color: "black",
-        },
-        grid: {
-          color: "black",
-        },
-      },
-    },
-  };
+    };
+  });
+  get basicOptions() {
+    return this.themedBasicOptions();
+  }
   ngOnInit(): void {
 
   }

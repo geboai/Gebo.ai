@@ -102,7 +102,7 @@
           @if (preset.presetUnavailable) {
             <div
               class="p-message p-message-error flex align-items-center p-2 gap-2 mt-2"
-              style="background-color: #fde7e9; border-left: 6px solid #e24c4c; color: #b3261e;">
+              style="background-color: light-dark(#fde7e9, var(--gebo-danger-bg)); border-left: 6px solid #e24c4c; color: light-dark(#b3261e, var(--gebo-danger));">
               <span class="p-message-icon pi pi-exclamation-circle" style="font-size: 1.2rem;"></span>
               <div id="PresetNotOfferedText" class="p-message-text" gebo-ai-text>Preconfigured model is not in this provider anymore, please
               select one</div>

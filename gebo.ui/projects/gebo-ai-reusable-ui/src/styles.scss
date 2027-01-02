@@ -375,3 +375,4 @@ html.gebo-night-mode {
 
 /* Keep the design-system normalization last in the cascade. */
 @include meta.load-css('styles/enterprise');
+@include meta.load-css('styles/night-mode');

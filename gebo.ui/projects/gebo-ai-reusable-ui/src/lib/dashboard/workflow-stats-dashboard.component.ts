@@ -7,7 +7,9 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Directive, inject, OnInit } from "@angular/core";
+import { Directive, inject, OnInit, computed } from "@angular/core";
+import { GeboAINightModeService } from "../architecture/desktop/gebo-ai-night-mode.service";
+import { geboAIDashboardChartOptions } from "./chart-colors";
 import {
   WorkflowStatsDrillDownLevel,
   WorkflowStatsDrillDownResult,
@@ -49,40 +51,12 @@ export abstract class BaseWorkflowStatsDashboardComponent implements OnInit {
   documentsChartDataTab2: any;
   throughputChartDataTab2: any;
 
-  chartOptions = {
-    plugins: {
-      legend: {
-        labels: {
-          color: "#495057"
-        }
-      },
-      tooltip: {
-        mode: "index",
-        intersect: false
-      }
-    },
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      x: {
-        ticks: {
-          color: "#495057"
-        },
-        grid: {
-          color: "#ebedef"
-        }
-      },
-      y: {
-        beginAtZero: true,
-        ticks: {
-          color: "#495057"
-        },
-        grid: {
-          color: "#ebedef"
-        }
-      }
-    }
-  };
+  private readonly nightMode = inject(GeboAINightModeService);
+  private readonly themedChartOptions = computed(() => geboAIDashboardChartOptions(this.nightMode.on()));
+  /** The options of the charts: others when the night mode is turned on or off, which draws them again. */
+  get chartOptions() {
+    return this.themedChartOptions();
+  }
 
   ngOnInit(): void {
     this.translateTexts();

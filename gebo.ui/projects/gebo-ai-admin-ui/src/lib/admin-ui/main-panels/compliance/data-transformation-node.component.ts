@@ -28,7 +28,7 @@ import { DataFlowTransformationNode } from "./compliance-data-flow.model";
     template: `
         <div class="node-card p-3 border-round shadow-2 flex flex-column gap-2 text-left relative"
           style="min-width: 200px; max-width: 240px; border: 2px dashed var(--primary-color);
-                 background-color: var(--surface-50, #f8fafc);">
+                 background-color: var(--gebo-surface-muted, #f8f9fa);">
 
           <ng-diagram-port [side]="'left'" [type]="'target'" [id]="'port-left'"
             [style.pointer-events]="'none'"></ng-diagram-port>

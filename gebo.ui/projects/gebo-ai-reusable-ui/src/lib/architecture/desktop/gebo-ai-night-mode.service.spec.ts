@@ -12,7 +12,8 @@ import { Optimus } from "@openng/optimus-ui/config";
 import { GEBO_AI_NIGHT_MODE_CLASS, GEBO_AI_NIGHT_MODE_SELECTOR, GEBO_AI_NIGHT_MODE_STORAGE_KEY, GeboAINightModeService } from "./gebo-ai-night-mode.service";
 
 describe("the night mode", () => {
-    const shown = () => document.documentElement.classList.contains(GEBO_AI_NIGHT_MODE_CLASS);
+    const shown = () => document.documentElement.classList.contains(GEBO_AI_NIGHT_MODE_CLASS)
+        && document.documentElement.getAttribute("data-theme") === "dark";
     const service = (darkModeSelector: string = GEBO_AI_NIGHT_MODE_SELECTOR): GeboAINightModeService => {
         TestBed.configureTestingModule({
             providers: [{ provide: Optimus, useValue: { theme: signal({ options: { darkModeSelector } }) } }]
@@ -22,6 +23,7 @@ describe("the night mode", () => {
     const clean = () => {
         localStorage.removeItem(GEBO_AI_NIGHT_MODE_STORAGE_KEY);
         document.documentElement.classList.remove(GEBO_AI_NIGHT_MODE_CLASS);
+        document.documentElement.removeAttribute("data-theme");
     };
 
     beforeEach(clean);
@@ -43,6 +45,7 @@ describe("the night mode", () => {
         nightMode.toggle();
         expect(nightMode.on()).toBeFalse();
         expect(shown()).toBeFalse();
+        expect(document.documentElement.hasAttribute("data-theme")).toBeFalse();
         expect(localStorage.getItem(GEBO_AI_NIGHT_MODE_STORAGE_KEY)).toBe("false");
     });
 
