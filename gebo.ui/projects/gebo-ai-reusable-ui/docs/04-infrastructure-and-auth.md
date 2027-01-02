@@ -97,6 +97,25 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
 It's `@Optional()`-injected inside `GeboAIDesktopComponent`, so omitting the provider just yields an
 empty menu rather than an error.
 
+### Night mode
+
+The light theme is the default; a switch in the top bar turns the night mode on and off, and this
+browser remembers it (`GeboAINightModeService`). The switch is there only when the Optimus UI theme
+of your application follows the night mode too, which takes two lines:
+
+```ts
+// app.module.ts: the components turn dark with the Gebo.ai styles
+provideOptimus({ theme: { preset: MyPreset, options: { darkModeSelector: GEBO_AI_NIGHT_MODE_SELECTOR } } })
+```
+```html
+<!-- index.html, in the head: no flash of the light theme at the first paint -->
+<script src="assets/scripts/gebo-ai-night-mode.js"></script>
+```
+
+In your own styles use the `--gebo-*` variables of `styles/_tokens.scss`, which have a value for each
+mode, and `light-dark(<light>, <night>)` for a colour that has no variable. Text over a primary
+background is `--gebo-on-primary`, not `--gebo-white`, which is the canvas.
+
 ## Setup wizard panel
 
 Covered in [01-architecture.md §6](./01-architecture.md#6-setup-wizard-framework) — this is where

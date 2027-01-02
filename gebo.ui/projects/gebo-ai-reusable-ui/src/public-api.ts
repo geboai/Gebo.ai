@@ -194,6 +194,7 @@ export * from "./lib/infrastructure/gebo-credentials";
 export * from "./lib/infrastructure/user-profile/user-profile.module";
 export * from "./lib/architecture/desktop/gebo-ai-desktop.component";
 export * from "./lib/architecture/desktop/gebo-ai-desktop-dock";
+export * from "./lib/architecture/desktop/gebo-ai-night-mode.service";
 export * from "./lib/architecture/desktop/gebo-ai-side-menu.component";
 export * from "./lib/architecture/desktop/application-menu-provider.service";
 export * from "./lib/controls/chats-menu/gebo-ai-chats-list.service";

@@ -23,7 +23,7 @@ ul {
 .signature-line {
     display: block;
     margin: 2rem 0 0.5rem 0;
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid var(--gebo-text-strong, #111827);
     width: 300px;
 }
 
