@@ -129,7 +129,7 @@
       "QdrantConnectionFieldset": { "label": "Qdrant connection settings" },
       "port": {
         "label": "Qdrant port",
-        "help": "Qdrant comunication port (6334 is the standard)"
+        "help": "Qdrant communication port (6334 is the standard)"
       },
       "apiKey": {
         "label": "Qdrant api key",
@@ -153,7 +153,7 @@
       },
       "AddRAGChatProfileBtn": { "label": "Add R.A.G. chat profile" },
       "MainPanel": {
-        "label": "Retrieve augmented generation (r.a.g.) chat profiles settings"
+        "label": "Retrieval-augmented generation (r.a.g.) chat profiles settings"
       },
       "CodeHeader": { "label": "Code" },
       "ExistingRAGChatProfilesFieldset": {
@@ -529,12 +529,12 @@
         "help": "Enable zip files opening and content extraction"
       },
       "tree": {
-        "label": "Choosed spaces or pages/subpages",
+        "label": "Selected spaces or pages/subpages",
         "help": "Shared confluence spaces and pages contents"
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "catalogingCriteria": {
         "label": "Spaces, pages and subpages organization criterias",
@@ -729,7 +729,7 @@
       },
       "userIds": {
         "label": "Users list",
-        "help": "Select users partecipating the group",
+        "help": "Select users participating in the group",
         "placeholder": "Select users"
       }
     },
@@ -767,7 +767,7 @@
       "username": { "label": "jira username", "help": "jira user name" },
       "token": {
         "label": "jira cloud api key",
-        "help": "jira CLOUD apikey acquired in the jira backoffic, here \"API Token for your Atlassian Account\" have to be inserted."
+        "help": "jira CLOUD apikey acquired in the jira back office, here \"API Token for your Atlassian Account\" have to be inserted."
       },
       "baseUri": {
         "label": "Base internet address",
@@ -806,14 +806,14 @@
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "openZips": {
         "label": "Open zip files",
         "help": "Enable zip files opening and content extraction"
       },
       "tree": {
-        "label": "Choosed spaces or pages/subpages",
+        "label": "Selected spaces or pages/subpages",
         "help": "Shared jira projects and tickets hierarchy contents"
       },
       "catalogingCriteria": {
@@ -853,7 +853,7 @@
     "GeboAISharepointSystemFastComponent": {
       "description": {
         "label": "Description",
-        "help": "Enter the description of the SharPpoint/OneDrive system."
+        "help": "Enter the description of the SharePoint/OneDrive system."
       },
       "sharepointVersion": {
         "label": "Sharepoint version",
@@ -873,7 +873,7 @@
         "help": "Oauth2 tenant identifier for you organization microsoft \"entra\" product (to be retrieved in microsoft cloud admin console)"
       },
       "MicrosofOauth2Fieldset": {
-        "label": "Microsof oauth2 app registration infos for Gebo.ai"
+        "label": "Microsoft oauth2 app registration infos for Gebo.ai"
       },
       "CreateBtn": { "label": "Create" },
       "CancelBtn": { "label": "Cancel" },
@@ -920,12 +920,12 @@
         "help": "Enable zip files opening and content extraction"
       },
       "tree": {
-        "label": "Choosed Sharepoint sites/pages/subpages or OneDrive drives/folder/files",
+        "label": "Selected Sharepoint sites/pages/subpages or OneDrive drives/folder/files",
         "help": "Shared sharepoint/OneDrive contents"
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "catalogingCriteria": {
         "label": "Spaces, pages and subpages organization criterias",
@@ -1002,7 +1002,7 @@
       },
       "processEveryDocument": {
         "label": "Apply graph rag to all files",
-        "help": "The graph rag algoritms will be applied to all file this will enhance the\n                                            details of\n                                            analisys that the system is capable of but will high the cost and time\n                                            required to process\n                                            documents"
+        "help": "The graph rag algorithms will be applied to all file this will enhance the\n                                            details of\n                                            analysis that the system is capable of but will high the cost and time\n                                            required to process\n                                            documents"
       },
       "contentSelectionFilter": {
         "label": "File selection criterias for graphrag processing",
@@ -3121,15 +3121,15 @@
       },
       "contextLength": {
         "label": "Context length (tokens)",
-        "help": "Amount of text an AI model can consider when processing (if not set 128000 will be used)"
+        "help": "Amount of text an AI model can consider when processing (if unsure leave empty)"
       },
       "topP": {
         "label": "TopP",
-        "help": "TopP parameter, from 0 to 1 (if unsure leave empty)"
+        "help": "TopP parameter (if unsure leave empty)"
       },
       "maxGeneratedTokens": {
         "label": "Max number of generated tokens",
-        "help": "Configure thinking efforts the model will do"
+        "help": "Maximum number of tokens the model may generate for one answer, its reasoning included (if empty, a default sized on the model's context window applies: 4K below 30K tokens, 8K up to 120K, 10K above)"
       },
       "thinking": {
         "label": "Thinking efforts",
@@ -3407,7 +3407,7 @@
         "help": "Automatically generated unique code of the contents."
       },
       "tree": {
-        "label": "Choosed files or folders",
+        "label": "Selected files or folders",
         "help": "Shared filesystems files or directories available on the server"
       },
       "parentProjectCode": {
@@ -3417,7 +3417,7 @@
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to maintain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "catalogingCriteria": {
         "label": "Folders organization criteria",
@@ -3445,7 +3445,7 @@
     },
     "GFileSystemShareReference": {
       "reference": {
-        "label": "Choosed shared filesystem folder",
+        "label": "Selected shared filesystem folder",
         "help": "Choose a server folder that is a root path for the shared filesystem used in your organization as a document repository"
       },
       "description": {
@@ -3507,7 +3507,7 @@
       },
       "publicAccess": {
         "label": "public",
-        "help": "If true the repository access does not require autentication"
+        "help": "If true the repository access does not require authentication"
       },
       "openZips": {
         "label": "Open zip files",
@@ -3515,7 +3515,7 @@
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "personalData": {
         "label": "Contains personal data",
@@ -3577,7 +3577,7 @@
       "UseEmbeddingModelLabel": { "label": "Use embedding model" },
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": {
-        "label": "Editing retrieve augmented generation chat profile"
+        "label": "Editing retrieval-augmented generation chat profile"
       },
       "code": {
         "label": "Unique Code",
@@ -3593,7 +3593,7 @@
       },
       "knowledgeBaseCodes": {
         "label": "Knowledge bases",
-        "help": "Knowledge bases to use for document retrivial."
+        "help": "Knowledge bases to use for document retrieval."
       },
       "similaritySearchThreshold": {
         "label": "Similarity threshold",
@@ -3609,15 +3609,15 @@
       },
       "topK": {
         "label": "Considered document fragments (TopK)",
-        "help": "In the retrieve augmented generation, Top N found considered document fragments in semantic search"
+        "help": "In the retrieval-augmented generation, Top N found considered document fragments in semantic search"
       },
       "prompt": {
         "label": "Prompt",
         "help": "Edit the prompt for the retrieval-augmented generation sessions."
       },
       "manualThreasholdsConfiguration": {
-        "label": "Manual or Autotuned threashold configuration",
-        "help": "Use manual distance threashold instead of Autotune it"
+        "label": "Manual or Autotuned threshold configuration",
+        "help": "Use manual distance threshold instead of Autotune it"
       },
       "useAlsoKeywordSearch": {
         "label": "Use keyword search when available",
@@ -3660,7 +3660,7 @@
       "PromptCategorySelect": {
         "placeholder": "Enter or insert the prompt category"
       },
-      "MainPanel": { "label": "Editing prompt" },
+      "MainPanel": { "label": "Editing prompt template" },
       "EditingDisabledText": {
         "label": "Prompt template editing is disabled on this deployment; the editor is read only."
       },
@@ -3679,7 +3679,10 @@
       "description": {
         "label": "Description",
         "help": "Enter prompt description."
-      }
+      },
+      "KnownPlaceholdersIntro": { "label": "Beside the placeholders of its own use, a prompt may name these; a prompt naming one nobody fills is refused when saved." },
+      "BuiltInPlaceholdersLabel": { "label": "Filled on every call:" },
+      "OnDemandPlaceholdersLabel": { "label": "Filled when named:" }
     }
   },
   "GeboAIGoogleSearchAccountModule": {
@@ -3688,7 +3691,7 @@
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
       "ForMoreInformations": {
-        "label": "For more informations on Google custom search API or getting your api key (for free) visit: https://developers.google.com/custom-search"
+        "label": "For more information on Google custom search API or getting your api key (for free) visit: https://developers.google.com/custom-search"
       },
       "code": {
         "label": "Unique Code",
@@ -4456,7 +4459,7 @@
         "help": "Automatically generated unique code of the contents."
       },
       "tree": {
-        "label": "Choosed file or folder",
+        "label": "Selected file or folder",
         "help": "Shared google drive spaces and pages contents"
       },
       "driveSystemCode": {
@@ -4475,7 +4478,7 @@
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "catalogingCriteria": {
         "label": "Folders and subfolders organization criteria",
@@ -4542,7 +4545,10 @@
         "label": "Search type",
         "help": "Select between single hop semantic search or multi hop"
       },
-      "topK": { "label": "Number of retrieved text segments (TopK)" },
+      "topK": {
+        "label": "Number of retrieved text segments (TopK)",
+        "help": "Number of retrieved text segments in similarity with the user text that will be retrieved"
+      },
       "chatModelConfiguration": {
         "label": "Used llm",
         "help": "Specify large language model used for Deep search, default one will be\n                                    used if none is selected."
@@ -4556,12 +4562,12 @@
         "help": "Edit the prompt that will be used to consolidate in a single report rilevant information extracted from retrieved documents."
       },
       "firstHopSimilarityThreashold": {
-        "label": "Search similarity threashold",
-        "help": "First hop semantic similarity threashold (between 0.5 to 1.0)"
+        "label": "Search similarity threshold",
+        "help": "First hop semantic similarity threshold (between 0.5 to 1.0)"
       },
       "secondHopSimilarityThreashold": {
-        "label": "Second hop similarity threashold",
-        "help": "Second hop semantic similarity threashold (between 0.5 to 1.0)"
+        "label": "Second hop similarity threshold",
+        "help": "Second hop semantic similarity threshold (between 0.5 to 1.0)"
       },
       "defaultModel": {
         "label": "Default large language model",
@@ -4741,7 +4747,11 @@
       "systemAgentService": {
         "summary": "Default system agent",
         "detail": "This is a default system generated agent, you cannot change its configuration"
-      }
+      },
+      "ConditionsExpiryFieldset": { "label": "Waiting for the user or for external conditions" },
+      "ConditionsExpiryHelp": { "label": "When this agent stops to ask the user something, or to wait for an answer from outside, its questions wait this long; leave it empty for the platform's default." },
+      "expiryMinutes": { "label": "Minutes the questions wait" },
+      "expiryUnblocks": { "label": "When a question expires the run goes on without the answer" }
     }
   },
   "GeboAiLogsViewPanelModule": {
@@ -4898,7 +4908,7 @@
         "help": "Automatically generated unique code of the contents."
       },
       "tree": {
-        "label": "Choosed AWS S3 buckets/folders/files",
+        "label": "Selected AWS S3 buckets/folders/files",
         "help": "Shared AWS S3 contents"
       },
       "s3SystemCode": {
@@ -4920,7 +4930,7 @@
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "personalData": {
         "label": "Contains personal data",
@@ -5818,7 +5828,7 @@
       },
       "programmedTables": {
         "label": "Contents updates checks schedule",
-        "help": "Configure the scheduling of changed contents to maintain the retrieve augmented generation system updated"
+        "help": "Configure the scheduling of changed contents to maintain the retrieval-augmented generation system updated"
       },
       "personalData": {
         "label": "Contains personal data",
@@ -6383,7 +6393,9 @@
       "defaultUserInteractionNetwork": {
         "label": "Default User Interaction Network",
         "help": "Check this to set this network as default for user interactions."
-      }
+      },
+      "rememberAcrossTurns": { "label": "Remembers across the turns of a conversation" },
+      "RememberAcrossTurnsLabel": { "label": "Keep a memory of each conversation" }
     }
   },
   "PromptsPanelModule": {
@@ -6610,6 +6622,19 @@
     },
     "GeboAIAdminCompliancePageComponent": {
       "AdminCompliancePanel": { "label": "Compliance" }
+    }
+  },
+  "NotificationsDefaultWizardModule": {
+    "NotificationsDefaultWizardComponent": {
+      "NotificationsDefaultHint": { "label": "How the people who did not choose on their own page are notified. Every notification is in their notifications in the platform; by e-mail too, it is also sent to their address through the platform's mail settings." },
+      "NotificationsDefaultPlatformText": { "label": "In the platform only" },
+      "NotificationsDefaultEmailText": { "label": "By e-mail too" },
+      "NotificationsDefaultChosenText": { "label": "Chosen by an administrator. The configuration says:" },
+      "NotificationsDefaultConfiguredText": { "label": "The configuration's default holds:" },
+      "NotificationsDefaultNoMailText": { "label": "The platform's mail settings cannot send now (the mail server, its port and the sender of ai.gebo.userflows): the people are notified in the platform only until they can." },
+      "NotificationsDefaultFailedText": { "label": "The default could not be read or kept: try again." },
+      "SaveNotificationsDefaultBtn": { "label": "Save" },
+      "ResetNotificationsDefaultBtn": { "label": "Back to the configuration's" }
     }
   }
 }
