@@ -368,7 +368,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     }
 
     /** Records the microphone from now on. */
-    private record(microphone: MediaStream, mimeType?: string): void {
+    private record(microphone: MediaStream, mimeType?: string): MediaRecorder {
         const recorder = new MediaRecorder(microphone, mimeType ? { mimeType } : undefined);
         const chunks: BlobPart[] = [];
         recorder.ondataavailable = event => {
@@ -379,20 +379,26 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         recorder.start();
         this.mediaRecorder = recorder;
         this.audioChunks = chunks;
+        return recorder;
     }
 
     /** Gives the phrase that ended, as a recording of its own, while the question goes on. */
     private givePhrase(microphone: MediaStream): void {
         const recorder = this.mediaRecorder, chunks = this.audioChunks, turn = this.turn;
         if (!recorder) return;
-        this.record(microphone, recorder.mimeType);
+        const next = this.record(microphone, recorder.mimeType);
         this.phraseGiven = new Promise(given => recorder.onstop = () => this.zone.run(() => {
             if (turn === this.turn) {
                 this.onLivePhrase.emit(new Blob(chunks, { type: recorder.mimeType }));
             }
             given();
         }));
-        recorder.stop();
+        // not before the other one records: the person may be going on
+        next.onstart = () => {
+            if (recorder.state !== 'inactive') {
+                recorder.stop();
+            }
+        };
     }
 
     /**
