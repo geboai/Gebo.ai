@@ -196,6 +196,22 @@
         "label": "External search",
         "description": "Web search and deep search services"
       },
+      "openProjectSystemSetupSection": {
+        "label": "OpenProject integration",
+        "description": "OpenProject projects: work packages with their activity, relations and attachments, documents, meetings and news"
+      },
+      "zammadSystemSetupSection": {
+        "label": "Zammad integration",
+        "description": "Zammad helpdesk: the tickets of the chosen groups with their conversations and attachments, and the knowledge base answers"
+      },
+      "chatPipelinesToolingSetupSection": {
+        "label": "Chat pipeline configurations",
+        "description": "The tools the models of each step of the chat pipelines can call"
+      },
+      "notificationsDefaultSetupSection": {
+        "label": "Notifications",
+        "description": "Choose how the people who did not choose on their own page are notified: in the platform only, or by e-mail too."
+      },
       "adminUserSetupSection": {
         "label": "Administrator & others account setup",
         "description": "At least an administration account is required to grant that this gebo.ai installation is properly managed, add other users if necessary"
