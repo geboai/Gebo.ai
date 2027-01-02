@@ -1172,7 +1172,15 @@
     "GeboAIUserProfileComponent": {
       "ChangePasswdBtn": { "label": "Change password" },
       "YourUserName": { "label": "Your user name" },
-      "YourEmail": { "label": "Your e-mail" }
+      "YourEmail": { "label": "Your e-mail" },
+      "NotificationPreferenceTitle": { "label": "How you are notified" },
+      "NotificationPreferenceIntro": { "label": "Every notification is in your notifications, whatever you choose here." },
+      "NotificationChoiceDefaultText": { "label": "As the platform does" },
+      "NotificationChoiceEmailText": { "label": "By e-mail too" },
+      "NotificationChoicePlatformText": { "label": "Only in the platform" },
+      "NotificationNoAddressText": { "label": "You have no e-mail address: you find your notifications in the platform only." },
+      "NotificationNoMailText": { "label": "The platform cannot send e-mails now: you find your notifications in the platform only." },
+      "NotificationPreferenceFailedText": { "label": "Your choice could not be read or kept: try again." }
     },
     "GeboAIChangePasswordComponent": {
       "oldPassword": {
