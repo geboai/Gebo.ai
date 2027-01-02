@@ -1,6 +1,13 @@
+/* The page takes all its room, and scrolls as every page does. While the assistant is a window
+   over it, --gebo-ai-config-monster-window says how much of the right side that window covers:
+   the texts end before it, and half of the page at least stays theirs. */
 .gebo-ai-config-monster {
-  width: min(100%, 40rem);
+  --gebo-ai-config-monster-clear: min(var(--gebo-ai-config-monster-window, 0px), 50%);
   padding: var(--gebo-space-4, 1rem);
+
+  &__side > *:not(.gebo-ai-config-monster__list) {
+    margin-inline-end: var(--gebo-ai-config-monster-clear);
+  }
 
   &__title {
     display: flex;
@@ -32,16 +39,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-
-    /* on a phone the conversations must not push the chat out of the screen */
-    &--chats {
-      max-height: 14rem;
-      overflow-y: auto;
-
-      @media screen and (min-width: 992px) {
-        max-height: 50vh;
-      }
-    }
   }
 
   &__chat {
@@ -49,6 +46,7 @@
     flex-direction: column;
     width: 100%;
     padding: var(--gebo-space-2, 0.5rem);
+    padding-inline-end: max(var(--gebo-space-2, 0.5rem), var(--gebo-ai-config-monster-clear));
     border: 0;
     border-radius: 6px;
     background: transparent;

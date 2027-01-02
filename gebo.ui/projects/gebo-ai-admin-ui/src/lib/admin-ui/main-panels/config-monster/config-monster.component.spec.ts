@@ -107,6 +107,26 @@ describe("the config monster page", () => {
         expect(TestBed.inject(GeboAIDesktopDockService).mode()).withContext("where the dock is not at hand the shell hides it").toBe("hidden");
     });
 
+    it("takes all the width of the page, its texts ending before the dock only while it is a window", () => {
+        element().style.cssText = "display: block; width: 1600px";
+        TestBed.inject(GeboAIDesktopDockService).chosenWidth.set(400);
+        fixture.detectChanges();
+        const rows = () => element().querySelector<HTMLElement>("[data-chat='chat-1']")!;
+        const clear = () => parseFloat(getComputedStyle(rows()).paddingInlineEnd);
+
+        dock.setMode("open");
+        fixture.detectChanges();
+        expect(rows().offsetWidth).toBeGreaterThan(1500);
+        expect(clear()).toBe(Math.min(TestBed.inject(GeboAIDesktopDockService).width(), 800));
+
+        for (const mode of ["iconified", "maximized"] as const) {
+            dock.setMode(mode);
+            fixture.detectChanges();
+            expect(rows().offsetWidth).withContext(mode).toBeGreaterThan(1500);
+            expect(clear()).withContext(mode).toBeLessThan(20);
+        }
+    });
+
     it("opens the conversation of an assistant no longer there, which the dock lets read only", () => {
         fixture.detectChanges();
         click("[data-chat='chat-2']");

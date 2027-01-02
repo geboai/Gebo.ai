@@ -11,7 +11,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { ConfigMonsterPipelineInfo, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIDesktopDockService } from "@gebo.ai/reusable-ui";
 import { GeboAIConfigMonsterDockService } from "./config-monster-dock.service";
 import { GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM } from "./config-monster-menu";
 
@@ -33,6 +33,7 @@ import { GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM } from "./config-monster-menu";
 })
 export class GeboAIConfigMonsterComponent implements OnInit {
     protected readonly service = inject(GeboAIConfigMonsterDockService);
+    private readonly desktopDock = inject(GeboAIDesktopDockService);
     private readonly route = inject(ActivatedRoute);
     private readonly destroyRef = inject(DestroyRef);
 
@@ -52,6 +53,9 @@ export class GeboAIConfigMonsterComponent implements OnInit {
         const pipelineId = this.pipelineId();
         return pipelineId ? this.service.chats().filter(x => x.pipelineCode === pipelineId) : this.service.chats();
     });
+
+    /** The room the dock covers at the right of this page while it is a window over it; none as an icon or maximized. */
+    protected readonly windowRoom = computed(() => this.service.mode() === "open" ? this.desktopDock.width() + "px" : undefined);
 
     constructor() {
         // once the assistants are read, each route the page is opened on brings the dock out
