@@ -38,7 +38,7 @@
           [conversation]="voiceConversation" [listening]="voiceListening" (conversationEnded)="voiceConversationEnded.emit()"
           [modeInUse]="voicePhase ? voiceMode : undefined" [liveAnswering]="liveAnswering"
           (recordingStarted)="voiceStarted.emit($event)" (silence)="silenceVoice.emit()"
-          (onLiveAudioTrack)="onSpeechEventInternal($event, 'live')"
+          (onLivePhrase)="onSpeechEventInternal($event, 'live', false)" (onLiveAudioTrack)="onSpeechEventInternal($event, 'live')"
           (onAudioTrack)="onSpeechEventInternal($event)" [playAudioTrack]="currentAudioTrack" [viewLabels]="true">
         </gebo-ai-audio-component>
 

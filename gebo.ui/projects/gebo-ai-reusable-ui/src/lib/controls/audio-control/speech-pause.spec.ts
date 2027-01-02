@@ -10,14 +10,18 @@
 import { SpeechEnd, SpeechPause } from "./speech-pause";
 
 describe("the pause that ends a question", () => {
+    /** The seconds the phrases ended at. */
+    let phrases: [number, boolean][];
     /** Hears parts of [seconds, decibels] and gives what ended it, with its second. */
     const hear = (...parts: [number, number | ((millis: number) => number)][]): [SpeechEnd, number] | undefined => {
         const pause = new SpeechPause();
         let now = 1000;
+        phrases = [];
         for (const [seconds, level] of parts) {
             for (let millis = 0; millis < seconds * 1000; millis += 50, now += 50) {
                 const end = pause.heard(now, typeof level === "number" ? level : level(millis));
-                if (end) return [end, Math.round((now - 1000) / 100) / 10];
+                if (end === "phrase") phrases.push([Math.round((now - 1000) / 100) / 10, pause.unsent]);
+                else if (end) return [end, Math.round((now - 1000) / 100) / 10];
             }
         }
         return undefined;
@@ -33,6 +37,13 @@ describe("the pause that ends a question", () => {
 
     it("is not a break between two sentences", () => {
         expect(hear([1, -60], [2, words(-25, -60)], [1.5, -60], [2, words(-25, -60)], [1, -60])).toBeUndefined();
+    });
+
+    it("follows the shorter ones that end the phrases, when they are long enough", () => {
+        expect(hear([1, -60], [3, words(-25, -60)], [1, -60], [0.5, words(-25, -60)], [1, -60], [2, words(-25, -60)], [5, -60])?.[0]).toBe("said");
+        expect(phrases).toEqual([[4.7, false], [9.2, false]]);
+        hear([1, -60], [0.5, words(-25, -60)], [5, -60]);
+        expect(phrases).toEqual([]);
     });
 
     it("is heard also when who speaks begins at once", () => {
