@@ -83,7 +83,9 @@ export class SpokenAnswer {
     /** Tells the sentence being read from one that was stopped. */
     private turn = 0;
 
-    constructor(private readonly toAudio: (text: string) => Observable<Blob>, private readonly player: SpeechPlayer) { }
+    /** `failed` is called when the reading stops because a sentence could not be read, not when the person silences it. */
+    constructor(private readonly toAudio: (text: string) => Observable<Blob>, private readonly player: SpeechPlayer,
+        private readonly failed: () => void) { }
 
     /** Whether the voice is heard now. */
     get speaking(): boolean {
@@ -146,6 +148,7 @@ export class SpokenAnswer {
         if (!next.audio) {
             console.error("A sentence of the answer has no audio: the reading stops");
             this.stop();
+            this.failed();
             return;
         }
         const turn = ++this.turn;
@@ -159,6 +162,7 @@ export class SpokenAnswer {
                 this.advance();
             } else {
                 this.stop();
+                this.failed();
             }
         });
         // the sentence after it, while this one is read

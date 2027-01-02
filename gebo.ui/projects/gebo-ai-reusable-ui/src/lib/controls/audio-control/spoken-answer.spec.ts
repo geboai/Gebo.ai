@@ -16,12 +16,14 @@ describe("an answer read aloud while it is written", () => {
     let played: string[];
     let end: (played: boolean) => void;
     let stops: number;
+    let failures: number;
     let answer: SpokenAnswer;
 
     beforeEach(() => {
         asked = [];
         played = [];
         stops = 0;
+        failures = 0;
         const player: SpeechPlayer = {
             play: (audio: Blob, ended) => { played.push((audio as any).text); end = ended; },
             stop: () => stops++
@@ -30,7 +32,7 @@ describe("an answer read aloud while it is written", () => {
             const audio = new Subject<Blob>();
             asked.push({ text, audio });
             return audio;
-        }, player);
+        }, player, () => failures++);
     });
     const give = (index: number) => {
         asked[index].audio.next({ text: asked[index].text } as any);
@@ -56,6 +58,7 @@ describe("an answer read aloud while it is written", () => {
         expect(played).toEqual([first, second, third]);
         expect(answer.active).toBeFalse();
         expect(asked.length).toBe(3);
+        expect(failures).toBe(0);
     });
 
     it("is read again from its beginning when it is written again", () => {
@@ -93,12 +96,25 @@ describe("an answer read aloud while it is written", () => {
         answer.update(first + " " + second + " " + third, true);
         expect(asked.length).toBe(2);
         expect(answer.active).toBeFalse();
+        expect(failures).toBe(0);
     });
 
-    it("stops at a sentence without audio", () => {
+    it("stops at a sentence without audio, telling it once", () => {
         answer.update(first + " " + second, true);
         asked[0].audio.complete();
         expect(played).toEqual([]);
         expect(answer.active).toBeFalse();
+        answer.update(first + " " + second + " " + third, true);
+        expect(failures).toBe(1);
+    });
+
+    it("stops at a sentence that cannot be played, telling it once", () => {
+        answer.update(first + " " + second, true);
+        give(0);
+        give(1);
+        end(false);
+        expect(played).toEqual([first]);
+        expect(answer.active).toBeFalse();
+        expect(failures).toBe(1);
     });
 });

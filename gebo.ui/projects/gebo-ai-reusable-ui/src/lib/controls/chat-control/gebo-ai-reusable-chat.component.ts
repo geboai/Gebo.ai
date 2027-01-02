@@ -1867,7 +1867,8 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     private callReactiveChat(r: GeboChatRequest, doSpeach: boolean, respawn: boolean = false, live: boolean = false): void {
         this.loadingChatResponse = true;
         this.liveVoice?.stop();
-        const liveVoice = live ? new SpokenAnswer(text => this.textToSpeechService.speechText({ text }), this.speechPlayer) : undefined;
+        const liveVoice = live ? new SpokenAnswer(text => this.textToSpeechService.speechText({ text }), this.speechPlayer,
+            () => this.messageService.addMessage(moduleId, entityId, answer_not_read)) : undefined;
         this.liveVoice = liveVoice;
         this.currentPipelineRouterDecisionCode = (this.ragsystem === true ? "WAITING" : undefined);
         const suggestChatDescription: boolean = !this.interactions || this.interactions.length === 0;
