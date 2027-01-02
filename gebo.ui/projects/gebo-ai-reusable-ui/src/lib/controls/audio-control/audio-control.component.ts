@@ -410,7 +410,11 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
                 const audioBlob = new Blob(this.audioChunks, { type: this.mediaRecorder?.mimeType || 'audio/webm' });
                 this.audioChunks = [];
                 if (live) {
-                    this.phraseGiven.then(() => this.onLiveAudioTrack.emit(unsent ? audioBlob : undefined));
+                    this.phraseGiven.then(() => {
+                        this.onLiveAudioTrack.emit(unsent ? audioBlob : undefined);
+                        // a question without words leaves the chat ready as it was: no change tells it
+                        this.listenAgain();
+                    });
                 } else {
                     this.onAudioTrack.emit(audioBlob);
                 }

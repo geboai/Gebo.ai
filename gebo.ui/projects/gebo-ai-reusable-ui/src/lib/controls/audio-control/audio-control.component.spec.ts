@@ -105,6 +105,8 @@ describe("a live conversation", () => {
         control.stopRecording();
         await new Promise(done => setTimeout(done, 200));
         expect(given.splice(0)).toEqual(["phrase true", "end false"]);
+        // the chat stayed ready: nothing was there to be sent
+        expect(control.recording).toBeTrue();
         await ready(false);
         await speak(true);
         control.stopRecording();
