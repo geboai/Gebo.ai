@@ -3667,6 +3667,14 @@
       },
       "YOUR_SPEECH_IS_UPLOADING": { "summary": "Your speech is uploading" },
       "NO_SPEECH_RECOGNIZED": { "summary": "No words were recognized in the recording" },
+      "SPEECH_NOT_WRITTEN": {
+        "summary": "Your recording could not be written down",
+        "detail": "The question was not sent: record it again or write it"
+      },
+      "ANSWER_NOT_READ": {
+        "summary": "The answer could not be read aloud",
+        "detail": "You can read it in the chat"
+      },
       "LOADING_VOCAL_ANSWER": { "summary": "Loading vocal answer" },
       "LOADING_VOCAL_ANSWER_RECEIVED": { "summary": "Vocal answer received" },
       "ScrollUpBtn": { "help": "Scroll Up" },

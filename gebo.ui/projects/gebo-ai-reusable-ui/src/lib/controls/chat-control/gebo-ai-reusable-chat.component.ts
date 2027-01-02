@@ -48,6 +48,8 @@ const loading_vocal_answer: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER", 
 const loading_vocal_answer_received: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER_RECEIVED", severity: "info", summary: "Vocal answer received" };
 const your_speech_is_uploading: ToastMessageOptions = { id: "YOUR_SPEECH_IS_UPLOADING", severity: "info", summary: "Your speech is uploading" };
 const no_speech_recognized: ToastMessageOptions = { id: "NO_SPEECH_RECOGNIZED", severity: "warn", summary: "No words were recognized in the recording" };
+const speech_not_written: ToastMessageOptions = { id: "SPEECH_NOT_WRITTEN", severity: "error", summary: "Your recording could not be written down", detail: "The question was not sent: record it again or write it" };
+const answer_not_read: ToastMessageOptions = { id: "ANSWER_NOT_READ", severity: "error", summary: "The answer could not be read aloud", detail: "You can read it in the chat" };
 const chat_history_loaded: ToastMessageOptions = { id: "CHAT_HISTORY_LOADED", summary: "Chat history loaded", detail: "Chat history loaded successfully", severity: "success" };
 const clean_chat_loaded: ToastMessageOptions = { id: "NEW_CHAT_LOADED", summary: "New chat loaded", detail: "New chat loaded successfully", severity: "success" };
 const chat_branched: ToastMessageOptions = { id: "CHAT_BRANCHED", summary: "Chat branched", detail: "The conversation continues in a new chat, starting from the chosen answer", severity: "success" };
@@ -2202,19 +2204,24 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
 
 
             this.waitingForAudiocontent = true;
+            let received = false;
+            const readingEnded = () => {
+                this.waitingForAudiocontent = false;
+                // a refused request ends without an answer and without an error (see AuthInterceptor)
+                if (!received) {
+                    this.messageService.addMessage(moduleId, entityId, answer_not_read);
+                }
+            };
             this.textToSpeechService.speechText(sr).subscribe(
                 {
                     next: (value) => {
+                        received = true;
                         this.currentAudioTrack = value;
                         this.messageService.addMessage(moduleId, entityId, loading_vocal_answer_received);
 
                     },
-                    error: (err) => {
-                        this.waitingForAudiocontent = false;
-                    },
-                    complete: () => {
-                        this.waitingForAudiocontent = false;
-                    }
+                    error: readingEnded,
+                    complete: readingEnded
                 }
             );
 
@@ -2265,8 +2272,10 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 let transcribed = false;
                 const transcriptionEnded = () => {
                     this.waitingForTranscript = false;
+                    // a refused request ends without an answer and without an error (see AuthInterceptor)
                     if (!transcribed) {
                         this.voiceMode = undefined;
+                        this.messageService.addMessage(moduleId, entityId, speech_not_written);
                     }
                 };
                 // in the format the transcription model needs, when it takes not every one
