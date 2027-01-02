@@ -3675,7 +3675,8 @@
         "summary": "The answer could not be read aloud",
         "detail": "You can read it in the chat"
       },
-      "LOADING_VOCAL_ANSWER": { "summary": "Vocal answer received" },
+      "LOADING_VOCAL_ANSWER": { "summary": "Loading vocal answer" },
+      "LOADING_VOCAL_ANSWER_RECEIVED": { "summary": "Vocal answer received" },
       "ScrollUpBtn": { "help": "Scroll Up" },
       "ScrollDownBtn": { "help": "Scroll down" },
       "FoundRelatedDocs": { "label": "Found docs" },
