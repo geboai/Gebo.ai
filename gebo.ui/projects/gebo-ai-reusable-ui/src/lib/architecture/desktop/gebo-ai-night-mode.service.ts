@@ -55,7 +55,14 @@ export class GeboAINightModeService {
     }
 
     private show(): void {
-        this.document.documentElement.classList.toggle(GEBO_AI_NIGHT_MODE_CLASS, this.on());
+        const html = this.document.documentElement;
+        html.classList.toggle(GEBO_AI_NIGHT_MODE_CLASS, this.on());
+        // the diagrams (ng-diagram) have a dark theme of their own, asked for by this attribute
+        if (this.on()) {
+            html.setAttribute("data-theme", "dark");
+        } else {
+            html.removeAttribute("data-theme");
+        }
     }
 
     private remembered(): boolean {

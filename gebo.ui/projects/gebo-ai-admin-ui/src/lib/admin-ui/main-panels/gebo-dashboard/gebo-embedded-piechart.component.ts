@@ -17,7 +17,8 @@
  * the pie chart visualization.
  */
 
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, computed, inject } from "@angular/core";
+import { geboAIChartColors, GeboAINightModeService } from "@gebo.ai/reusable-ui";
 import { EmbeddingData } from "./graphics-data";
 import { GStatsHolder } from "@gebo.ai/gebo-ai-rest-api";
 
@@ -71,20 +72,30 @@ export class GeboAiEmbeddedDocumentsPiechartComponent implements OnChanges{
         }
     }
 
+    private readonly nightMode = inject(GeboAINightModeService);
+    /** Black on the light theme; others when the night mode is turned on or off, which draws the charts again. */
+    private readonly colors = computed(() => geboAIChartColors(this.nightMode.on(), { text: "black", grid: "black" }));
     /**
      * Configuration options for the pie chart appearance.
      * Sets the legend style to use point style with black color for labels.
      */
-    pieOptions = {
+    private readonly themedPieOptions = computed(() => {
+      const colors = this.colors();
+      return {
+        elements: { arc: { borderColor: colors.canvas } },
         plugins: {
           legend: {
             labels: {
               usePointStyle: true,
-              color: "black"
+              color: colors.text
             }
           }
         }
       };
+    });
+    get pieOptions() {
+      return this.themedPieOptions();
+    }
 
     /**
      * Holds the processed chart data ready for rendering

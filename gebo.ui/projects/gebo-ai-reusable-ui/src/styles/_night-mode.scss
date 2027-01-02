@@ -1,0 +1,39 @@
+/*
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+/* Night mode: the palette classes of PrimeFlex the templates use for badges, notes and states.
+   A pale background becomes a dark tint of its colour and a dark text a light one; the surface
+   classes follow color-scheme by themselves. The colours of the 300-500 steps read on both. */
+$colours: (
+  'blue': 'blue', 'green': 'green', 'yellow': 'yellow', 'cyan': 'cyan', 'pink': 'pink', 'indigo': 'indigo',
+  'teal': 'teal', 'orange': 'orange', 'purple': 'purple', 'gray': 'gray', 'red': 'red', 'primary': 'primary',
+  // not a colour of the Aura palette, slate is the nearest
+  'bluegray': 'slate'
+);
+
+html.gebo-night-mode {
+  @each $name, $palette in $colours {
+    .bg-#{$name}-50 {
+      background-color: color-mix(in srgb, var(--p-#{$palette}-400) 16%, var(--gebo-white)) !important;
+    }
+
+    .bg-#{$name}-100 {
+      background-color: color-mix(in srgb, var(--p-#{$palette}-400) 24%, var(--gebo-white)) !important;
+    }
+
+    .text-#{$name}-600 {
+      color: var(--p-#{$palette}-400) !important;
+    }
+
+    .text-#{$name}-700,
+    .text-#{$name}-800,
+    .text-#{$name}-900 {
+      color: var(--p-#{$palette}-300) !important;
+    }
+  }
+}

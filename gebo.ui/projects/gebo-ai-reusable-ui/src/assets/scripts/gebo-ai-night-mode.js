@@ -7,12 +7,13 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 /* Loaded by the head of index.html, before the application: the night mode chosen in this
-   browser is there from the first paint, without a flash of the light theme. The key and the
-   class are those of gebo-ai-night-mode.service.ts. */
+   browser is there from the first paint, without a flash of the light theme. The key, the
+   class and the attribute are those of gebo-ai-night-mode.service.ts. */
 (function () {
   try {
     if (localStorage.getItem("gebo-ai-night-mode") === "true") {
       document.documentElement.classList.add("gebo-night-mode");
+      document.documentElement.setAttribute("data-theme", "dark");
     }
   } catch (e) {
     console.debug("[night mode] the choice of this browser cannot be read", e);

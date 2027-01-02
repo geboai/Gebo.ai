@@ -210,10 +210,10 @@ export class DataEndpointNodeComponent implements NgDiagramNodeTemplate<DataFlow
 
     protected localityBadgeBg(): string {
         switch (this.node().data.locality) {
-            case "EXTERNAL_PROVIDER": return "var(--red-100, #fee2e2)";
-            case "SAME_NETWORK": return "var(--orange-100, #ffedd5)";
-            case "LOCAL_DEPLOYMENT": return "var(--green-100, #dcfce7)";
-            default: return "var(--surface-200, #e5e7eb)";
+            case "EXTERNAL_PROVIDER": return "light-dark(#fee2e2, #4a1f22)";
+            case "SAME_NETWORK": return "light-dark(#ffedd5, #47301a)";
+            case "LOCAL_DEPLOYMENT": return "light-dark(#dcfce7, #17402a)";
+            default: return "var(--gebo-border-subtle, #e5e7eb)";
         }
     }
 

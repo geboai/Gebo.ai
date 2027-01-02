@@ -7,7 +7,9 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Directive, inject, OnInit } from "@angular/core";
+import { Directive, inject, OnInit, computed } from "@angular/core";
+import { GeboAINightModeService } from "../architecture/desktop/gebo-ai-night-mode.service";
+import { geboAIDashboardChartOptions } from "./chart-colors";
 import { HttpClient } from "@angular/common/http";
 import {
   BASE_PATH,
@@ -114,40 +116,12 @@ export abstract class BaseLLMSUsageDashboardComponent implements OnInit {
   costMixedCurrenciesTab1: boolean = false;
   costMixedCurrenciesTab2: boolean = false;
 
-  chartOptions = {
-    plugins: {
-      legend: {
-        labels: {
-          color: "#495057"
-        }
-      },
-      tooltip: {
-        mode: "index",
-        intersect: false
-      }
-    },
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      x: {
-        ticks: {
-          color: "#495057"
-        },
-        grid: {
-          color: "#ebedef"
-        }
-      },
-      y: {
-        beginAtZero: true,
-        ticks: {
-          color: "#495057"
-        },
-        grid: {
-          color: "#ebedef"
-        }
-      }
-    }
-  };
+  private readonly nightMode = inject(GeboAINightModeService);
+  private readonly themedChartOptions = computed(() => geboAIDashboardChartOptions(this.nightMode.on()));
+  /** The options of the charts: others when the night mode is turned on or off, which draws them again. */
+  get chartOptions() {
+    return this.themedChartOptions();
+  }
 
   /** The readable provider names by providerId; empty where they cannot be read, the ids showing then. */
   protected providerNames: Map<string, string> = new Map<string, string>();

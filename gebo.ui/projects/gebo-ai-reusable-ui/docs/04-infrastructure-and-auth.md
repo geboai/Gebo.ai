@@ -116,6 +116,11 @@ In your own styles use the `--gebo-*` variables of `styles/_tokens.scss`, which 
 mode, and `light-dark(<light>, <night>)` for a colour that has no variable. Text over a primary
 background is `--gebo-on-primary`, not `--gebo-white`, which is the canvas.
 
+The PrimeFlex palette classes (`bg-green-100`, `text-orange-700`...) have their night colours in
+`styles/_night-mode.scss`, and the diagrams (ng-diagram) take their own dark theme. A chart is drawn on a
+canvas, which reads no CSS variable: compute its options from `GeboAINightModeService.on()` with
+`geboAIChartColors`, or `geboAIDashboardChartOptions` for a bar chart, so that a switch draws it again.
+
 ## Setup wizard panel
 
 Covered in [01-architecture.md §6](./01-architecture.md#6-setup-wizard-framework) — this is where

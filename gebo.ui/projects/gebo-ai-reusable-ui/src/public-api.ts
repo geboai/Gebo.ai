@@ -202,6 +202,7 @@ export * from "./lib/controls/chats-menu/gebo-ai-chat-start.component";
 export * from "./lib/controls/chats-menu/gebo-ai-chats-menu-panel.component";
 export * from "./lib/architecture/gebo-ui-entity-forms-launcher.service";
 export * from "./lib/infrastructure/user-workflows/user-workflows.module";
+export * from "./lib/dashboard/chart-colors";
 export * from "./lib/dashboard/llms-usage-dashboard.module";
 export * from "./lib/dashboard/llms-usage-dashboard.component";
 export * from "./lib/dashboard/llms-usage-admin-dashboard.component";
