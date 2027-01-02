@@ -72,6 +72,11 @@ A file missing for a language is not an error: its texts stay in English. An app
 `@gebo.ai/admin-ui` that lists `/assets/i18n/` alone shows the whole administration in English. With a
 Gebo.ai backend, extend `BundledTextResourcesDao` with the same files, so that its catalogue of texts has them too.
 
+With `ai.gebo.multilanguage.config.liveRecording=true` the server records the English texts as the screens
+show them, and the button in the top bar downloads them all as `language-files.zip`: one `en.json` per
+library, in the folders of the sources, to unpack over them. A new text goes with its component, entity or
+module; `unassigned.json` has those of a module no file has, or that more than one has, to be placed by hand.
+
 Language switcher: `<gebo-ai-language-choice-component>` (CVA, value = language code string).
 App-header variant: `<gebo-ai-main-language-choice [menuItem]="langMenuItem">` (persists to
 `localStorage['gebo.ai.lang']`, defaults to browser language if supported).

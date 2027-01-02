@@ -9,7 +9,9 @@ import ai.gebo.multilanguage.support.services.BundledTextResourcesDao;
 public class ExistingBundledTextResourcesDaoImpl extends BundledTextResourcesDao {
 
 	public ExistingBundledTextResourcesDaoImpl() {
-		super("/static/assets/i18n/en.json", "/static/assets/i18n-admin/en.json");
+		super(new TextsFile("/static/assets/i18n/en.json", "gebo.ui/projects/gebo-ai-reusable-ui/src/assets/i18n/en.json"),
+				new TextsFile("/static/assets/i18n-admin/en.json",
+						"gebo.ui/projects/gebo-ai-admin-ui/src/assets/i18n/en.json"));
 	}
 
 }

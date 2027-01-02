@@ -16,9 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import tools.jackson.core.exc.StreamWriteException;
-import tools.jackson.databind.DatabindException;
-
 import ai.gebo.multilanguage.support.config.RCFolderConfig;
 import ai.gebo.multilanguage.support.model.UIExistingText;
 import ai.gebo.multilanguage.support.repository.UIExistingTextRepository;
@@ -54,18 +51,19 @@ public class UITextResourcesController {
 		service.update(texts);
 	}
 
+	/** The English texts, recorded ones included, as a zip with the file of each UI library. */
 	@GetMapping
-	public ResponseEntity<Resource> getI18n() throws StreamWriteException, DatabindException, IOException {
+	public ResponseEntity<Resource> getI18n() throws IOException {
 		if (!config.isLiveRecording())
 			throw new RuntimeException("Cannot post here if system not in liveRecording mode");
-		InputStream inputStream = service.getCurrentLanguageResourcesStream();
+		InputStream inputStream = service.getCurrentLanguageResourcesArchive();
 		InputStreamResource resource = new InputStreamResource(inputStream);
 		HttpHeaders header = new HttpHeaders();
-		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; en.json");
+		header.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"language-files.zip\"");
 		header.add("Cache-Control", "no-cache, no-store, must-revalidate");
 		header.add("Pragma", "no-cache");
 		header.add("Expires", "0");
-		return ResponseEntity.ok().headers(header).contentType(MediaType.APPLICATION_JSON).body(resource);
+		return ResponseEntity.ok().headers(header).contentType(MediaType.parseMediaType("application/zip")).body(resource);
 	}
 
 }
