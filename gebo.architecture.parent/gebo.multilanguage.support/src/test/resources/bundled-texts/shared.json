@@ -1,0 +1,4 @@
+{
+  "Setup": { "Panel": { "Title": { "label": "Setup" } } },
+  "Chat": { "Panel": { "Title": { "label": "Chat", "help": "Shared help" } } }
+}

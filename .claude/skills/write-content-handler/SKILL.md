@@ -618,7 +618,8 @@ All of them extend `BaseEntityEditingComponent<T>`
 
 ### 4.4 i18n (mandatory with every UI change)
 Run `/i18n-component-resources` for each new component. The keys land in
-`gebo-ai-reusable-ui/src/assets/i18n/en.json`:
+`gebo-ai-admin-ui/src/assets/i18n/en.json`, except those of `SetupWizardPanelComponent` and
+`AddProjectMenuComponent`, which are in `gebo-ai-reusable-ui/src/assets/i18n/en.json` with their components:
 - `GeboAI<X>Module` → `G<X>System`, `G<X>ProjectEndpoint`, `GeboAI<X>SystemFastComponent` → `<element id>` → `label`/`help`/`placeholder`
 - `SetupWizardPanelModule` → `SetupWizardPanelComponent` → `"<x>SystemSetupSection"` (wizard label and description)
 - `SetupWizardPanelModule` → `"<X>WizardComponent"` (wizard body)

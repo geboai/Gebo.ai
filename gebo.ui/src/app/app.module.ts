@@ -255,7 +255,13 @@ const GeboAIPreset = definePreset(Aura, {
       // v18 of the loader reads the paths from `resources`; a top-level prefix/suffix is
       // silently dropped, leaving it with nothing to request - no i18n file was ever
       // fetched, so switching language changed nothing on screen.
-      useValue: { resources: [{ prefix: '/assets/i18n/', suffix: '.json' }] }
+      // Each library ships its own texts: the loader merges the files in this order.
+      useValue: {
+        resources: [
+          { prefix: '/assets/i18n/', suffix: '.json' },
+          { prefix: '/assets/i18n-admin/', suffix: '.json' }
+        ]
+      }
     }
     ,
     ConfirmationService, provideHttpClient(withXhr(), withInterceptorsFromDi())]

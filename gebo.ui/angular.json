@@ -38,6 +38,11 @@
               },
               {
                 "glob": "**/*",
+                "input": "projects/gebo-ai-admin-ui/src/assets/i18n",
+                "output": "/assets/i18n-admin/"
+              },
+              {
+                "glob": "**/*",
                 "input": "node_modules/monaco-editor/min",
                 "output": "/assets/monaco/min/"
               },
@@ -141,6 +146,11 @@
                 "glob": "**/*",
                 "input": "projects/gebo-ai-reusable-ui/src/assets",
                 "output": "/assets/"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/gebo-ai-admin-ui/src/assets/i18n",
+                "output": "/assets/i18n-admin/"
               }
             ],
             "styles": [
