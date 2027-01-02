@@ -21,6 +21,8 @@ import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -142,6 +144,41 @@ class ModelVoiceCheckTest {
 		assertThrows(LLMConfigException.class, () -> model.writeDown(GModelVoiceTests.recording("umbrella", false)),
 				"what browsers record is converted before");
 		assertEquals(1, model.recordings.size());
+	}
+
+	/** 16 bit PCM samples, one channel, as the chat converts its recordings. */
+	private static byte[] wavOf(int dataSize, int... samples) {
+		ByteBuffer wav = ByteBuffer.allocate(44 + samples.length * 2).order(ByteOrder.LITTLE_ENDIAN);
+		wav.put("RIFF".getBytes()).putInt(36 + samples.length * 2).put("WAVEfmt ".getBytes()).putInt(16);
+		wav.putShort((short) 1).putShort((short) 1).putInt(16000).putInt(32000).putShort((short) 2).putShort((short) 16);
+		wav.put("data".getBytes()).putInt(dataSize);
+		for (int sample : samples) {
+			wav.putShort((short) sample);
+		}
+		return wav.array();
+	}
+
+	@Test
+	void aRecordingWithoutSoundHasNoWordsAndIsNotSent() throws LLMConfigException {
+		HearingModel model = new HearingModel(AUDIO, m -> "But you know");
+		assertEquals("", model.writeDown(wavOf(96000, new int[48000])), "a muted microphone");
+		assertEquals("", model.writeDown(wavOf(6, 1, -1, 3)), "the rounding of a conversion");
+		assertEquals("", model.writeDown(wavOf(0)), "nothing recorded");
+		assertTrue(model.recordings.isEmpty());
+
+		assertEquals("But you know", model.writeDown(wavOf(6, 0, -32, 0)), "speech, very quiet");
+		assertEquals("But you know", model.writeDown(wavOf(2, Short.MIN_VALUE)));
+		assertEquals("But you know", model.writeDown(wavOf(0, 0, 500)), "its size not told");
+		assertEquals("But you know", model.writeDown(wavOf(-1, 0, 500)), "its size not told");
+		byte[] otherFormat = wavOf(4, 0, 0);
+		otherFormat[20] = 3;
+		assertEquals("But you know", model.writeDown(otherFormat), "a format not judged");
+		assertEquals(5, model.recordings.size());
+	}
+
+	@Test
+	void everyTestRecordingHasSound() {
+		GModelVoiceTests.WORDS.forEach(w -> assertTrue(GModelVoiceTests.hasSound(GModelVoiceTests.recording(w, true)), w));
 	}
 
 	@Test

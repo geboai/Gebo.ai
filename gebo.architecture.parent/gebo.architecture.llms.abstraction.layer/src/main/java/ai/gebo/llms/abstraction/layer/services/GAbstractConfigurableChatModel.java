@@ -715,6 +715,11 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 			throw new LLMConfigException("The chat model " + safeGetModelCode() + " (" + getCode()
 					+ ") listens to recordings in the " + GModelVoiceTests.WAV + " format");
 		}
+		if (!GModelVoiceTests.hasSound(recording)) {
+			// a muted microphone: given silence, a model may write words nobody said
+			LOGGER.debug("writeDown() model code={} not called: the recording has no sound", getCode());
+			return "";
+		}
 		final Prompt prompt = withRecording(WRITE_DOWN_PROMPT, recording);
 		final ChatResponse response = doWithChatModel(chatModel -> chatModel.call(prompt));
 		final Generation answer = response != null ? response.getResult() : null;
