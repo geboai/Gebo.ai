@@ -23,6 +23,8 @@ const QUIETEST_ROOM_DB = -65;
 const ROOM_MILLIS = 3000;
 /** The loudness is measured over this time. */
 const MEASURE_MILLIS = 50;
+/** How long the browser is waited for to start measuring. */
+const START_MILLIS = 1000;
 
 /** What the loudness of a recording tells: the words ended, or there were none. */
 export type SpeechEnd = "said" | "nothing-said";
@@ -92,8 +94,11 @@ export async function measureLoudness(microphone: MediaStream, loudness: (level:
     const context = new AudioContext();
     const meter = URL.createObjectURL(new Blob([METER], { type: "text/javascript" }));
     try {
-        // a browser that wants a click first leaves it waiting: no pause is heard
-        await context.resume();
+        // a browser that wants a click first leaves it waiting
+        await Promise.race([context.resume(), new Promise(done => setTimeout(done, START_MILLIS))]);
+        if (context.state !== "running") {
+            throw new Error("The sound of the microphone cannot be measured: " + context.state);
+        }
         await context.audioWorklet.addModule(meter);
         const node = new AudioWorkletNode(context, "gebo-ai-loudness", { numberOfOutputs: 0 });
         node.port.onmessage = (event) => loudness(event.data);
