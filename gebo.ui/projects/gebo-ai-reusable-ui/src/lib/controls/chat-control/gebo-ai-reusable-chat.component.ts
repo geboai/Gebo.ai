@@ -248,6 +248,24 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     /** The answer read aloud while it is written. */
     protected liveVoice?: SpokenAnswer;
     private readonly speechPlayer = new AudioElementPlayer();
+    /** A live conversation is going on: after each answer the next question is listened to. */
+    protected voiceConversation: boolean = false;
+    /** The voice failed in this conversation: it goes on with its answers written. */
+    private voiceFailed: boolean = false;
+    /** The recordings without words, one after the other, of this conversation. */
+    private wordless: number = 0;
+
+    /** Whether the conversation is ready for the next question: nothing is being done, read or asked to the person. */
+    protected get voiceListening(): boolean {
+        return this.voiceConversation && !this.loading && !this.chatStreaming && !this.pendingSuspension
+            && !this.spokenMessageWaiting && !this.waitingForAudiocontent && this.liveVoice?.active !== true;
+    }
+
+    /** The live conversation ends: the answer being written goes on, no longer read. */
+    protected endVoiceConversation(): void {
+        this.voiceConversation = false;
+        this.liveVoice?.stop();
+    }
 
     /** What is being done for the question spoken. */
     protected get voicePhase(): VoicePhase | undefined {
@@ -263,9 +281,12 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     /** The person starts to speak: the answer being read is silenced. */
     onVoiceStarted(mode: VoiceMode): void {
         this.liveVoice?.stop();
-        if (mode === "live") {
+        if (mode === "live" && !this.voiceConversation) {
             this.speechPlayer.allow();
+            this.voiceFailed = false;
+            this.wordless = 0;
         }
+        this.voiceConversation = mode === "live";
     }
 
     /**
@@ -1233,7 +1254,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         }
         if (changes["chatInfo"] && this.chatInfo?.code !== this.userChatContextCode) {
             // another conversation: the answer of the one left is not read in it
-            this.liveVoice?.stop();
+            this.endVoiceConversation();
         }
         if (this.chatInfo && changes["chatInfo"]) {
             this.formGroup.patchValue(this.chatInfo);
@@ -1395,7 +1416,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         this.pendingSuspension = undefined;
         this.startFollowingAnswer();
         this.notifyChatRequest(qry);
-        this.callReactiveChat(qry, false, true);
+        this.callReactiveChat(qry, false, true, this.voiceConversation);
     }
 
     /** The user leaves an optional question unanswered: the conversation goes on, the run is dropped. */
@@ -1867,8 +1888,11 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     private callReactiveChat(r: GeboChatRequest, doSpeach: boolean, respawn: boolean = false, live: boolean = false): void {
         this.loadingChatResponse = true;
         this.liveVoice?.stop();
-        const liveVoice = live ? new SpokenAnswer(text => this.textToSpeechService.speechText({ text }), this.speechPlayer,
-            () => this.messageService.addMessage(moduleId, entityId, answer_not_read)) : undefined;
+        const read = live && this.capabilities?.supportsSpeech === true && !this.voiceFailed;
+        const liveVoice = read ? new SpokenAnswer(text => this.textToSpeechService.speechText({ text }), this.speechPlayer, () => {
+            this.voiceFailed = true;
+            this.messageService.addMessage(moduleId, entityId, answer_not_read);
+        }) : undefined;
         this.liveVoice = liveVoice;
         this.currentPipelineRouterDecisionCode = (this.ragsystem === true ? "WAITING" : undefined);
         const suggestChatDescription: boolean = !this.interactions || this.interactions.length === 0;
@@ -2035,6 +2059,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             this.chatStreaming = false;
             this.stopFollowingAnswer();
             this.chatStreamingErrorOccurred = true;
+            this.endVoiceConversation();
             console.error("Exception in receiving data", error);
             if (error?.status === 409 && error?.body?.networkOfAgentsBlockId) {
                 // the conversation waits for the answer to a suspended network of agents
@@ -2110,7 +2135,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * 
      * @param voice How the message was spoken, its answer being then spoken too; undefined for a written one
      */
-    sendMessage(voice?: VoiceMode) {
+    sendMessage(voice: VoiceMode | undefined = this.voiceConversation ? "live" : undefined) {
         this.voiceMode = voice;
         if (this.pendingSuspension && this.isMandatorySuspension(this.pendingSuspension)) {
             this.voiceMode = undefined;
@@ -2276,6 +2301,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                     // a refused request ends without an answer and without an error (see AuthInterceptor)
                     if (!transcribed) {
                         this.voiceMode = undefined;
+                        this.endVoiceConversation();
                         this.messageService.addMessage(moduleId, entityId, speech_not_written);
                     }
                 };
@@ -2307,8 +2333,13 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         if (!text?.trim()) {
             this.voiceMode = undefined;
             this.messageService.addMessage(moduleId, entityId, no_speech_recognized);
+            if (++this.wordless > 1) {
+                // noises, not questions
+                this.endVoiceConversation();
+            }
             return;
         }
+        this.wordless = 0;
         const written: string = this.formGroup.controls["query"].value?.trim();
         this.formGroup.controls["query"].setValue(written ? written + " " + text.trim() : text.trim());
         if (this.chatStreaming) {

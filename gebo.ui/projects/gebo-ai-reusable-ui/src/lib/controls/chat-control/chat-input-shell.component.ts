@@ -10,7 +10,7 @@ import { PipelineRoutingOption } from './pipeline-routing-option';
 import { Chip } from '@openng/optimus-ui/chip';
 import { timer } from 'rxjs';
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from '../field-host-component-iface/field-host-component-iface';
-import { VoiceMode, VoiceUnavailableReason } from '../audio-control/audio-control.component';
+import { VoiceMode, VoiceUnavailableReason, VoiceWrittenOnlyReason } from '../audio-control/audio-control.component';
 
 /** What is being done for a question spoken. */
 export type VoicePhase = 'transcribing' | 'waiting' | 'answering' | 'speaking';
@@ -112,6 +112,11 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
   @Input() voicePhase?: VoicePhase;
   /** An answer is being read aloud live. */
   @Input() liveAnswering: boolean = false;
+  /** A live conversation is going on. */
+  @Input() voiceConversation: boolean = false;
+  /** The live conversation is ready for the next question. */
+  @Input() voiceListening: boolean = false;
+  @Output() voiceConversationEnded = new EventEmitter<void>();
   @Input() loading = false;
   @Input() streaming: boolean = false;
   @Input() routingChoiceSelector?: string;
@@ -503,9 +508,14 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
     return this.capabilities && this.capabilities.supportsTranscript !== true ? 'no-transcript-model' : undefined;
   }
 
-  /** What the live voice misses here: as speaking, and a voice to answer with. */
+  /** What the live voice misses here: as speaking, its answers being written when no model reads them. */
   protected get liveUnavailable(): VoiceUnavailableReason | undefined {
-    if (this.recordUnavailable || !this.capabilities || this.capabilities.supportsSpeech === true) return this.recordUnavailable;
+    return this.recordUnavailable;
+  }
+
+  /** Why the answers of the live voice are written only. */
+  protected get liveWrittenOnly(): VoiceWrittenOnlyReason | undefined {
+    if (!this.capabilities || this.capabilities.supportsSpeech === true) return undefined;
     // a voice that is configured and does not speak failed its last test
     return this.capabilities.speakingModel ? 'speech-model-failed' : 'no-speech-model';
   }

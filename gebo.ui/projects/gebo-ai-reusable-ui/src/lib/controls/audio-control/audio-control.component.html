@@ -47,19 +47,21 @@
   } @else if (liveUnavailable === 'no-transcript-model') {
   <p-button id="LiveNoTranscriptBtn" gebo-ai-label [disabled]="true" icon="pi pi-headphones"
     title="Live voice needs a speech to text model, or a chat model that passed the listening test" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
-  } @else if (liveUnavailable === 'speech-model-failed') {
-  <p-button id="LiveSpeechFailedBtn" gebo-ai-label [disabled]="true" icon="pi pi-headphones"
-    title="Live voice needs a working text to speech model: the configured one failed its last test" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
-  } @else if (liveUnavailable) {
-  <p-button id="LiveNoSpeechBtn" gebo-ai-label [disabled]="true" icon="pi pi-headphones"
-    title="Live voice needs a text to speech model: none is configured" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
+  } @else if (liveWrittenOnly === 'speech-model-failed') {
+  <p-button id="LiveSpeechFailedBtn" gebo-ai-label [disabled]="disabled" (onClick)="startRecording('live')" icon="pi pi-headphones"
+    title="Live voice: just talk, each question is sent when you pause. The answers are written: the text to speech model failed its last test"
+    [text]="viewLabels && modeInUse !== 'live'" rounded="true" [class]="modeInUse === 'live' ? 'custom-bg-blue-btn' : 'custom-blue-btn'"> </p-button>
+  } @else if (liveWrittenOnly) {
+  <p-button id="LiveNoSpeechBtn" gebo-ai-label [disabled]="disabled" (onClick)="startRecording('live')" icon="pi pi-headphones"
+    title="Live voice: just talk, each question is sent when you pause. The answers are written: a text to speech model lets you hear them too"
+    [text]="viewLabels && modeInUse !== 'live'" rounded="true" [class]="modeInUse === 'live' ? 'custom-bg-blue-btn' : 'custom-blue-btn'"> </p-button>
   } @else {
   <p-button id="LiveBtn"
     gebo-ai-label
     [disabled]="disabled"
     (onClick)="startRecording('live')"
     icon="pi pi-headphones"
-    title="Live voice: ask by voice, the answer is read aloud while it is written"
+    title="Live voice: just talk, each question is sent when you pause and its answer is read aloud while it is written"
     [text]="viewLabels && modeInUse !== 'live'"
     rounded="true"
     [class]="modeInUse === 'live' ? 'custom-bg-blue-btn' : 'custom-blue-btn'"> </p-button>
@@ -78,7 +80,17 @@
   [severity]="(errorState===true?'danger':'primary')"></p-button>
 }
 <!-- Here the abandon record button or the play control-->
-@if (recording) {
+@if (conversation) {
+  <p-button id="EndConversationBtn"
+    gebo-ai-label
+    (onClick)="endConversation()"
+    icon="pi pi-times"
+    title="End the live voice"
+    class="custom-blue-btn"
+    rounded="true"
+    [text]="viewLabels"
+  ></p-button>
+} @else if (recording) {
   <p-button id="AbortBtn"
     gebo-ai-label
     [disabled]="disabled"

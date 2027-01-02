@@ -18,17 +18,25 @@
  * previously recorded or provided audio. The component implements lifecycle hooks
  * to handle initialization, changes to inputs, and cleanup.
  */
-import { Component, EventEmitter, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ElementRef, EventEmitter, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
+import { measureLoudness, SpeechEnd, SpeechPause } from "./speech-pause";
 
 /** Why recording is currently unavailable, so callers can show a specific message instead of a generic error. */
 export type GeboAudioErrorReason = 'permission-denied' | 'no-device' | 'device-busy' | 'insecure-context' | 'unsupported' | 'unknown';
 
-/** How a question is spoken: its answer read aloud once complete, or while it is written. */
+/**
+ * How a question is spoken: one at a time, sent with stop, its answer read aloud once complete;
+ * or in a conversation, each question sent when the person pauses, its answer read aloud while it
+ * is written, then the next question listened to.
+ */
 export type VoiceMode = 'walkie-talkie' | 'live';
 
 /** What a voice mode misses to be usable here. */
-export type VoiceUnavailableReason = 'insecure-context' | 'no-transcript-model' | 'no-speech-model' | 'speech-model-failed';
+export type VoiceUnavailableReason = 'insecure-context' | 'no-transcript-model';
+
+/** Why the answers of a live conversation are written only, when they are. */
+export type VoiceWrittenOnlyReason = 'no-speech-model' | 'speech-model-failed';
 
 @Component({
     selector: "gebo-ai-audio-component",
@@ -73,6 +81,20 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     @Input() public recordUnavailable?: VoiceUnavailableReason;
     /** Why the live mode cannot be used, when it cannot */
     @Input() public liveUnavailable?: VoiceUnavailableReason;
+    /** Why the live mode answers in writing only, when it does */
+    @Input() public liveWrittenOnly?: VoiceWrittenOnlyReason;
+    /** A live conversation is going on, until conversationEnded */
+    @Input() public conversation: boolean = false;
+    /** The conversation going on is ready for the next question */
+    @Input() public listening: boolean = false;
+    /** The live conversation ended: by the person, because nothing was said, or because the microphone is not available */
+    @Output() public conversationEnded: EventEmitter<void> = new EventEmitter();
+    /** The question being recorded is sent when the person pauses */
+    public endsAtPause: boolean = false;
+    private stopMeasuring?: () => void;
+    private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
+    /** The chat that is listening: another one starting to listen takes its place */
+    private static inUse?: GeboAIAudioControlComponent;
     /** The voice mode of the question being answered */
     @Input() public modeInUse?: VoiceMode;
     /** An answer is being read aloud live: it can be silenced */
@@ -117,6 +139,64 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         if (this.playAudioTrack && changes["playAudioTrack"]) {
             this.play();
         }
+        if (changes["listening"]) {
+            if (this.listening) {
+                this.listenAgain();
+            } else if (this.recording && this.recordingMode === 'live') {
+                // a question was written while listening: the microphone waits for its answer
+                this.discardRecording();
+            }
+        }
+    }
+
+    /** Listens to the next question of the conversation, after the change that made the chat ready for it. */
+    private listenAgain(): void {
+        setTimeout(() => {
+            if (!this.conversation || !this.listening || this.recording || this.playMode || this.disabled) return;
+            if (this.hidden) {
+                this.endConversation();
+            } else {
+                this.startRecording('live');
+            }
+        });
+    }
+
+    /** Ends the live conversation: what is being recorded is not sent. */
+    endConversation(): void {
+        this.discardRecording();
+        this.conversationEnded.emit();
+    }
+
+    private discardRecording(): void {
+        if (!this.recording) return;
+        this.abortRecording();
+        this.recording = false;
+    }
+
+    /** The chat is not shown any more: its window was closed or reduced to an icon. */
+    private get hidden(): boolean {
+        return this.element.nativeElement.getClientRects().length === 0;
+    }
+
+    /** In a live conversation the question ends when the person pauses; where the loudness cannot be measured, with stop. */
+    private async waitForPause(microphone: MediaStream): Promise<void> {
+        const pause = new SpeechPause();
+        try {
+            const stop = await this.zone.runOutsideAngular(() => measureLoudness(microphone, level => {
+                const end: SpeechEnd | undefined = this.hidden ? "nothing-said" : pause.heard(performance.now(), level);
+                if (end && this.mediaStream === microphone && this.recording) {
+                    this.zone.run(() => end === "said" ? this.stopRecording() : this.endConversation());
+                }
+            }));
+            if (this.mediaStream === microphone) {
+                this.stopMeasuring = stop;
+            } else {
+                stop();
+            }
+        } catch (error) {
+            this.endsAtPause = false;
+            console.warn("The pauses cannot be heard on this browser: the question is sent with stop", error);
+        }
     }
 
     /**
@@ -124,6 +204,10 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
      * Releases the MediaRecorder and microphone stream if a recording was left in progress.
      */
     ngOnDestroy(): void {
+        this.recording = false;
+        if (GeboAIAudioControlComponent.inUse === this) {
+            GeboAIAudioControlComponent.inUse = undefined;
+        }
         if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
             try { this.mediaRecorder.stop(); } catch (e) { }
         }
@@ -157,6 +241,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             audio.onended=(ev)=>{
                 this.playMode=false;
                 this.playPaused=false;
+                this.listenAgain();
             }
 
             this.audio = audio;
@@ -210,7 +295,12 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
      * Handles browser permissions and sets up the MediaRecorder
      */
     startRecording(mode: VoiceMode = 'walkie-talkie') {
+        if (GeboAIAudioControlComponent.inUse !== this) {
+            GeboAIAudioControlComponent.inUse?.endConversation();
+            GeboAIAudioControlComponent.inUse = this;
+        }
         this.recordingMode = mode;
+        this.endsAtPause = mode === 'live';
         this.recordingStarted.emit(mode);
         this.recording = true;
         this.errorState = false;
@@ -231,6 +321,11 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
 
         navigator.mediaDevices.getUserMedia({ audio: true })
             .then(stream => {
+                if (!this.recording) {
+                    // ended before the microphone was given
+                    stream.getTracks().forEach(track => track.stop());
+                    return;
+                }
                 this.mediaStream = stream;
 
                 // Try MIME types in order of preference - webm/opus works on Chrome/Firefox/desktop
@@ -258,6 +353,9 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
                 };
 
                 this.mediaRecorder.start();
+                if (mode === 'live') {
+                    void this.waitForPause(stream);
+                }
             })
             .catch(error => {
                 console.error('Error accessing microphone', error);
@@ -293,9 +391,14 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
         this.errorState = true;
         this.errorReason = reason;
         this.recording = false;
+        if (this.recordingMode === 'live') {
+            this.conversationEnded.emit();
+        }
     }
 
     private releaseMediaStream(): void {
+        this.stopMeasuring?.();
+        this.stopMeasuring = undefined;
         this.mediaStream?.getTracks().forEach(track => track.stop());
         this.mediaStream = undefined;
     }

@@ -32,6 +32,7 @@ describe("a spoken message", () => {
         component.formGroup = new FormGroup({ query: new FormControl() });
         component.messageService = { addMessage: (module: string, entity: string, message: { id: string }) => messages.push(message.id) };
         component.httpClient = { post: () => transcription };
+        component.speechPlayer = { allow: () => { }, play: () => { }, stop: () => { } };
         component.chatInputShell = { onSendClick: () => waiting++ };
         component.sendMessage = (voice?: string) => sent.push({ query: component.formGroup.value.query, voice });
     });
@@ -112,6 +113,58 @@ describe("a spoken message", () => {
         transcription.complete();
         expect(component.voicePhase).toBeUndefined();
         expect(messages).toContain("SPEECH_NOT_WRITTEN");
+    });
+
+    it("of a live conversation is followed by the next one, once its answer is ended and read", async () => {
+        component.onVoiceStarted("live");
+        expect(component.voiceListening).toBeTrue();
+        await record("live");
+        expect(component.voiceListening).toBeFalse();
+        transcribed("Add a group");
+        component.chatStreaming = true;
+        component.liveVoice = { active: true, stop: () => { } };
+        expect(component.voiceListening).toBeFalse();
+        component.chatStreaming = false;
+        expect(component.voiceListening).toBeFalse();
+        component.liveVoice.active = false;
+        expect(component.voiceListening).toBeTrue();
+        component.pendingSuspension = { conditions: [] };
+        expect(component.voiceListening).toBeFalse();
+    });
+
+    it("of a live conversation ends it when nothing can be written down, or at the second one without words", async () => {
+        component.onVoiceStarted("live");
+        await record("live");
+        transcribed("");
+        expect(component.voiceListening).toBeTrue();
+        transcription = new Subject();
+        await record("live");
+        transcribed("");
+        expect(component.voiceListening).toBeFalse();
+        component.onVoiceStarted("live");
+        transcription = new Subject();
+        await record("live");
+        transcription.complete();
+        expect(component.voiceListening).toBeFalse();
+    });
+
+    it("of a live conversation has its answer written, where no voice reads it or the voice failed", () => {
+        component.interactions = [];
+        component.reactiveChatService = { streamChat: () => { } };
+        const voice = new Subject<Blob>();
+        component.textToSpeechService = { speechText: () => voice };
+        component.onVoiceStarted("live");
+        const readAloud = () => {
+            component.callReactiveChat({}, false, false, true);
+            return component.liveVoice !== undefined;
+        };
+        expect(readAloud()).toBeFalse();
+        component.capabilities.supportsSpeech = true;
+        expect(readAloud()).toBeTrue();
+        component.liveVoice.update("The answer of the model.", true);
+        voice.complete();
+        expect(messages).toEqual(["ANSWER_NOT_READ"]);
+        expect(readAloud()).toBeFalse();
     });
 
     it("goes to the transcription as the browser made it, or as WAV when its model needs that", async () => {

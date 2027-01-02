@@ -328,6 +328,7 @@
         (newSessionCreatedOnUpload)="onNewSessionCreatedOnUpload($event)" (speechEvent)="onSpeechEvent($event)"
         [voiceMode]="voiceMode" [voicePhase]="voicePhase" [liveAnswering]="liveVoice?.active === true"
         (voiceStarted)="onVoiceStarted($event)" (silenceVoice)="liveVoice?.stop()"
+        [voiceConversation]="voiceConversation" [voiceListening]="voiceListening" (voiceConversationEnded)="endVoiceConversation()"
         (messageSubmit)="onSumbit()" (messageSend)="sendMessage()" (loadingChange)="loadingChatResponse=$event"
         (deepSearchChatRequest)="onExternalModuleRequest($event)"
         (deepsearchChatResponse)="onExternalModuleResponse($event)"

@@ -7,12 +7,14 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { NgZone } from "@angular/core";
+import { ElementRef, NgZone } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { GeboAIAudioControlComponent } from "./audio-control.component";
 
 describe("a recording that ends", () => {
     const record = (mode?: "live") => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({ providers: [{ provide: ElementRef, useValue: new ElementRef(document.createElement("div")) }] });
         const control: any = TestBed.runInInjectionContext(() => new GeboAIAudioControlComponent());
         const given: string[] = [];
         control.onAudioTrack.subscribe(() => given.push("walkie-talkie " + NgZone.isInAngularZone()));
@@ -22,6 +24,7 @@ describe("a recording that ends", () => {
         control.mediaRecorder = recorder;
         control.stopRecording();
         TestBed.inject(NgZone).runOutsideAngular(() => recorder.onstop());
+        control.ngOnDestroy();
         return given;
     };
 
@@ -30,5 +33,74 @@ describe("a recording that ends", () => {
     it("is given to the mode it was spoken in, inside the zone that refreshes the page", () => {
         expect(record()).toEqual(["walkie-talkie true"]);
         expect(record("live")).toEqual(["live true"]);
+    });
+});
+
+describe("a live conversation", () => {
+    let control: any;
+    let ended: number;
+    let microphone: (stream: any) => void;
+    let released: number;
+    const later = () => new Promise(done => setTimeout(done, 20));
+    const ready = async (listening: boolean) => {
+        control.listening = listening;
+        control.ngOnChanges({ listening: {} });
+        await later();
+    };
+
+    beforeEach(() => {
+        spyOn(navigator.mediaDevices, "getUserMedia").and.callFake(() => new Promise(given => microphone = given));
+        const shown = document.createElement("div");
+        shown.textContent = "shown";
+        document.body.append(shown);
+        TestBed.configureTestingModule({ providers: [{ provide: ElementRef, useValue: new ElementRef(shown) }] });
+        control = TestBed.runInInjectionContext(() => new GeboAIAudioControlComponent());
+        ended = released = 0;
+        control.conversationEnded.subscribe(() => { ended++; control.conversation = false; });
+        control.conversation = true;
+    });
+    afterEach(() => {
+        control.ngOnDestroy();
+        control.element.nativeElement.remove();
+    });
+
+    it("listens again when the chat is ready, and stops for a question that is written", async () => {
+        await ready(true);
+        expect(control.recording).toBeTrue();
+        expect(control.recordingMode).toBe("live");
+        await ready(false);
+        expect(control.recording).toBeFalse();
+        expect(ended).toBe(0);
+        microphone({ getTracks: () => [{ stop: () => released++ }] });
+        await later();
+        expect(released).toBe(1);
+        expect(control.mediaRecorder).toBeUndefined();
+    });
+
+    it("does not listen to an answer being played, nor once ended", async () => {
+        control.playMode = true;
+        await ready(true);
+        expect(control.recording).toBeFalse();
+        control.playMode = false;
+        control.endConversation();
+        await ready(true);
+        expect(control.recording).toBeFalse();
+        expect(ended).toBe(1);
+    });
+
+    it("ends when its chat is no longer shown", async () => {
+        control.element.nativeElement.style.display = "none";
+        await ready(true);
+        expect(control.recording).toBeFalse();
+        expect(ended).toBe(1);
+    });
+
+    it("ends when another chat starts to listen", async () => {
+        await ready(true);
+        const other: any = TestBed.runInInjectionContext(() => new GeboAIAudioControlComponent());
+        other.startRecording();
+        expect(control.recording).toBeFalse();
+        expect(ended).toBe(1);
+        other.ngOnDestroy();
     });
 });

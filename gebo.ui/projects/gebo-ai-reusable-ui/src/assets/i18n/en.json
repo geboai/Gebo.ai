@@ -949,6 +949,7 @@
       "VoiceModeLive": { "label": "Live voice" },
       "VoiceModeWalkieTalkie": { "label": "Walkie-talkie" },
       "VoiceListening": { "label": "listening: press stop to send" },
+      "VoiceListeningUntilPause": { "label": "listening: the question is sent when you pause" },
       "VoiceTranscribing": { "label": "writing down what you said…" },
       "VoiceWaiting": { "label": "waiting for the current answer to end…" },
       "VoiceAnswering": { "label": "preparing the answer…" },
@@ -1044,16 +1045,17 @@
       "RecordNoTranscriptBtn": { "help": "Speaking needs a speech to text model, or a chat model that passed the listening test" },
       "LiveInsecureBtn": { "help": "Live voice needs a secure (HTTPS) connection" },
       "LiveNoTranscriptBtn": { "help": "Live voice needs a speech to text model, or a chat model that passed the listening test" },
-      "LiveSpeechFailedBtn": { "help": "Live voice needs a working text to speech model: the configured one failed its last test" },
-      "LiveNoSpeechBtn": { "help": "Live voice needs a text to speech model: none is configured" },
-      "LiveBtn": { "help": "Live voice: ask by voice, the answer is read aloud while it is written" },
+      "LiveSpeechFailedBtn": { "help": "Live voice: just talk, each question is sent when you pause. The answers are written: the text to speech model failed its last test" },
+      "LiveNoSpeechBtn": { "help": "Live voice: just talk, each question is sent when you pause. The answers are written: a text to speech model lets you hear them too" },
+      "LiveBtn": { "help": "Live voice: just talk, each question is sent when you pause and its answer is read aloud while it is written" },
       "RecordBtn": {
         "label": "Record",
         "help": "Start recording an audio track and send it"
       },
       "StopBtn": { "label": "Recording", "help": "Recording" },
       "AbortBtn": { "label": "Abort recording", "help": "Abort recording" },
-      "AbortRecordingBtn": { "help": "Abort recording" }
+      "AbortRecordingBtn": { "help": "Abort recording" },
+      "EndConversationBtn": { "help": "End the live voice" }
     }
   },
   "VFilesystemSelectorModule": {
